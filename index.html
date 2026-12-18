@@ -1,0 +1,2094 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody — 3D Star Map &amp; Procedural System Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #05080f;
+      --bg-panel: rgba(9, 14, 24, 0.90);
+      --bg-card: rgba(13, 21, 35, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-cyan: rgba(56, 189, 248, 0.35);
+      --border-gold: rgba(245, 166, 35, 0.45);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f5a623;
+      --gold-soft: rgba(245, 166, 35, 0.16);
+      --green: #34d399;
+      --red: #f87171;
+      --violet: #c084fc;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --topbar-h: 52px;
+      --sidebar-w: 310px;
+      --dossier-w: 390px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 8, 15, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
+
+    /* App Shell */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 52% 48%, #0c1628 0%, #05080f 72%);
+      overflow: hidden;
+    }
+
+    /* WebGL Canvas */
+    #canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    /* Player View Banner */
+    #player-banner {
+      position: absolute;
+      top: var(--topbar-h);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: rgba(12, 26, 46, 0.95);
+      border: 1px solid var(--cyan);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #e0f2fe;
+    }
+    #player-banner.is-visible { display: flex; }
+    #player-banner .pb-tag {
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    /* Top Astrogation Bar */
+    .topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: rgba(7, 11, 19, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .topbar-left, .topbar-center, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      color: #fff;
+    }
+    .btn.is-active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      color: #e0f2fe;
+    }
+    .btn.btn-gold {
+      border-color: var(--border-gold);
+      background: var(--gold-soft);
+      color: #fde68a;
+    }
+    .btn.btn-gold:hover {
+      background: rgba(245, 166, 35, 0.28);
+      color: #fff;
+    }
+    .btn.btn-cyan {
+      border-color: var(--border-cyan);
+      background: var(--cyan-soft);
+      color: #bae6fd;
+    }
+    .btn.btn-cyan:hover {
+      background: rgba(56, 189, 248, 0.26);
+      color: #fff;
+    }
+    .btn .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #475569;
+    }
+    .btn.is-active .dot {
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    /* Left Sidebar (Collapsible Table of Contents) */
+    .sidebar {
+      position: absolute;
+      top: calc(var(--topbar-h) + 12px);
+      left: 12px;
+      bottom: 12px;
+      width: var(--sidebar-w);
+      max-width: calc(100vw - 24px);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .sidebar.is-collapsed {
+      transform: translateX(calc(-100% - 24px));
+    }
+
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(5, 8, 15, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+    .search-input::placeholder { color: var(--text-dim); }
+
+    .sidebar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .toc-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .toc-group {
+      margin-bottom: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 8px;
+      background: rgba(6, 10, 18, 0.45);
+      overflow: hidden;
+    }
+
+    .toc-group-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: none;
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: left;
+    }
+    .toc-group-header:hover { background: rgba(30, 41, 59, 0.75); }
+    .toc-group-header .gh-count {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .toc-group-list {
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-group.is-closed .toc-group-list { display: none; }
+
+    .toc-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .toc-item:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    .toc-item.is-selected {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+    }
+    .toc-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .toc-spec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .toc-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toc-id {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .toc-item-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .spire-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+    .saved-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      display: inline-block;
+    }
+
+    .sidebar-foot {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Right Dossier Drawer */
+    .dossier {
+      position: absolute;
+      top: calc(var(--topbar-h) + 12px);
+      right: 12px;
+      bottom: 12px;
+      width: var(--dossier-w);
+      max-width: calc(100vw - 24px);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-cyan);
+      border-radius: 10px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .dossier.is-open {
+      transform: translateX(0);
+    }
+
+    .dossier-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.1) 0%, rgba(9, 14, 24, 0) 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-id { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--border-cyan); }
+    .badge-spire { background: var(--gold-soft); color: #fde68a; border: 1px solid var(--border-gold); }
+    .badge-gp { background: rgba(148, 163, 184, 0.15); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .badge-saved { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.45); }
+
+    .dossier-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .dossier-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { color: #fff; border-color: var(--cyan); }
+
+    .dossier-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: rgba(5, 8, 15, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .metric.wide { grid-column: 1 / -1; }
+    .metric-k {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+    .metric-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .panel-box {
+      background: rgba(5, 8, 15, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* 5-'Sphere Cascade Strip */
+    .spheres-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sphere-cell {
+      text-align: center;
+      padding: 7px 3px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .sphere-cell.is-locked {
+      border-color: rgba(148, 163, 184, 0.18);
+      opacity: 0.55;
+    }
+    .sphere-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+    .sphere-v {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .gear-summary {
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .gear-summary strong { color: #f8fafc; }
+
+    .axis-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #bae6fd;
+      background: var(--cyan-soft);
+      border: 1px solid var(--border-cyan);
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Orbital Zones */
+    .zone-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .zone-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .zone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .zone-red { color: #fca5a5; }
+    .zone-green { color: #6ee7b7; }
+    .zone-blue { color: #7dd3fc; }
+    .zone-white { color: #e2e8f0; }
+
+    .slot-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .slot-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .slot-chip.is-primary {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    /* Triad Grid */
+    .triad-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .triad-item {
+      display: flex;
+      gap: 6px;
+      line-height: 1.4;
+    }
+    .triad-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold);
+      min-width: 78px;
+      flex-shrink: 0;
+    }
+
+    /* GM Notes */
+    .gm-notes {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(5, 8, 15, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.45;
+      outline: none;
+    }
+    .gm-notes:focus { border-color: var(--cyan); }
+
+    /* Fog-of-War Sharing Controls */
+    .share-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .tier-select {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(5, 8, 15, 0.9);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      outline: none;
+    }
+
+    /* Neighbors */
+    .neighbors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nb-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.13s ease;
+    }
+    .nb-btn:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      transform: translateX(2px);
+    }
+    .nb-name { font-size: 12.5px; font-weight: 600; color: #f8fafc; }
+    .nb-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .nb-right { text-align: right; font-family: var(--font-mono); }
+    .nb-dist { font-size: 12px; font-weight: 700; color: var(--cyan); }
+    .nb-time { font-size: 9.5px; color: var(--gold); margin-top: 2px; }
+
+    /* Hover Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      display: none;
+      background: rgba(5, 9, 17, 0.95);
+      border: 1px solid var(--cyan);
+      border-radius: 7px;
+      padding: 7px 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+      max-width: 240px;
+    }
+    #tooltip.is-visible { display: block; }
+    .tt-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .tt-id { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--cyan); }
+    .tt-name { font-size: 13px; font-weight: 700; color: #fff; }
+    .tt-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(8, 22, 38, 0.96);
+      border: 1px solid var(--cyan);
+      color: #e0f2fe;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      transition: all 0.22s ease;
+    }
+    #toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .brand-sub { display: none; }
+      .topbar-center { display: none; }
+    }
+    @media (max-width: 680px) {
+      .dossier {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        height: 62%;
+        transform: translateY(calc(100% + 24px));
+      }
+      .dossier.is-open { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-wrap"></div>
+
+    <!-- Top Astrogation Console Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn is-active" id="btn-toggle-sidebar" title="Toggle Star Directory">
+          &#9776; Systems
+        </button>
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <div>
+            <div class="brand-title">Asterism Rhapsody</div>
+            <div class="brand-sub">GOLDEN PATH &amp; FIRST WILDERNESS // 63 SYSTEMS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button type="button" class="btn is-active" data-toggle="links"><span class="dot"></span>&le;5 ly Links</button>
+        <button type="button" class="btn is-active" data-toggle="drops"><span class="dot"></span>Drop-Lines</button>
+        <button type="button" class="btn is-active" data-toggle="sphere"><span class="dot"></span>5.0 ly Sphere</button>
+        <button type="button" class="btn btn-gold" id="btn-reset-view">Reset View</button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn" id="btn-export-json" title="Export Campaign JSON">Export JSON</button>
+        <button type="button" class="btn" id="btn-import-json" title="Import Campaign JSON">Import JSON</button>
+        <input type="file" id="file-import-json" accept="application/json,.json" style="display:none" />
+      </div>
+    </header>
+
+    <!-- Player View Banner (Shown when loaded via #share=...) -->
+    <div id="player-banner">
+      <span class="pb-tag" id="pb-tier-tag">PLAYER VIEW (TIER 0)</span>
+      <span id="pb-desc">Fog-of-War Shared Telemetry</span>
+      <button type="button" class="btn btn-cyan" id="btn-exit-player">Return to GM Mode</button>
+    </div>
+
+    <!-- Collapsible Left Sidebar: Table of Contents -->
+    <aside class="sidebar" id="sidebar" aria-label="Star System Directory">
+      <div class="sidebar-head">
+        <input
+          type="text"
+          id="toc-search"
+          class="search-input"
+          placeholder="Filter name, ID, class, or role..."
+          autocomplete="off"
+        />
+        <div class="sidebar-meta">
+          <span id="toc-count">63 / 63 Systems</span>
+          <span id="saved-count">1 Saved</span>
+        </div>
+      </div>
+
+      <div class="toc-scroll" id="toc-list"></div>
+
+      <div class="sidebar-foot">
+        <span class="legend-chip"><span class="legend-dot" style="background:#9bb8ff"></span>B/A</span>
+        <span class="legend-chip"><span class="legend-dot" style="background:#fff3c4"></span>F</span>
+        <span class="legend-chip"><span class="legend-dot" style="background:#ffd56b"></span>G</span>
+        <span class="legend-chip"><span class="legend-dot" style="background:#ff9e44"></span>K</span>
+        <span class="legend-chip"><span class="legend-dot" style="background:#ff5e4d"></span>M</span>
+        <span class="legend-chip"><span class="legend-dot" style="background:#c084fc"></span>PSR</span>
+        <span class="legend-chip"><span class="saved-dot"></span>Saved</span>
+      </div>
+    </aside>
+
+    <!-- Right System Dossier & Procedural Generator Drawer -->
+    <aside class="dossier" id="dossier" aria-label="System Dossier">
+      <div class="dossier-header">
+        <div>
+          <div class="badge-row" id="d-badges"></div>
+          <h2 class="dossier-title" id="d-name">—</h2>
+          <div class="dossier-sub" id="d-role">—</div>
+        </div>
+        <button type="button" class="close-btn" id="btn-close-dossier" title="Close Dossier">&times;</button>
+      </div>
+
+      <div class="dossier-body" id="d-body"></div>
+    </aside>
+
+    <!-- Hover Tooltip -->
+    <div id="tooltip">
+      <div class="tt-top">
+        <span class="tt-id" id="tt-id"></span>
+        <span class="tt-name" id="tt-name"></span>
+      </div>
+      <div class="tt-sub" id="tt-sub"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. EXACT 63-SYSTEM CATALOG DATA
+    // =========================================================================
+    const SYSTEMS = [
+      // GOLDEN PATH (18)
+      { id: "GP-01", name: "Shams", coords: [0.0, 0.0, 0.0], spectral: "G2 V", role: "Spire 01 (Ground Zero)", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-02", name: "Hubal", coords: [3.1, 0.4, -0.3], spectral: "M3 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-03", name: "Al-Lat", coords: [5.9, 1.0, -0.1], spectral: "K1 V", role: "Spire 02", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-04", name: "Wadd", coords: [9.3, 1.5, 0.4], spectral: "M5 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-05", name: "Athtar", coords: [12.9, 1.7, 1.2], spectral: "F6 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-06", name: "Al-Uzza", coords: [15.8, 1.4, 1.8], spectral: "G7 V", role: "Spire 03", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-07", name: "Manat", coords: [19.0, 0.7, 2.2], spectral: "K4 V", role: "Spire 04", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-08", name: "Isaf-Na'ila", coords: [21.6, -0.1, 2.1], spectral: "M1 V / M6 V (Binary)", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-09", name: "Suwa", coords: [25.1, -0.7, 1.6], spectral: "M4 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-10", name: "Dushara", coords: [28.2, -1.1, 0.8], spectral: "K2 V", role: "Spire 05", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-11", name: "Almaqah", coords: [31.9, -1.0, -0.1], spectral: "A7 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-12", name: "Yaghuth", coords: [34.6, -0.5, -0.8], spectral: "M7 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-13", name: "Ruda", coords: [37.9, 0.3, -1.3], spectral: "G4 V", role: "Spire 06", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-14", name: "Ya'uq", coords: [40.8, 1.2, -1.5], spectral: "M2 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-15", name: "Al-Qaum", coords: [44.2, 1.8, -1.2], spectral: "K6 V", role: "Spire 07", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-16", name: "Nasr", coords: [47.0, 2.0, -0.6], spectral: "M0 V", role: "Waystation", group: "Golden Path", isGP: true, spire: false },
+      { id: "GP-17", name: "Manaf", coords: [50.5, 1.7, 0.2], spectral: "G1 V / M4 V (Wide Binary)", role: "Spire 08", group: "Golden Path", isGP: true, spire: true },
+      { id: "GP-18", name: "Quzah", coords: [53.7, 1.1, 0.7], spectral: "K0 V (Apex)", role: "Spire 09", group: "Golden Path", isGP: true, spire: true },
+
+      // REGION I: OLD CORE (18)
+      { id: "GP-01A", name: "Chandra", coords: [-1.6, 2.4, 1.2], spectral: "M4 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Shams (GP-01)" },
+      { id: "GP-01B", name: "Lakshmi", coords: [-1.8, -2.8, -1.9], spectral: "K5 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Shams (GP-01)" },
+      { id: "GP-01C", name: "Savitri", coords: [1.2, -1.9, 3.6], spectral: "F8 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Shams (GP-01)" },
+      { id: "GP-02A", name: "Ratri", coords: [3.6, 4.2, -2.4], spectral: "M6 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Hubal (GP-02)" },
+      { id: "GP-02B", name: "Brahma", coords: [2.7, -3.1, -3.1], spectral: "G5 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Hubal (GP-02)" },
+      { id: "GP-03A", name: "Agni", coords: [6.5, 3.7, 3.3], spectral: "M2 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Lat (GP-03)" },
+      { id: "GP-03B", name: "Parvati", coords: [5.3, -1.9, 1.3], spectral: "K8 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Lat (GP-03)" },
+      { id: "GP-03C", name: "Ashvins", coords: [7.0, 1.8, -4.2], spectral: "M5 V / M8 V (Binary)", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Lat (GP-03)" },
+      { id: "GP-04A", name: "Indra", coords: [9.6, 5.6, -0.8], spectral: "B8 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Wadd (GP-04)" },
+      { id: "GP-04B", name: "Prithvi", coords: [8.8, -1.7, -2.5], spectral: "M1 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Wadd (GP-04)" },
+      { id: "GP-05A", name: "Saraswati", coords: [12.4, 3.9, 3.5], spectral: "K3 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Athtar (GP-05)" },
+      { id: "GP-05B", name: "Yama", coords: [13.6, -2.5, 2.0], spectral: "M7 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Athtar (GP-05)" },
+      { id: "GP-06A", name: "Varuna", coords: [16.2, 5.0, -0.5], spectral: "G9 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Uzza (GP-06)" },
+      { id: "GP-06B", name: "Ganesha", coords: [15.1, -0.1, -1.0], spectral: "M3 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Uzza (GP-06)" },
+      { id: "GP-06C", name: "Kartikeya", coords: [16.3, -0.7, 5.7], spectral: "K2 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Al-Uzza (GP-06)" },
+      { id: "GP-07A", name: "Vayu", coords: [19.8, 4.7, 4.0], spectral: "M0 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Manat (GP-07)" },
+      { id: "GP-07B", name: "Durga", coords: [18.5, -3.6, 1.3], spectral: "F4 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Manat (GP-07)" },
+      { id: "GP-07C", name: "Kubera", coords: [19.2, 1.8, -2.2], spectral: "M5 V", role: "Periphery Spur", group: "Region I: Old Core", isGP: false, spire: false, anchor: "Manat (GP-07)" },
+
+      // REGION II: MID-REACH (14)
+      { id: "GP-08A", name: "Ushas", coords: [22.4, -2.7, 4.0], spectral: "K7 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Isaf-Na'ila (GP-08)" },
+      { id: "GP-08B", name: "Rahu", coords: [21.2, 3.6, -0.4], spectral: "M8 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Isaf-Na'ila (GP-08)" },
+      { id: "GP-09A", name: "Vishnu", coords: [25.4, 3.5, 3.7], spectral: "G3 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Suwa (GP-09)" },
+      { id: "GP-09B", name: "Ketu", coords: [24.4, -3.3, -2.0], spectral: "K5 V / DA (White Dwarf)", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Suwa (GP-09)" },
+      { id: "GP-10A", name: "Soma", coords: [28.8, 2.4, -2.0], spectral: "M2 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Dushara (GP-10)" },
+      { id: "GP-10B", name: "Mitra", coords: [27.4, -4.8, 3.2], spectral: "F9 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Dushara (GP-10)" },
+      { id: "GP-10C", name: "Ganga", coords: [28.6, -0.3, 4.2], spectral: "M6 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Dushara (GP-10)" },
+      { id: "GP-11A", name: "Pushan", coords: [32.4, 3.1, 1.8], spectral: "M3 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Almaqah (GP-11)" },
+      { id: "GP-11B", name: "Aditi", coords: [31.3, -4.3, -3.2], spectral: "K1 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Almaqah (GP-11)" },
+      { id: "GP-12A", name: "Hanuman", coords: [35.2, -3.4, 1.0], spectral: "M4 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Yaghuth (GP-12)" },
+      { id: "GP-12B", name: "Brihaspati", coords: [34.2, 2.3, -4.3], spectral: "G8 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Yaghuth (GP-12)" },
+      { id: "GP-13A", name: "Shakti", coords: [38.7, 4.1, 0.9], spectral: "K4 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Ruda (GP-13)" },
+      { id: "GP-13B", name: "Shani", coords: [37.4, -2.1, -5.1], spectral: "M1 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Ruda (GP-13)" },
+      { id: "GP-13C", name: "Shiva", coords: [38.2, -3.2, 1.4], spectral: "A4 V", role: "Periphery Spur", group: "Region II: Mid-Reach", isGP: false, spire: false, anchor: "Ruda (GP-13)" },
+
+      // REGION III: TIP OF THE SPEAR (13)
+      { id: "GP-14A", name: "Nirrti", coords: [41.4, 4.6, -4.4], spectral: "M5 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Ya'uq (GP-14)" },
+      { id: "GP-14B", name: "Aruna", coords: [40.4, -0.1, 1.6], spectral: "F2 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Ya'uq (GP-14)" },
+      { id: "GP-15A", name: "Surya", coords: [44.7, 4.2, 0.9], spectral: "G2 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Al-Qaum (GP-15)" },
+      { id: "GP-15B", name: "Mangala", coords: [43.6, -2.3, -3.0], spectral: "M6 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Al-Qaum (GP-15)" },
+      { id: "GP-15C", name: "Budha", coords: [44.7, 0.9, -5.5], spectral: "K9 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Al-Qaum (GP-15)" },
+      { id: "GP-16A", name: "Yamuna", coords: [47.4, 5.6, -3.2], spectral: "M3 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Nasr (GP-16)" },
+      { id: "GP-16B", name: "Vishwakarma", coords: [46.5, -1.8, 1.7], spectral: "G0 V (Apex)", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Nasr (GP-16)" },
+      { id: "GP-17A", name: "Dhumavati", coords: [51.1, 4.6, 3.5], spectral: "M7 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Manaf (GP-17)" },
+      { id: "GP-17B", name: "Nara-Narayana", coords: [49.8, -1.9, -2.3], spectral: "K0 V / K3 V (Binary)", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Manaf (GP-17)" },
+      { id: "GP-17C", name: "Tara", coords: [51.3, 2.0, -3.3], spectral: "M2 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Manaf (GP-17)" },
+      { id: "GP-18A", name: "Kalki", coords: [55.9, 3.2, 2.1], spectral: "G6 V", role: "Periphery (Spire 10 Rumor)", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Quzah (GP-18)" },
+      { id: "GP-18B", name: "Bhairava", coords: [56.8, -1.3, -1.5], spectral: "M4 V", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Quzah (GP-18)" },
+      { id: "GP-18C", name: "Kali", coords: [55.6, -2.0, 3.7], spectral: "PSR / M5 V (Pulsar)", role: "Periphery Spur", group: "Region III: Tip of the Spear", isGP: false, spire: false, anchor: "Quzah (GP-18)" }
+    ];
+
+    const GROUPS = [
+      "Golden Path",
+      "Region I: Old Core",
+      "Region II: Mid-Reach",
+      "Region III: Tip of the Spear"
+    ];
+
+    const STORAGE_KEY = "asterism_rhapsody_campaign_v1";
+
+    // =========================================================================
+    // 2. CANON GROUND ZERO DATA & CAMPAIGN PERSISTENCE (localStorage)
+    // =========================================================================
+    const CANON_SHAMS = {
+      generatedAt: "CANON BASELINE",
+      zones: {
+        red: ["Rocky World (Scorched)", "Asteroid Belt (Accelerator Ring)"],
+        green: ["Rocky World (Spire 01 — Ground Zero)", "Rocky World (Arid)"],
+        blue: ["Gas Giant (Core Anchorage & Ring-Ice)", "Ice Giant (Relay Anchor)"],
+        white: ["Comet Halo / Kuiper Fringe"]
+      },
+      spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 },
+      triad: {
+        relay: "Tier-Max Core Hub (15-min FTLc Epoch master clock; 12 ly link)",
+        anchorage: "Industrial Skimmer Ring + Red Zone Antimatter Accelerator (Certified Helio-3 & Spark Cells)",
+        traveler: "High-Traffic Spin-Hab Metropolis; strict Vane Line (2.0 ls / 0.5 ls) ODF patrols"
+      },
+      axis: "Axis III — Anthropic Orthodoxy (The Unbroken, Promethean Heirs, Cradle-Bound)",
+      notes: "Origin of the +X Golden Path. Shirt-sleeve 1.0G Spirefall surface; strict bio-quarantine on inbound Periphery cargo. ASC funding Cairn-class Seed-Ship survey expeditions into Old Core spurs."
+    };
+
+    let campaignData = {};
+
+    function loadCampaign() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        campaignData = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        campaignData = {};
+      }
+      if (!campaignData["GP-01"]) {
+        campaignData["GP-01"] = structuredClone(CANON_SHAMS);
+        saveCampaign();
+      }
+    }
+
+    function saveCampaign() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(campaignData));
+      } catch (e) {
+        showToast("Storage full — export Campaign JSON to back up.");
+      }
+    }
+
+    loadCampaign();
+
+    // =========================================================================
+    // 3. ASTROMETRIC HELPERS & <= 5.00 LY ADJACENCY
+    // =========================================================================
+    function getSpectralColorHex(spectral) {
+      if (spectral.startsWith("PSR")) return "#c084fc";
+      const c = spectral.trim().charAt(0).toUpperCase();
+      switch (c) {
+        case "O":
+        case "B": return "#9bb8ff";
+        case "A": return "#e2eeff";
+        case "F": return "#fff3c4";
+        case "G": return "#ffd56b";
+        case "K": return "#ff9e44";
+        case "M": return "#ff5e4d";
+        default:  return "#ffffff";
+      }
+    }
+
+    function dist3D(a, b) {
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+
+    const systemById = new Map();
+    const uniqueLinks = [];
+
+    SYSTEMS.forEach((s) => {
+      s.neighbors = [];
+      s.distToGZ = dist3D(s.coords, [0, 0, 0]);
+      s.colorHex = getSpectralColorHex(s.spectral);
+      systemById.set(s.id, s);
+    });
+
+    for (let i = 0; i < SYSTEMS.length; i++) {
+      for (let j = i + 1; j < SYSTEMS.length; j++) {
+        const d = dist3D(SYSTEMS[i].coords, SYSTEMS[j].coords);
+        if (d <= 5.0) {
+          uniqueLinks.push({ a: SYSTEMS[i], b: SYSTEMS[j], dist: d });
+          SYSTEMS[i].neighbors.push({ system: SYSTEMS[j], dist: d });
+          SYSTEMS[j].neighbors.push({ system: SYSTEMS[i], dist: d });
+        }
+      }
+    }
+    SYSTEMS.forEach((s) => s.neighbors.sort((x, y) => x.dist - y.dist));
+
+    // =========================================================================
+    // 4. PROCEDURAL SYSTEM GENERATOR (0-12 5-'SPHERE CASCADE + ORBITAL SLOTS)
+    // =========================================================================
+    const d6 = () => Math.floor(Math.random() * 6) + 1;
+    const roll2d6 = () => d6() + d6();
+    const d12 = () => Math.floor(Math.random() * 12) + 1;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function parseSpectral(spectral) {
+      if (spectral.startsWith("PSR")) return { letter: "PSR", dec: 0 };
+      const m = spectral.match(/^([OBAFGKM])(\d)/i);
+      return m ? { letter: m[1].toUpperCase(), dec: parseInt(m[2], 10) } : { letter: "M", dec: 5 };
+    }
+
+    function rollSlotOccupancy(zone) {
+      const r = d12();
+      if (zone === "red") {
+        if (r <= 4) return "Empty";
+        if (r <= 7) return "Asteroid Belt";
+        if (r <= 11) return "Rocky World (Scorched)";
+        return "Gas Giant (Hot Jupiter)";
+      }
+      if (zone === "green") {
+        if (r <= 3) return "Empty";
+        if (r <= 5) return "Asteroid Belt";
+        if (r <= 10) return "Rocky World";
+        if (r === 11) return "Gas Giant";
+        return "Ice Giant";
+      }
+      if (zone === "blue") {
+        if (r <= 2) return "Empty";
+        if (r <= 4) return "Asteroid Belt (Ice)";
+        if (r <= 6) return "Rocky World (Frozen)";
+        if (r <= 9) return "Gas Giant";
+        return "Ice Giant";
+      }
+      // white
+      if (r <= 4) return "Empty";
+      if (r <= 8) return "Comet Halo / Kuiper Fringe";
+      if (r <= 10) return "Ice Dwarf / Manx Rock";
+      return "Ice Giant (Outer)";
+    }
+
+    function summarizeSpheres(sp) {
+      const lit = sp.LIT <= 2 ? "Micro-G (<0.2G)" : sp.LIT <= 5 ? "Low-G (0.3–0.7G)" : sp.LIT <= 8 ? "Standard (0.8–1.2G)" : "High-G (1.3G+)";
+      const mag = sp.MAG <= 2 ? "Dead Magnetosphere (Rad Hazard: END 8+/day)" : sp.MAG <= 5 ? "Weak Dipole (Flare Shelters Req.)" : sp.MAG <= 9 ? "Stable Dipole" : "Super-Magnetosphere (Trapped Rad Belts)";
+      const atm = sp.ATM <= 1 ? "Vacuum/Trace (Hard-Suit Mandatory)" : sp.ATM <= 3 ? "Very Thin/Tainted (Sealed Respirator/Suit)" : sp.ATM <= 5 ? "Thin/Low-O2 (Filter Mask Req.)" : sp.ATM <= 8 ? "Standard Breathable (Shirt-Sleeve)" : sp.ATM <= 10 ? "Dense/High-Pressure (Pressure Respirator)" : "Corrosive/Insidious (Armored Hard-Suit)";
+      const hyd = sp.HYD <= 1 ? "Bone-Dry (<5%, Water Rationing)" : sp.HYD <= 3 ? "Arid/Subsurface Ice" : sp.HYD <= 6 ? "Continental (40–60%)" : sp.HYD <= 9 ? "Oceanic (Wilderness Skimming)" : "Pelagic Ocean (95%+)";
+      const bio = sp.BIO <= 1 ? "Sterile (100% Closed-Loop HAB)" : sp.BIO <= 4 ? "Microbial/Extremophile (Decon 8+)" : sp.BIO <= 7 ? "Primitive Flora/Fauna" : sp.BIO <= 10 ? "Complex/Incompatible (Quarantine)" : "Hyper-Aggressive Biome (Survival -2 DM)";
+      return { lit, mag, atm, hyd, bio };
+    }
+
+    function generateSystemData(sys) {
+      const { letter, dec } = parseSpectral(sys.spectral);
+
+      // Base slot counts by spectral class + decimal modifier
+      const baseSlots = {
+        B:   { red: 3, green: 1, blue: 3, white: 2 },
+        A:   { red: 3, green: 1, blue: 3, white: 2 },
+        F:   { red: 2, green: 2, blue: 3, white: 2 },
+        G:   { red: 2, green: 3, blue: 3, white: 1 },
+        K:   { red: 1, green: 3, blue: 2, white: 1 },
+        M:   { red: 1, green: 2, blue: 2, white: 1 },
+        PSR: { red: 2, green: 1, blue: 2, white: 2 }
+      }[letter] || { red: 1, green: 2, blue: 2, white: 1 };
+
+      const redMod = dec <= 1 ? 1 : 0;
+      const greenMod = (letter === "G" || letter === "K") && dec >= 2 && dec <= 7 ? 1 : 0;
+
+      const zones = { red: [], green: [], blue: [], white: [] };
+      const counts = {
+        red: Math.max(1, baseSlots.red + redMod),
+        green: Math.max(1, baseSlots.green + greenMod),
+        blue: Math.max(1, baseSlots.blue),
+        white: Math.max(1, baseSlots.white)
+      };
+
+      for (const z of ["red", "green", "blue", "white"]) {
+        for (let i = 0; i < counts[z]; i++) {
+          zones[z].push(rollSlotOccupancy(z));
+        }
+      }
+
+      // Guarantee habitable Green Zone primary world for Spire systems
+      if (sys.spire) {
+        zones.green[0] = `Rocky World (${sys.role} — Primary)`;
+        if (!zones.blue.some((s) => s.includes("Giant"))) {
+          zones.blue[0] = "Ice Giant (Blue Zone Anchorage)";
+        }
+      }
+
+      // Sequential 0-12 5-'Sphere Cascade (LIT -> MAG -> ATM -> HYD -> BIO)
+      let LIT, MAG, ATM, HYD, BIO;
+      if (sys.spire) {
+        // Spire selection-bias habitable range
+        LIT = clamp(5 + Math.floor(Math.random() * 4), 5, 8); // 5-8
+        const magDM = LIT >= 9 ? 1 : LIT <= 5 ? -1 : 0;
+        MAG = clamp(Math.max(5, roll2d6() + magDM), 5, 10);
+        ATM = clamp(5 + Math.floor(Math.random() * 4), 5, 8); // 5-8
+        HYD = clamp(4 + Math.floor(Math.random() * 6), 4, 9); // 4-9
+        BIO = clamp(roll2d6() + (ATM >= 6 && ATM <= 8 && HYD >= 4 && HYD <= 9 ? 1 : 0), 3, 10);
+      } else {
+        LIT = clamp(roll2d6() + (letter === "M" ? -1 : 0), 0, 12);
+        const magDM = LIT <= 2 ? -3 : LIT <= 5 ? -1 : LIT >= 9 ? 1 : 0;
+        MAG = clamp(roll2d6() + magDM, 0, 12);
+        const atmDM = (LIT <= 2 ? -4 : LIT >= 9 ? 1 : 0) + (MAG <= 2 ? -2 : 0);
+        ATM = clamp(roll2d6() + atmDM, 0, 12);
+        const hydDM = ATM <= 1 ? -4 : ATM <= 3 ? -2 : (ATM >= 6 && ATM <= 10 ? 1 : 0);
+        HYD = clamp(roll2d6() + hydDM, 0, 12);
+        const bioDM = (ATM <= 1 || HYD <= 1 ? -6 : 0) + (MAG <= 2 || ATM >= 11 ? -2 : 0) + (ATM >= 6 && ATM <= 8 && HYD >= 4 && HYD <= 9 ? 1 : 0);
+        BIO = clamp(roll2d6() + bioDM, 0, 12);
+      }
+
+      // Blue Zone Station Triad
+      let triad;
+      if (sys.spire) {
+        triad = {
+          relay: "Active FTLc Core Relay (15-min Epoch synced to Golden Path)",
+          anchorage: "Orbital Skimmer Ring & D-D Breeder (Certified Helio-3 & Spark Cells)",
+          traveler: "Spire-Grade Spin-Hab Hub; Vane Line (2.0 ls / 0.5 ls) ODF Customs"
+        };
+      } else if (sys.isGP) {
+        triad = {
+          relay: "Automated Golden Path Booster Relay (15-min Epoch)",
+          anchorage: "Cairn-Class Logistics Anchorage (Ring-Ice & Cracked Deuterium; limited Helio-3)",
+          traveler: "Compact Spin-Motel & Watch-Crew Bar (Loose Vane Line enforcement)"
+        };
+      } else {
+        const infraRoll = roll2d6();
+        if (infraRoll >= 9) {
+          triad = {
+            relay: "Frontier Cairn Relay (Intermittent 15-min Epoch)",
+            anchorage: "Active Ice-Rigger Anchorage (Raw Deuterium / Water Ice)",
+            traveler: "Temporary Tug-Dock & Bunkhouse"
+          };
+        } else if (infraRoll >= 6) {
+          triad = {
+            relay: "Automated Survey Beacon Only",
+            anchorage: "Unmanned Fuel Cache / Prospecting Claim",
+            traveler: "None (Wilderness Anchorage)"
+          };
+        } else {
+          triad = {
+            relay: "None (Uncharted / Dark)",
+            anchorage: "None (Wilderness Skimming / Ice-Haul Required)",
+            traveler: "None"
+          };
+        }
+      }
+
+      // ARK Ideological Polarity
+      const axes = [
+        "Axis I — Techno-Synthetic (The Reforged / Substrate Cult / Solar Corona)",
+        "Axis II — Biological (Gene-Weavers / Grafters / Reclaimers)",
+        "Axis III — Anthropic Orthodoxy (The Unbroken / Cradle-Bound / Promethean Heirs)"
+      ];
+      const axis = sys.spire || sys.isGP
+        ? axes[Math.floor(Math.random() * axes.length)]
+        : (Math.random() < 0.45 ? "Unaligned Frontier / Independent Clan Claim" : axes[Math.floor(Math.random() * axes.length)]);
+
+      const existingNotes = campaignData[sys.id]?.notes || "";
+
+      return {
+        generatedAt: new Date().toISOString().slice(0, 10),
+        zones,
+        spheres: { LIT, MAG, ATM, HYD, BIO },
+        triad,
+        axis,
+        notes: existingNotes
+      };
+    }
+
+    // =========================================================================
+    // 5. THREE.JS SCENE, CAMERA, RENDERER & ORBITCONTROLS
+    // =========================================================================
+    const canvasWrap = document.getElementById("canvas-wrap");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05080f, 0.0038);
+
+    const camera = new THREE.PerspectiveCamera(48, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 500);
+    const CLUSTER_CENTER = new THREE.Vector3(26.5, 0, 0);
+    const DEFAULT_CAM_POS = new THREE.Vector3(26.5, 22, 46);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
+    canvasWrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 140;
+    controls.target.copy(CLUSTER_CENTER);
+    controls.update();
+
+    // Background Starfield
+    {
+      const count = 900;
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 260 + 26;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 180;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 220;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({ color: 0x64748b, size: 0.32, transparent: true, opacity: 0.42, depthWrite: false });
+      scene.add(new THREE.Points(geo, mat));
+    }
+
+    // Scene Layer Groups
+    const layers = {
+      drops: new THREE.Group(),
+      spine: new THREE.Group(),
+      links: new THREE.Group(),
+      activeLinks: new THREE.Group(),
+      stars: new THREE.Group(),
+      sphere: new THREE.Group()
+    };
+    Object.values(layers).forEach((g) => scene.add(g));
+
+    // Y = 0 Reference Grid Plane
+    {
+      const pts = [];
+      for (let x = -10; x <= 66; x += 4) pts.push(x, 0, -12, x, 0, 12);
+      for (let z = -12; z <= 12; z += 4) pts.push(-10, 0, z, 66, 0, z);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      layers.drops.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.5 })));
+
+      const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-8, 0, 0), new THREE.Vector3(64, 0, 0)]);
+      layers.drops.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.8 })));
+    }
+
+    // Golden Path Spine (GP-01 -> GP-18)
+    {
+      const gpPts = SYSTEMS.filter((s) => s.isGP).map((s) => new THREE.Vector3(...s.coords));
+      const geo = new THREE.BufferGeometry().setFromPoints(gpPts);
+      layers.spine.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf5a623, transparent: true, opacity: 0.92 })));
+    }
+
+    // All 104 Jump-Range Links (<= 5.00 ly)
+    {
+      const pts = [];
+      uniqueLinks.forEach(({ a, b }) => pts.push(...a.coords, ...b.coords));
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      layers.links.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 })));
+    }
+
+    // Procedural Radial Glow Texture
+    const glowCache = new Map();
+    function getGlowTexture(hex) {
+      if (glowCache.has(hex)) return glowCache.get(hex);
+      const size = 64;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const col = new THREE.Color(hex);
+      const r = Math.round(col.r * 255), g = Math.round(col.g * 255), b = Math.round(col.b * 255);
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+      grad.addColorStop(0.32, `rgba(${r},${g},${b},0.55)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      glowCache.set(hex, tex);
+      return tex;
+    }
+
+    // Star Meshes, Spire Halos, Invisible Raycast Colliders (2.5x radius), Drop-Lines
+    const hitboxes = [];
+    const spireRings = [];
+    const pulsars = [];
+    const dropPts = [];
+
+    const starGeo = new THREE.SphereGeometry(1, 20, 20);
+    const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const shadowGeo = new THREE.CircleGeometry(0.13, 12);
+    shadowGeo.rotateX(-Math.PI / 2);
+
+    SYSTEMS.forEach((sys) => {
+      const pos = new THREE.Vector3(...sys.coords);
+      const radius = sys.spire ? 0.36 : (sys.isGP ? 0.27 : 0.21);
+      const col = new THREE.Color(sys.colorHex);
+
+      // Visible star
+      const mesh = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: col }));
+      mesh.position.copy(pos);
+      mesh.scale.setScalar(radius);
+      layers.stars.add(mesh);
+
+      // Soft radial glow sprite
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: getGlowTexture(sys.colorHex),
+        transparent: true,
+        opacity: sys.spire ? 0.88 : 0.62,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      sprite.position.copy(pos);
+      sprite.scale.setScalar(radius * 5.4);
+      layers.stars.add(sprite);
+
+      if (sys.spectral.startsWith("PSR")) {
+        pulsars.push({ sprite, base: radius });
+      }
+
+      // Golden Halo Ring for Spire Worlds
+      if (sys.spire) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(radius * 1.65, radius * 2.08, 32),
+          new THREE.MeshBasicMaterial({ color: 0xf5a623, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+        );
+        ring.position.copy(pos);
+        layers.stars.add(ring);
+        spireRings.push(ring);
+      }
+
+      // Invisible Raycast Collider (2.5x visual radius, opacity: 0, depthWrite: false)
+      const collider = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.5, 12, 12), hitMat);
+      collider.position.copy(pos);
+      collider.userData = { system: sys };
+      layers.stars.add(collider);
+      hitboxes.push(collider);
+
+      // Vertical Drop-Line to [X, 0, Z]
+      dropPts.push(pos.x, pos.y, pos.z, pos.x, 0, pos.z);
+      const dot = new THREE.Mesh(
+        shadowGeo,
+        new THREE.MeshBasicMaterial({ color: sys.spire ? 0xf5a623 : 0x475569, transparent: true, opacity: sys.spire ? 0.65 : 0.42 })
+      );
+      dot.position.set(pos.x, 0.01, pos.z);
+      layers.drops.add(dot);
+    });
+
+    {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(dropPts, 3));
+      layers.drops.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.34 })));
+    }
+
+    // Hover Targeting Reticle & Selection Ring
+    const hoverReticle = new THREE.Mesh(
+      new THREE.RingGeometry(0.54, 0.64, 32),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    hoverReticle.visible = false;
+    scene.add(hoverReticle);
+
+    const selectRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.66, 0.80, 36),
+      new THREE.MeshBasicMaterial({ color: 0xf5a623, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+    );
+    selectRing.visible = false;
+    scene.add(selectRing);
+
+    // Translucent 5.00 ly Jump-Range Sphere
+    const rangeFill = new THREE.Mesh(
+      new THREE.SphereGeometry(5.0, 32, 24),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.075, depthWrite: false })
+    );
+    const rangeWire = new THREE.Mesh(
+      new THREE.SphereGeometry(5.0, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, wireframe: true, depthWrite: false })
+    );
+    layers.sphere.add(rangeFill, rangeWire);
+    layers.sphere.visible = false;
+
+    // =========================================================================
+    // 6. STATE, CAMERA FLY-TO & SELECTION
+    // =========================================================================
+    let selectedSystem = null;
+    let sphereEnabled = true;
+    let playerShareState = null; // { sysId, tier, data } when in Player View
+
+    const fly = {
+      active: false,
+      target: new THREE.Vector3(),
+      cam: new THREE.Vector3()
+    };
+
+    function flyTo(targetVec, camVec) {
+      fly.active = true;
+      fly.target.copy(targetVec);
+      fly.cam.copy(camVec);
+    }
+
+    controls.addEventListener("start", () => { fly.active = false; });
+
+    function selectSystem(sys, shouldFly = true) {
+      selectedSystem = sys;
+      const pos = new THREE.Vector3(...sys.coords);
+
+      selectRing.position.copy(pos);
+      selectRing.visible = true;
+      layers.sphere.position.copy(pos);
+      layers.sphere.visible = sphereEnabled;
+
+      // Highlight direct <= 5.00 ly links
+      while (layers.activeLinks.children.length) {
+        const c = layers.activeLinks.children[0];
+        c.geometry.dispose();
+        c.material.dispose();
+        layers.activeLinks.remove(c);
+      }
+      if (sys.neighbors.length > 0) {
+        const pts = [];
+        sys.neighbors.forEach((n) => pts.push(...sys.coords, ...n.system.coords));
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+        layers.activeLinks.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92 })));
+      }
+
+      if (shouldFly) {
+        const offset = camera.position.clone().sub(controls.target);
+        if (offset.lengthSq() < 0.01) offset.set(0, 5, 11);
+        offset.normalize().multiplyScalar(Math.min(Math.max(offset.length(), 9.5), 14.5));
+        flyTo(pos, pos.clone().add(offset));
+      }
+
+      updateTOCSelection();
+      renderDossier(sys);
+    }
+
+    // =========================================================================
+    // 7. LEFT SIDEBAR (TABLE OF CONTENTS)
+    // =========================================================================
+    const tocListEl = document.getElementById("toc-list");
+    const tocSearchEl = document.getElementById("toc-search");
+    const tocCountEl = document.getElementById("toc-count");
+    const savedCountEl = document.getElementById("saved-count");
+    const groupOpenState = new Map(GROUPS.map((g) => [g, true]));
+
+    function renderTOC() {
+      const q = tocSearchEl.value.trim().toLowerCase();
+      tocListEl.innerHTML = "";
+      let visibleTotal = 0;
+
+      GROUPS.forEach((groupName) => {
+        const items = SYSTEMS.filter((s) => {
+          if (s.group !== groupName) return false;
+          if (!q) return true;
+          return (
+            s.name.toLowerCase().includes(q) ||
+            s.id.toLowerCase().includes(q) ||
+            s.spectral.toLowerCase().includes(q) ||
+            s.role.toLowerCase().includes(q)
+          );
+        });
+
+        if (items.length === 0) return;
+        visibleTotal += items.length;
+
+        const grpEl = document.createElement("div");
+        grpEl.className = "toc-group" + (groupOpenState.get(groupName) || q ? "" : " is-closed");
+
+        const hdr = document.createElement("button");
+        hdr.type = "button";
+        hdr.className = "toc-group-header";
+        hdr.innerHTML = `<span>${groupName}</span><span class="gh-count">${items.length}</span>`;
+        hdr.addEventListener("click", () => {
+          const isClosed = grpEl.classList.toggle("is-closed");
+          groupOpenState.set(groupName, !isClosed);
+        });
+        grpEl.appendChild(hdr);
+
+        const listEl = document.createElement("div");
+        listEl.className = "toc-group-list";
+
+        items.forEach((sys) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toc-item" + (selectedSystem?.id === sys.id ? " is-selected" : "");
+          btn.dataset.id = sys.id;
+          const isSaved = Boolean(campaignData[sys.id]);
+          btn.innerHTML = `
+            <div class="toc-item-left">
+              <span class="toc-spec-dot" style="background:${sys.colorHex}"></span>
+              <span class="toc-name">${sys.name}</span>
+              <span class="toc-id">${sys.id}</span>
+            </div>
+            <div class="toc-item-right">
+              ${sys.spire ? '<span class="spire-pill">Spire</span>' : ""}
+              ${isSaved ? '<span class="saved-dot" title="Generated & Saved"></span>' : ""}
+            </div>
+          `;
+          btn.addEventListener("mouseenter", () => {
+            hoverReticle.position.set(...sys.coords);
+            hoverReticle.visible = true;
+          });
+          btn.addEventListener("mouseleave", () => {
+            hoverReticle.visible = false;
+          });
+          btn.addEventListener("click", () => selectSystem(sys, true));
+          listEl.appendChild(btn);
+        });
+
+        grpEl.appendChild(listEl);
+        tocListEl.appendChild(grpEl);
+      });
+
+      tocCountEl.textContent = `${visibleTotal} / ${SYSTEMS.length} Systems`;
+      savedCountEl.textContent = `${Object.keys(campaignData).length} Saved`;
+    }
+
+    function updateTOCSelection() {
+      document.querySelectorAll(".toc-item").forEach((el) => {
+        el.classList.toggle("is-selected", selectedSystem && el.dataset.id === selectedSystem.id);
+      });
+    }
+
+    tocSearchEl.addEventListener("input", renderTOC);
+
+    // =========================================================================
+    // 8. RIGHT DOSSIER DRAWER, PROCEDURAL GENERATOR & FOG-OF-WAR SHARING
+    // =========================================================================
+    const dossierEl = document.getElementById("dossier");
+    const dBadges = document.getElementById("d-badges");
+    const dName = document.getElementById("d-name");
+    const dRole = document.getElementById("d-role");
+    const dBody = document.getElementById("d-body");
+
+    function fmtCoord(n) { return (n >= 0 ? "+" : "") + n.toFixed(1); }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderDossier(sys) {
+      const isPlayerModeForSys = playerShareState && playerShareState.sysId === sys.id;
+      const tier = isPlayerModeForSys ? playerShareState.tier : 2;
+      const genData = isPlayerModeForSys ? playerShareState.data : campaignData[sys.id];
+
+      // Header Badges
+      dBadges.innerHTML = `<span class="badge badge-id">${sys.id}</span>`;
+      if (sys.spire) dBadges.innerHTML += `<span class="badge badge-spire">Spire World</span>`;
+      else if (sys.isGP) dBadges.innerHTML += `<span class="badge badge-gp">Golden Path</span>`;
+      if (genData && !isPlayerModeForSys) dBadges.innerHTML += `<span class="badge badge-saved">Saved</span>`;
+
+      dName.textContent = sys.name;
+      dRole.textContent = sys.role;
+
+      // Build Body HTML
+      let html = `
+        <div class="metrics-grid">
+          <div class="metric wide">
+            <div class="metric-k">3D Cartesian Coordinates</div>
+            <div class="metric-v">[${fmtCoord(sys.coords[0])}, ${fmtCoord(sys.coords[1])}, ${fmtCoord(sys.coords[2])}] ly</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Spectral Class</div>
+            <div class="metric-v">${escapeHtml(sys.spectral)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Dist. to Shams</div>
+            <div class="metric-v">${sys.distToGZ === 0 ? "0.00 ly (Origin)" : sys.distToGZ.toFixed(2) + " ly"}</div>
+          </div>
+          <div class="metric wide">
+            <div class="metric-k">Region / Anchor</div>
+            <div class="metric-v">${sys.anchor ? `${sys.group} // ${sys.anchor}` : `${sys.group} // Golden Path Spine`}</div>
+          </div>
+        </div>
+      `;
+
+      // Procedural System Data Section
+      html += `<div>`;
+      html += `
+        <div class="sec-head">
+          <h3 class="sec-title">System Survey &amp; 5-'Sphere Cascade</h3>
+          ${!isPlayerModeForSys ? `<button type="button" class="btn btn-gold" id="btn-gen-sys">${genData ? "Re-Roll System" : "Generate System"}</button>` : ""}
+        </div>
+      `;
+
+      if (!genData) {
+        html += `
+          <div class="panel-box">
+            <div class="gear-summary" style="margin:0;">
+              <strong>Tier 0 Remote Astrometry Only.</strong> Click <strong>Generate System</strong> to roll Red/Green/Blue/White orbital slots, the sequential 0–12 5-'Sphere Cascade, Blue Zone Triad, and ARK Polarity. Results auto-save to your browser.
+            </div>
+          </div>
+        `;
+      } else {
+        // 5-'Sphere Strip (respecting Player View Tier 0 / 1 / 2)
+        const sp = genData.spheres || {};
+        const showLIT = tier >= 0 && sp.LIT !== undefined;
+        const showMid = tier >= 1 && sp.MAG !== undefined;
+        const showBIO = tier >= 2 && sp.BIO !== undefined;
+
+        html += `<div class="panel-box">`;
+        html += `
+          <div class="spheres-strip">
+            <div class="sphere-cell ${showLIT ? "" : "is-locked"}"><span class="sphere-k">LIT</span><span class="sphere-v">${showLIT ? sp.LIT : "?"}</span></div>
+            <div class="sphere-cell ${showMid ? "" : "is-locked"}"><span class="sphere-k">MAG</span><span class="sphere-v">${showMid ? sp.MAG : "?"}</span></div>
+            <div class="sphere-cell ${showMid ? "" : "is-locked"}"><span class="sphere-k">ATM</span><span class="sphere-v">${showMid ? sp.ATM : "?"}</span></div>
+            <div class="sphere-cell ${showMid ? "" : "is-locked"}"><span class="sphere-k">HYD</span><span class="sphere-v">${showMid ? sp.HYD : "?"}</span></div>
+            <div class="sphere-cell ${showBIO ? "" : "is-locked"}"><span class="sphere-k">BIO</span><span class="sphere-v">${showBIO ? sp.BIO : "?"}</span></div>
+          </div>
+        `;
+
+        if (tier === 0) {
+          html += `<div class="gear-summary"><strong>Tier 0 Astrometry:</strong> Only orbital slot counts and rough planetary mass (LIT) are visible from light-years away.</div>`;
+        } else {
+          const sum = summarizeSpheres({
+            LIT: sp.LIT ?? 5, MAG: sp.MAG ?? 5, ATM: sp.ATM ?? 5, HYD: sp.HYD ?? 5, BIO: sp.BIO ?? 0
+          });
+          html += `
+            <div class="gear-summary">
+              <strong>LIT:</strong> ${sum.lit} &middot; <strong>MAG:</strong> ${sum.mag}<br/>
+              <strong>ATM:</strong> ${sum.atm}<br/>
+              <strong>HYD:</strong> ${sum.hyd}${showBIO ? `<br/><strong>BIO:</strong> ${sum.bio}` : `<br/><strong>BIO:</strong> <em>Requires Tier 2 Vane Line Recon</em>`}
+            </div>
+          `;
+        }
+
+        if (tier >= 2 && genData.axis) {
+          html += `<div class="axis-pill">${escapeHtml(genData.axis)}</div>`;
+        }
+
+        // Orbital Zones
+        const z = genData.zones;
+        const zoneDefs = [
+          { key: "red", label: "RED ZONE", cls: "zone-red" },
+          { key: "green", label: "GREEN ZONE", cls: "zone-green" },
+          { key: "blue", label: "BLUE ZONE", cls: "zone-blue" },
+          { key: "white", label: "WHITE ZONE", cls: "zone-white" }
+        ];
+        zoneDefs.forEach(({ key, label, cls }) => {
+          const slots = z[key] || [];
+          html += `
+            <div class="zone-row">
+              <div class="zone-top">
+                <span class="${cls}">${label}</span>
+                <span style="color:var(--text-dim)">${slots.length} Slot${slots.length === 1 ? "" : "s"}</span>
+              </div>
+              <div class="slot-chips">
+                ${tier === 0
+                  ? `<span class="slot-chip">${slots.length} Unsurveyed Orbital Band${slots.length === 1 ? "" : "s"}</span>`
+                  : slots.map((s) => `<span class="slot-chip ${s.includes("Spire") || s.includes("Primary") ? "is-primary" : ""}">${escapeHtml(s)}</span>`).join("")
+                }
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        // Blue Zone Station Triad (Tier 1+)
+        if (tier >= 1 && genData.triad) {
+          html += `
+            <div style="margin-top:12px;">
+              <div class="sec-head"><h3 class="sec-title">Blue Zone Station Triad</h3></div>
+              <div class="panel-box triad-list">
+                <div class="triad-item"><span class="triad-k">RELAY</span><span>${escapeHtml(genData.triad.relay)}</span></div>
+                <div class="triad-item"><span class="triad-k">ANCHORAGE</span><span>${escapeHtml(genData.triad.anchorage)}</span></div>
+                <div class="triad-item"><span class="triad-k">TRAVELER</span><span>${escapeHtml(genData.triad.traveler)}</span></div>
+              </div>
+            </div>
+          `;
+        }
+
+        // GM Notes & Fog-of-War Sharing (Hidden in Player View)
+        if (!isPlayerModeForSys) {
+          html += `
+            <div style="margin-top:12px;">
+              <div class="sec-head"><h3 class="sec-title">GM Notes (Auto-Saved, Never Shared)</h3></div>
+              <textarea id="gm-notes-input" class="gm-notes" placeholder="Add campaign hooks, faction tensions, or derelict locations...">${escapeHtml(genData.notes || "")}</textarea>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div class="sec-head"><h3 class="sec-title">Fog-of-War Player Share</h3></div>
+              <div class="share-bar">
+                <select id="share-tier-select" class="tier-select">
+                  <option value="0">Tier 0 — Remote Astrometry</option>
+                  <option value="1" selected>Tier 1 — System Ingress</option>
+                  <option value="2">Tier 2 — Vane Line Recon</option>
+                </select>
+                <button type="button" class="btn btn-cyan" id="btn-copy-share">Copy Player Link</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+      html += `</div>`;
+
+      // Astrogation Neighbors (<= 5.00 ly)
+      html += `
+        <div>
+          <div class="sec-head">
+            <h3 class="sec-title">Astrogation Neighbors (&le; 5.00 ly)</h3>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">${sys.neighbors.length} Links</span>
+          </div>
+          <div class="neighbors-list" id="d-neighbors"></div>
+        </div>
+      `;
+
+      dBody.innerHTML = html;
+
+      // Wire up interactive elements inside Dossier
+      const genBtn = document.getElementById("btn-gen-sys");
+      if (genBtn) {
+        genBtn.addEventListener("click", () => {
+          campaignData[sys.id] = generateSystemData(sys);
+          saveCampaign();
+          renderTOC();
+          renderDossier(sys);
+          showToast(`Generated & saved ${sys.name} (${sys.id})`);
+        });
+      }
+
+      const notesEl = document.getElementById("gm-notes-input");
+      if (notesEl) {
+        notesEl.addEventListener("input", () => {
+          if (campaignData[sys.id]) {
+            campaignData[sys.id].notes = notesEl.value;
+            saveCampaign();
+          }
+        });
+      }
+
+      const shareBtn = document.getElementById("btn-copy-share");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", () => {
+          const tierVal = parseInt(document.getElementById("share-tier-select").value, 10);
+          copyPlayerShareLink(sys, campaignData[sys.id], tierVal);
+        });
+      }
+
+      // Render Neighbor Buttons
+      const nbWrap = document.getElementById("d-neighbors");
+      sys.neighbors.forEach(({ system: nb, dist }) => {
+        const transitYrs = Math.ceil(dist / 0.5) + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nb-btn";
+        btn.innerHTML = `
+          <div>
+            <div class="nb-name">${nb.name}</div>
+            <div class="nb-meta">${nb.id} &middot; ${nb.spectral}</div>
+          </div>
+          <div class="nb-right">
+            <div class="nb-dist">${dist.toFixed(2)} ly</div>
+            <div class="nb-time">${transitYrs} yrs @ 0.5c &middot; 2 Spark Cells</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => selectSystem(nb, true));
+        nbWrap.appendChild(btn);
+      });
+
+      dossierEl.classList.add("is-open");
+    }
+
+    // Build Tier-Filtered Base64 Share Link
+    function copyPlayerShareLink(sys, data, tier) {
+      const payload = { id: sys.id, tier, data: {} };
+      if (tier === 0) {
+        payload.data = {
+          zones: {
+            red: new Array(data.zones.red.length).fill("?"),
+            green: new Array(data.zones.green.length).fill("?"),
+            blue: new Array(data.zones.blue.length).fill("?"),
+            white: new Array(data.zones.white.length).fill("?")
+          },
+          spheres: { LIT: data.spheres.LIT }
+        };
+      } else if (tier === 1) {
+        payload.data = {
+          zones: data.zones,
+          spheres: { LIT: data.spheres.LIT, MAG: data.spheres.MAG, ATM: data.spheres.ATM, HYD: data.spheres.HYD },
+          triad: data.triad
+        };
+      } else {
+        payload.data = {
+          zones: data.zones,
+          spheres: data.spheres,
+          triad: data.triad,
+          axis: data.axis
+        };
+      }
+
+      const jsonStr = JSON.stringify(payload);
+      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+      const baseUrl = window.location.href.split("#")[0];
+      const shareUrl = `${baseUrl}#share=${encoded}`;
+
+      // Copy using execCommand fallback (iframe/Vercel safe)
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied Tier ${tier} Player Link for ${sys.name}!`);
+      } catch (e) {
+        showToast("Link ready in URL bar.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Check URL Hash on Load for Player Share Mode
+    function checkShareHash() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#share=")) return false;
+      try {
+        const b64 = hash.slice("#share=".length);
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        const sys = systemById.get(decoded.id);
+        if (!sys) return false;
+        playerShareState = { sysId: sys.id, tier: decoded.tier, data: decoded.data };
+        document.getElementById("pb-tier-tag").textContent = `PLAYER VIEW (TIER ${decoded.tier})`;
+        document.getElementById("pb-desc").textContent = `Shared Telemetry: ${sys.name} (${sys.id})`;
+        document.getElementById("player-banner").classList.add("is-visible");
+        selectSystem(sys, true);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.getElementById("btn-exit-player").addEventListener("click", () => {
+      playerShareState = null;
+      document.getElementById("player-banner").classList.remove("is-visible");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (selectedSystem) renderDossier(selectedSystem);
+      showToast("Returned to GM Mode");
+    });
+
+    document.getElementById("btn-close-dossier").addEventListener("click", () => {
+      dossierEl.classList.remove("is-open");
+    });
+
+    // =========================================================================
+    // 9. RAYCASTING (CANVAS-RELATIVE POINTER MATH + 5PX DRAG-VS-CLICK GUARD)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-999, -999);
+    const tooltipEl = document.getElementById("tooltip");
+    const ttId = document.getElementById("tt-id");
+    const ttName = document.getElementById("tt-name");
+    const ttSub = document.getElementById("tt-sub");
+    let downPos = { x: 0, y: 0 };
+
+    function getHit(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitboxes, false);
+      return hits.length > 0 ? hits[0].object.userData.system : null;
+    }
+
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      const sys = getHit(e.clientX, e.clientY);
+      if (sys) {
+        renderer.domElement.style.cursor = "pointer";
+        hoverReticle.position.set(...sys.coords);
+        hoverReticle.visible = true;
+        ttId.textContent = sys.id;
+        ttName.textContent = sys.name;
+        ttSub.textContent = `${sys.spectral} // ${sys.role}`;
+        tooltipEl.style.left = `${e.clientX + 14}px`;
+        tooltipEl.style.top = `${e.clientY - 14}px`;
+        tooltipEl.classList.add("is-visible");
+      } else {
+        renderer.domElement.style.cursor = "grab";
+        hoverReticle.visible = false;
+        tooltipEl.classList.remove("is-visible");
+      }
+    });
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      const sys = getHit(e.clientX, e.clientY);
+      if (sys) selectSystem(sys, true);
+    });
+
+    // =========================================================================
+    // 10. TOPBAR CONTROLS, BACKUP EXPORT/IMPORT & TOASTS
+    // =========================================================================
+    const sidebarEl = document.getElementById("sidebar");
+    const btnToggleSidebar = document.getElementById("btn-toggle-sidebar");
+    btnToggleSidebar.addEventListener("click", () => {
+      const collapsed = sidebarEl.classList.toggle("is-collapsed");
+      btnToggleSidebar.classList.toggle("is-active", !collapsed);
+    });
+
+    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.toggle;
+        const active = btn.classList.toggle("is-active");
+        if (key === "links") layers.links.visible = active;
+        if (key === "drops") layers.drops.visible = active;
+        if (key === "sphere") {
+          sphereEnabled = active;
+          layers.sphere.visible = active && Boolean(selectedSystem);
+        }
+      });
+    });
+
+    document.getElementById("btn-reset-view").addEventListener("click", () => {
+      flyTo(CLUSTER_CENTER, DEFAULT_CAM_POS);
+    });
+
+    // Export Campaign JSON
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(campaignData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `asterism_rhapsody_campaign_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported Campaign JSON backup.");
+    });
+
+    // Import Campaign JSON
+    const fileImport = document.getElementById("file-import-json");
+    document.getElementById("btn-import-json").addEventListener("click", () => fileImport.click());
+    fileImport.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid");
+          campaignData = { ...campaignData, ...parsed };
+          saveCampaign();
+          renderTOC();
+          if (selectedSystem) renderDossier(selectedSystem);
+          showToast("Imported Campaign JSON successfully.");
+        } catch (err) {
+          showToast("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      fileImport.value = "";
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2600);
+    }
+
+    // =========================================================================
+    // 11. RESIZE & ANIMATION LOOP
+    // =========================================================================
+    function handleResize() {
+      const w = canvasWrap.clientWidth;
+      const h = canvasWrap.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener("resize", handleResize);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (fly.active) {
+        controls.target.lerp(fly.target, 0.08);
+        camera.position.lerp(fly.cam, 0.08);
+        if (controls.target.distanceTo(fly.target) < 0.05 && camera.position.distanceTo(fly.cam) < 0.08) {
+          fly.active = false;
+        }
+      }
+
+      controls.update();
+
+      spireRings.forEach((r) => r.quaternion.copy(camera.quaternion));
+      if (hoverReticle.visible) hoverReticle.quaternion.copy(camera.quaternion);
+      if (selectRing.visible) {
+        selectRing.quaternion.copy(camera.quaternion);
+        selectRing.scale.setScalar(1 + Math.sin(t * 3.5) * 0.07);
+      }
+      pulsars.forEach((p) => {
+        p.sprite.scale.setScalar(p.base * 5.8 * (1 + Math.sin(t * 5.2) * 0.25));
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      handleResize();
+      renderTOC();
+      checkShareHash();
+      animate();
+    };
+  </script>
+</body>
+</html>
