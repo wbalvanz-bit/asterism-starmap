@@ -183,7 +183,7 @@
             </div>
           </div>
 
-          <!-- Origin World Scanner Toolbar (Active for all, mechanically live for Colonists) -->
+          <!-- Origin World Scanner Toolbar -->
           <div class="rounded-lg border border-hair bg-inset/80 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -196,9 +196,7 @@
                 <input type="file" id="file-import-camp-worlds" accept="application/json,.json" class="hidden" />
               </div>
             </div>
-            <!-- 5-'Sphere Cascade Strip for Selected World -->
             <div id="origin-spheres-strip" class="hidden flex flex-wrap items-center gap-1.5 font-mono text-[10px]"></div>
-            <!-- Active World Benefits Summary (Colonist only) -->
             <div id="origin-effects-banner" class="hidden rounded-md border border-emerald/40 bg-emerald/10 px-2.5 py-1.5 text-[11px] text-emerald-200 leading-snug"></div>
           </div>
         </div>
@@ -270,7 +268,7 @@
           <!-- Active Term Status / Enlistment Area -->
           <div id="career-stage"></div>
 
-          <!-- Manual Adjust Panel (hidden unless checked) -->
+          <!-- Manual Adjust Panel -->
           <div id="manual-adjust-panel" class="hidden rounded-lg border border-cyan/40 bg-inset p-3.5 space-y-3">
             <div class="font-mono text-[10px] font-bold uppercase text-cyan">Manual Table-Roll Override</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -498,38 +496,458 @@
       "use strict";
 
       // =======================================================================
-      // 1. EMBEDDED FALLBACK DATA (chargen-data + Golden Path Homeworlds)
+      // 1. EMBEDDED FALLBACK DATA (Normalized Schema)
       // =======================================================================
+      const COLONIST_ADAPTATIONS = [
+        { id: "heavy_g", label: "Heavy-G Frame (LIT 9+)", desc: "Ignore 1.2G–1.6G -1 DM physical; +1 DM High-G G-Stress." },
+        { id: "low_g", label: "Low-G Climber (LIT 0–5)", desc: "Ignore Low-G penalty; +1 DM Athletics (Zero-G) & EVA (-1 DM 3G+)." },
+        { id: "rad", label: "Rad-Hardened (MAG 0–2)", desc: "+2 DM END saves vs. solar flares & radiation exposure." },
+        { id: "baro", label: "Thin-Air / Baro-Adapted (ATM 2–5 / 9–10)", desc: "Double survival time in thin/tainted air; +2 DM vs. atmospheric fatigue/decompression." },
+        { id: "blight", label: "Blight-Tolerant (BIO 8+ / ATM 11–12)", desc: "+2 DM END saves vs. alien spores/toxins/pathogens; +1 DM hostile Survival." }
+      ];
+
       const FALLBACK_CHARGEN_DATA = {
         heritages: [
           {
-            id: "spireborn", name: "Spireborn",
+            id: "spireborn",
+            name: "Spireborn",
+            subtitle: "1G Arcology & Spin-Hab Elites",
             mods: { SOC: 1, EDU: 1, END: -1 },
             skills: ["Admin", "Broker", "Computer", "Steward"],
             defaultArk: { A: 2, R: 0, K: 0 },
             armor: 0,
             traits: "1G arcology/spin-hab upbringing. Free Personal Comm-Link & clean medical clearance. -1 DM on rugged frontier Survival or salvage tasks.",
             slurs: "Popsicles, Hwamul/Muls, Glass-skins",
-            freeGear: [{ name: "High-Grade Personal Comm-Link", cat: "gear", mass: 0.2, cost: 0, notes: "Spireborn heritage gear; clean medical clearance." }]
+            freeGear: [{ name: "Personal Comm-Link / Deck Slate", cat: "Electronics", mass: 0.3, cost: 0, notes: "Spireborn heritage gear; clean medical clearance." }]
           },
           {
-            id: "colonist", name: "Colonist",
+            id: "colonist",
+            name: "Colonist",
+            subtitle: "Down-Well Frontier Upbringing",
             mods: { END: 1, SOC: -1 },
             skills: ["Athletics (Endurance)", "Mechanic", "Survival", "Vehicles"],
             defaultArk: { A: 1, R: 1, K: 1 },
             armor: 0,
             traits: "Down-well frontier upbringing. Unknown origin grants +1 END / -1 SOC; selecting a specific frontier world applies its 5-'Sphere Cascade shifts & adaptations.",
             slurs: "Well-rats, Dirt-eaters, Blighters",
-            adaptations: [
-              { id: "heavy_g", label: "Heavy-G Frame (LIT 9+)", desc: "Ignore 1.2G–1.6G -1 DM physical; +1 DM High-G G-Stress." },
-              { id: "low_g", label: "Low-G Climber (LIT 0–5)", desc: "Ignore Low-G penalty; +1 DM Athletics (Zero-G) & EVA (-1 DM 3G+)." },
-              { id: "rad", label: "Rad-Hardened (MAG 0–2)", desc: "+2 DM END saves vs. solar flares & radiation exposure." },
-              { id: "baro", label: "Thin-Air / Baro-Adapted (ATM 2–5 / 9–10)", desc: "Double survival time in thin/tainted air; +2 DM vs. atmospheric fatigue/decompression." },
-              { id: "blight", label: "Blight-Tolerant (BIO 8+ / ATM 11–12)", desc: "+2 DM END saves vs. alien spores/toxins/pathogens; +1 DM hostile Survival." }
-            ],
+            adaptations: COLONIST_ADAPTATIONS,
             freeGear: []
           },
-// ... existing code ... -->
+          {
+            id: "void_marine",
+            name: "Void Marine (High-G)",
+            subtitle: "Centrifuge-Conditioned Combat Clade",
+            mods: { END: 1, STR: 1, DEX: -1 },
+            skills: ["Athletics (High-G/Strength)", "Gun Combat", "Recon", "Tactics"],
+            defaultArk: { A: 1, R: 2, K: 1 },
+            armor: 0,
+            traits: "Engineered for 3G–6G combat burns: +2 DM on High-G G-Stress checks. Fluid-shift fatigue: -1 DM physical on multi-year 0G cruises without a spin-hab.",
+            slurs: "Juicers, Bricks, Vein-poppers, Vane-dogs",
+            freeGear: []
+          },
+          {
+            id: "voidborn",
+            name: "Voidborn (Hydrostatic)",
+            subtitle: "Microgravity Carapace Clade",
+            mods: { DEX: 1, STR: -1, SOC: -1 },
+            skills: ["Athletics (Zero-G/Agility)", "EVA", "Mechanic", "Telemetry & Comms"],
+            defaultArk: { A: 1, R: 3, K: 1 },
+            armor: 2,
+            traits: "Tessellated carapace (Natural Armor 2; survives vacuum END min with air). Hydraulic Lock (+2 DM brace/tools in 0G). Gravity Fragility (-1 DM in 1G+; -3 DM High-G; MUST use Gel-Pod >2G).",
+            slurs: "Cargo-bugs, Shells, Clackers, Gel-babies",
+            freeGear: []
+          }
+        ],
+        arkIndex: {
+          A: {
+            name: "Anthropic (Cultural / Legal)",
+            levels: [
+              "0 — Detached from Old Sol baseline culture.",
+              "1 — Pragmatic Baseline (Unbroken floor).",
+              "2 — Doctrinal Steward (Promethean Heirs).",
+              "3 — Orthodox Zealot / Cradle-Bound."
+            ]
+          },
+          R: {
+            name: "Recombinant (Biological / Genetic)",
+            levels: [
+              "0 — Unmodified baseline human genome.",
+              "1 — Therapeutic / Adaptive (Colonist/Grafter).",
+              "2 — Engineered Clade (Void Marine tier).",
+              "3 — Divergent Phenotype (Voidborn / Gene-Weaver)."
+            ]
+          },
+          K: {
+            name: "Kybernetic (Mechanical / Synthetic)",
+            levels: [
+              "0 — Unwired; zero permanent implants.",
+              "1 — Tool-Interface (Reforged tier).",
+              "2 — Deep Integration (Solar Corona tier).",
+              "3 — Post-Organic (Substrate Cult)."
+            ]
+          }
+        },
+        skills: [
+          { name: "Astrogation", cat: "Void & Ship", tag: "[C]", stats: "INT, EDU", specialties: [] },
+          { name: "EVA", cat: "Void & Ship", tag: "[A]", stats: "DEX, END", specialties: [] },
+          { name: "Gunnery", cat: "Void & Ship", tag: "[A]", stats: "DEX, INT", specialties: ["Turrets", "Torpedoes/Missiles", "Point Defense", "Mining Lasers"] },
+          { name: "Pilot", cat: "Void & Ship", tag: "[A]", stats: "INT/EDU, DEX/END", specialties: ["Small Craft", "System Ships", "Clan Carriers"] },
+          { name: "Telemetry & Comms", cat: "Void & Ship", tag: "[C/A]", stats: "INT, EDU", specialties: ["Optics/LIDAR", "Gradiometry", "FTLc Relay"] },
+          { name: "Computer", cat: "Engineering", tag: "[C]", stats: "INT, EDU", specialties: [] },
+          { name: "Engineering", cat: "Engineering", tag: "[A]", stats: "EDU, INT", specialties: ["Fusion Torch", "Antimatter Kicker", "Breeder/Refinery", "Life Support"] },
+          { name: "Exosuit / Rigging", cat: "Engineering", tag: "[A]", stats: "STR, DEX", specialties: [] },
+          { name: "Mechanic", cat: "Engineering", tag: "[A]", stats: "DEX, INT", specialties: [] },
+          { name: "Vehicles", cat: "Engineering", tag: "[A]", stats: "DEX", specialties: ["Wheeled", "Tracked", "Crawler", "Aircraft/Aerostat"] },
+          { name: "Cryogenics / Stasis", cat: "Science & Med", tag: "[A]", stats: "EDU, INT", specialties: [] },
+          { name: "Life Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", specialties: ["Biology", "Xenobiology", "Ecology/Hydroponics"] },
+          { name: "Medicine", cat: "Science & Med", tag: "[A]", stats: "EDU, DEX", specialties: [] },
+          { name: "Physical Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", specialties: ["Physics", "Chemistry", "Planetology"] },
+          { name: "Space Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", specialties: ["Astrophysics", "Cartography"] },
+          { name: "Athletics", cat: "Combat", tag: "[A]", stats: "STR, DEX, END", specialties: ["Endurance", "High-G/Strength", "Zero-G/Agility"] },
+          { name: "Battle Dress", cat: "Combat", tag: "[A]", stats: "STR, END", specialties: [] },
+          { name: "Gun Combat", cat: "Combat", tag: "[A]", stats: "DEX (single), STR (auto)", specialties: ["Slug Pistol", "Slug Rifle", "Shotgun", "Zero-G Recoilless"] },
+          { name: "Heavy Weapons", cat: "Combat", tag: "[A]", stats: "STR, DEX, INT", specialties: ["Launchers", "Breaching/Demolitions", "Boarding Rigs"] },
+          { name: "Melee", cat: "Combat", tag: "[A]", stats: "STR, DEX", specialties: ["Unarmed", "Blades", "Industrial Tools"] },
+          { name: "Recon", cat: "Combat", tag: "[A]", stats: "INT", specialties: [] },
+          { name: "Tactics", cat: "Combat", tag: "[C/S]", stats: "INT, EDU", specialties: ["Boarding/Infantry", "Void/Naval"] },
+          { name: "Admin", cat: "Social & Law", tag: "[S]", stats: "EDU, SOC", specialties: [] },
+          { name: "Broker", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", specialties: [] },
+          { name: "Carouse", cat: "Social & Law", tag: "[S]", stats: "SOC, END", specialties: [] },
+          { name: "Deception", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", specialties: [] },
+          { name: "Investigate", cat: "Social & Law", tag: "[C/S]", stats: "INT, EDU", specialties: [] },
+          { name: "Jack-of-All-Trades", cat: "Social & Law", tag: "—", stats: "Reduces -3 unskilled", specialties: [] },
+          { name: "Leadership", cat: "Social & Law", tag: "[S]", stats: "SOC, INT", specialties: [] },
+          { name: "Maritime Law", cat: "Social & Law", tag: "[S]", stats: "EDU, SOC", specialties: [] },
+          { name: "Persuade", cat: "Social & Law", tag: "[S]", stats: "SOC, INT", specialties: [] },
+          { name: "Stealth", cat: "Social & Law", tag: "[A]", stats: "DEX", specialties: [] },
+          { name: "Steward", cat: "Social & Law", tag: "[S]", stats: "SOC, EDU", specialties: [] },
+          { name: "Streetwise", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", specialties: [] },
+          { name: "Survival", cat: "Social & Law", tag: "[A]", stats: "END, INT", specialties: [] }
+        ],
+        careers: [
+          {
+            id: "somnambulist", name: "Somnambulist Crew", org: "Logistics Clan", relativistic: true,
+            desc: "Watchkeepers, helmsmen, and Clan factors who run interstellar Carrier Spines across the 10-year dark. Adds +4 yrs Calendar Drift & +1 DM Transit Bonus per term.",
+            qual: { stat: "END", target: 6, autoHeritages: ["voidborn"], dms: { spireborn: -1 } },
+            basicTraining: ["EVA", "Mechanic", "Telemetry & Comms", "Cryogenics / Stasis", "Athletics (Zero-G/Agility)", "Computer"],
+            assignments: [
+              { name: "Watchkeeper", survStat: "END", survTarget: 6, advStat: "INT", advTarget: 7 },
+              { name: "Helm & Telemetry", survStat: "INT", survTarget: 6, advStat: "EDU", advTarget: 7 },
+              { name: "Clan Factor", survStat: "SOC", survTarget: 6, advStat: "EDU", advTarget: 8 }
+            ],
+            ranks: {
+              "1": { title: "Watch-Hand", bonusSkill: "EVA" },
+              "2": { title: "Senior Watch", bonusSkill: null },
+              "3": { title: "Second Watch", bonusSkill: "Leadership" },
+              "4": { title: "Chief Factor", bonusSkill: null },
+              "5": { title: "Carrier Master", bonusSkill: "Astrogation" }
+            },
+            tables: {
+              personal: ["+1 DEX", "+1 END", "+1 INT", "Athletics (Zero-G/Agility)", "Melee (Industrial Tools)", "Gun Combat (Zero-G Recoilless)"],
+              service: ["EVA", "Mechanic", "Telemetry & Comms", "Cryogenics / Stasis", "Computer", "Pilot"],
+              advanced: ["Astrogation", "Computer", "Engineering", "Life Sciences", "Medicine", "Physical Sciences"],
+              specialist: ["Mechanic", "Cryogenics / Stasis", "Pilot", "Astrogation", "Broker", "Gun Combat (Zero-G Recoilless)"]
+            },
+            mishaps: [
+              { title: "Torpor Drift", text: "Stasis rotation misfired (-1 END; gain Cryogenics / Stasis-1).", statMod: { END: -1 }, skill: "Cryogenics / Stasis" },
+              { title: "Heliopause Ambush", text: "Raiders jumped your spine (-1 END; gain Gun Combat (Zero-G Recoilless)-1).", statMod: { END: -1 }, skill: "Gun Combat (Zero-G Recoilless)", note: "Enemy: Blackflag Raider crew" },
+              { title: "Trap Purge Abort", text: "Vented a drifting Spark Cell (gain Engineering (Antimatter Kicker)-1; +2 yrs aging).", statMod: {}, skill: "Engineering (Antimatter Kicker)", extraAge: 2 },
+              { title: "Manifest Mutiny", text: "Thawed passengers rioted (gain Leadership-1; lose 1 Cash roll).", statMod: {}, skill: "Leadership", loseCash: true },
+              { title: "G-Stress Rupture", text: "High-G evade blew a seal (-1 DEX; Clan prosthetic +1 DM EVA).", statMod: { DEX: -1 }, skill: "EVA", note: "Clan Prosthetic (+1 DM EVA)" },
+              { title: "Void Isolation", text: "Years of silent watch left you blunt (-1 SOC, +1 INT).", statMod: { SOC: -1, INT: 1 } }
+            ],
+            cash: [1000, 2500, 5000, 10000, 15000, 25000],
+            material: [
+              { label: "+1 INT", statMod: { INT: 1 } },
+              { label: "Custom Clan / Surveyor Suit & Thermal Tack-Gun", gear: ["Custom Clan / Surveyor Suit", "Thermal Tack-Gun"] },
+              { label: "+1 DEX", statMod: { DEX: 1 } },
+              { label: "Clan Ship Share (10%)", shares: 1 },
+              { label: "Portable Hydrostatic Gel-Pod Kit & Vascular Juice Injector", gear: ["Portable Hydrostatic Gel-Pod Kit", "Vascular Juice Injector (Manual)"] },
+              { label: "Two Clan Ship Shares (20%)", shares: 2 }
+            ]
+          },
+          {
+            id: "void_marine", name: "Void Marine / Outrider", org: "ODF & Escort", relativistic: false,
+            desc: "High-G escort cutter crews, Spire boarding squads, and Vane Line defense veterans conditioned for 3G–6G intercepts.",
+            qual: { stat: "END", target: 6, autoHeritages: [], dms: { void_marine: 2, colonist: 1, spireborn: -1, voidborn: -1 } },
+            basicTraining: ["Athletics (High-G/Strength)", "Battle Dress", "Gun Combat (Zero-G Recoilless)", "EVA", "Heavy Weapons", "Tactics"],
+            assignments: [
+              { name: "Escort Cutter", survStat: "END", survTarget: 6, advStat: "DEX", advTarget: 7 },
+              { name: "Boarding Marine", survStat: "END", survTarget: 7, advStat: "STR", advTarget: 7 },
+              { name: "Long-Range Recon", survStat: "INT", survTarget: 6, advStat: "EDU", advTarget: 7 }
+            ],
+            ranks: {
+              "1": { title: "Lance Corporal", bonusSkill: "Gun Combat (Zero-G Recoilless)" },
+              "2": { title: "Corporal", bonusSkill: null },
+              "3": { title: "Breaching Sergeant", bonusSkill: "Tactics (Boarding/Infantry)" },
+              "4": { title: "Lieutenant", bonusSkill: null },
+              "5": { title: "Outrider Commander", bonusSkill: "Leadership" }
+            },
+            tables: {
+              personal: ["+1 STR", "+1 END", "+1 DEX", "Melee", "Athletics (Endurance)", "Survival"],
+              service: ["Athletics (High-G/Strength)", "Gun Combat", "Battle Dress", "EVA", "Heavy Weapons", "Tactics"],
+              advanced: ["Computer", "Engineering", "Medicine", "Telemetry & Comms", "Tactics (Void/Naval)", "Maritime Law"],
+              specialist: ["Pilot (Small Craft)", "Gunnery", "Battle Dress", "Heavy Weapons", "Recon", "Stealth"]
+            },
+            mishaps: [
+              { title: "G-LOC Stroke", text: "Vascular juice failed at 6G (-1 END; gain Athletics (High-G/Strength)-1).", statMod: { END: -1 }, skill: "Athletics (High-G/Strength)" },
+              { title: "Hull Breaching Ambush", text: "Blackflag boarders hit your squad (-1 STR; gain Gun Combat (Zero-G Recoilless)-1).", statMod: { STR: -1 }, skill: "Gun Combat (Zero-G Recoilless)", note: "Enemy: Blackflag Boarding Syndicate" },
+              { title: "Fluids-Shift Rot", text: "4-year 0G escort without spin-hab (-1 STR; gain Exosuit / Rigging-1).", statMod: { STR: -1 }, skill: "Exosuit / Rigging" },
+              { title: "Friendly Fire Incident", text: "Bad SS telemetry at Vane Line (lose 1 Cash roll; gain Maritime Law-1).", statMod: {}, skill: "Maritime Law", loseCash: true },
+              { title: "Hard-Suit Seal Rupture", text: "Survived rapid decompression (-1 END; gain EVA-1).", statMod: { END: -1 }, skill: "EVA" },
+              { title: "Black-Ops Disavowal", text: "Unit burned after off-ledger raid (gain Deception-1 & Corporate Rival).", statMod: {}, skill: "Deception", note: "Rival: Spire Black-Ops Directorate" }
+            ],
+            cash: [2000, 5000, 10000, 15000, 25000, 40000],
+            material: [
+              { label: "+1 END", statMod: { END: 1 } },
+              { label: "Recoilless Boarding Carbine & Caseless Sidearm", gear: ["Recoilless Boarding Carbine", "Caseless Sidearm"] },
+              { label: "+1 STR", statMod: { STR: 1 } },
+              { label: "Surplus Vacuum Combat Suit", gear: ["Surplus Vacuum Combat Suit"] },
+              { label: "Vascular Juice Injector & Field Trauma Medkit", gear: ["Vascular Juice Injector (Manual)", "Field Trauma Medkit"] },
+              { label: "Outrider Cutter Ship Share (10%)", shares: 1 }
+            ]
+          },
+          {
+            id: "spire_envoy", name: "Spire Envoy / Corporate Factor", org: "Directorate & Cartels", relativistic: false,
+            desc: "Administrators, Helio-3 cartel negotiators, and legal attachés managing arcologies and 15-minute Substrate dispatches.",
+            qual: { stat: "SOC", target: 6, autoHeritages: [], dms: { spireborn: 2, colonist: -1, voidborn: -1 } },
+            basicTraining: ["Admin", "Broker", "Computer", "Maritime Law", "Persuade", "Steward"],
+            assignments: [
+              { name: "Directorate Admin", survStat: "EDU", survTarget: 5, advStat: "SOC", advTarget: 7 },
+              { name: "Cartel Factor", survStat: "INT", survTarget: 6, advStat: "EDU", advTarget: 7 },
+              { name: "Diplomatic Attaché", survStat: "SOC", survTarget: 6, advStat: "INT", advTarget: 7 }
+            ],
+            ranks: {
+              "1": { title: "Junior Factor", bonusSkill: "Admin" },
+              "2": { title: "Envoy", bonusSkill: null },
+              "3": { title: "Senior Negotiator", bonusSkill: "Broker" },
+              "4": { title: "Consul", bonusSkill: null },
+              "5": { title: "Spire Director", bonusStat: { SOC: 1 } }
+            },
+            tables: {
+              personal: ["+1 INT", "+1 EDU", "+1 SOC", "Carouse", "Steward", "Gun Combat (Slug Pistol)"],
+              service: ["Admin", "Broker", "Persuade", "Maritime Law", "Deception", "Leadership"],
+              advanced: ["Computer", "Space Sciences", "Life Sciences", "Physical Sciences", "Investigate", "Telemetry & Comms (FTLc Relay)"],
+              specialist: ["Admin", "Leadership", "Broker", "Deception", "Maritime Law", "Persuade"]
+            },
+            mishaps: [
+              { title: "Stasis Wake Trauma", text: "Emergency thaw mid-transit (-1 END; gain Cryogenics / Stasis-1).", statMod: { END: -1 }, skill: "Cryogenics / Stasis" },
+              { title: "Radiative VIN Scandal", text: "Caught signing counterfeit VIN stamps (-1 SOC; gain Deception-1).", statMod: { SOC: -1 }, skill: "Deception", note: "Enemy: ASC Port Auditor" },
+              { title: "Hostile Takeover", text: "Sponsor collapsed in Substrate crash (lose 1 Cash roll; gain Streetwise-1).", statMod: {}, skill: "Streetwise", loseCash: true },
+              { title: "Down-Well Quarantine", text: "Uncataloged BIO exposure (-1 END; gain Life Sciences-1).", statMod: { END: -1 }, skill: "Life Sciences" },
+              { title: "Hostage Crisis", text: "Ransomed from Blackflag corsairs (-1 SOC; gain Persuade-1).", statMod: { SOC: -1 }, skill: "Persuade", note: "Contact: Traveler Hub Fixer" },
+              { title: "Axis Purist Purge", text: "Targeted by hardline Spire zealots (gain Investigate-1).", statMod: {}, skill: "Investigate", note: "Rival: Axis Hardline Faction" }
+            ],
+            cash: [5000, 10000, 20000, 40000, 75000, 100000],
+            material: [
+              { label: "+1 SOC", statMod: { SOC: 1 } },
+              { label: "Encrypted Substrate Terminal", gear: ["Encrypted Substrate Terminal"] },
+              { label: "+1 EDU", statMod: { EDU: 1 } },
+              { label: "High Passage Vouchers (x3)", note: "High Passage Vouchers x3" },
+              { label: "+1 INT", statMod: { INT: 1 } },
+              { label: "Corporate Charter Writ & 10% Ship Share", shares: 1, note: "Corporate Charter Writ (+2 DM Broker/Admin)" }
+            ]
+          },
+          {
+            id: "surveyor", name: "Astrographic Surveyor / Rigger", org: "ASC & Anchorage", relativistic: false,
+            desc: "Frontier pioneers who chart Periphery spurs, fly ice-giant skimmers, haul ring-ice, and weld Cairn-class Anchorages.",
+            qual: { stat: "INT", target: 6, autoHeritages: [], dms: { colonist: 1, voidborn: 1, void_marine: 1 } },
+            basicTraining: ["EVA", "Exosuit / Rigging", "Mechanic", "Pilot (Small Craft)", "Physical Sciences", "Telemetry & Comms"],
+            assignments: [
+              { name: "Deep-Space Surveyor", survStat: "INT", survTarget: 6, advStat: "EDU", advTarget: 7 },
+              { name: "Cloud-Diver (Skimmer)", survStat: "DEX", survTarget: 7, advStat: "INT", advTarget: 7 },
+              { name: "Ice-Rigger (Anchorage)", survStat: "END", survTarget: 6, advStat: "DEX", advTarget: 7 }
+            ],
+            ranks: {
+              "1": { title: "Rig-Hand", bonusSkill: "EVA" },
+              "2": { title: "Surveyor", bonusSkill: null },
+              "3": { title: "Lead Assayer", bonusSkill: "Physical Sciences (Planetology)" },
+              "4": { title: "Senior Rigger", bonusSkill: null },
+              "5": { title: "Chief Pioneer", bonusSkill: "Engineering (Breeder/Refinery)" }
+            },
+            tables: {
+              personal: ["+1 DEX", "+1 INT", "+1 END", "Athletics (Zero-G/Agility)", "Melee (Industrial Tools)", "Survival"],
+              service: ["EVA", "Mechanic", "Telemetry & Comms", "Exosuit / Rigging", "Pilot (Small Craft)", "Physical Sciences"],
+              advanced: ["Astrogation", "Engineering", "Physical Sciences", "Life Sciences", "Computer", "Cryogenics / Stasis"],
+              specialist: ["Space Sciences", "Telemetry & Comms (Gradiometry)", "Pilot (Small Craft)", "Vehicles (Aircraft/Aerostat)", "Gunnery (Mining Lasers)", "Exosuit / Rigging"]
+            },
+            mishaps: [
+              { title: "Volatile Pocket Blowout", text: "Ice berg pocket ruptured (-1 DEX; gain Gunnery (Mining Lasers)-1).", statMod: { DEX: -1 }, skill: "Gunnery (Mining Lasers)" },
+              { title: "Shear-Wind Flameout", text: "Skimmer stalled in ice-giant band (-1 STR; gain Pilot (Small Craft)-1).", statMod: { STR: -1 }, skill: "Pilot (Small Craft)" },
+              { title: "Tritium Vault Leak", text: "Radiation burn in Anchorage refinery (-1 END; gain Engineering (Breeder/Refinery)-1).", statMod: { END: -1 }, skill: "Engineering (Breeder/Refinery)" },
+              { title: "Silent Cairn Salvage", text: "Boarded a dead Seed-Ship (gain Recon-1 & black-box data).", statMod: {}, skill: "Recon", note: "Unlogged Cairn Black-Box Data" },
+              { title: "Jettisoned Load", text: "Dumped Bale cargo to save the tug (lose 1 Cash roll; gain Mechanic-1).", statMod: {}, skill: "Mechanic", loseCash: true },
+              { title: "Gravity-Well Crash", text: "Hard landing on a frontier moon (-1 DEX; gain Survival-1).", statMod: { DEX: -1 }, skill: "Survival" }
+            ],
+            cash: [1000, 3000, 6000, 12000, 20000, 35000],
+            material: [
+              { label: "+1 INT", statMod: { INT: 1 } },
+              { label: "Custom Clan / Surveyor Suit & Thermal Tack-Gun", gear: ["Custom Clan / Surveyor Suit", "Thermal Tack-Gun"] },
+              { label: "+1 DEX", statMod: { DEX: 1 } },
+              { label: "Industrial Salvage Exoskeleton", gear: ["Industrial Salvage Exoskeleton"] },
+              { label: "Unclaimed Periphery Survey Coordinates", note: "Unclaimed Periphery Survey Coords" },
+              { label: "Utility Shuttle Share (20%)", shares: 2 }
+            ]
+          },
+          {
+            id: "relay_tech", name: "Relay / Substrate Technician", org: "Blue Zone Comms", relativistic: false,
+            desc: "Specialists maintaining the 15-minute FTLc firing solenoids, Blue Zone Relay stations, and Rule One Simulated Sentience mainframes.",
+            qual: { stat: "EDU", target: 7, autoHeritages: [], dms: { spireborn: 1 } },
+            basicTraining: ["Computer", "Telemetry & Comms (FTLc Relay)", "Engineering (Life Support)", "Mechanic", "Physical Sciences", "Admin"],
+            assignments: [
+              { name: "Pinch-Horn Operator", survStat: "INT", survTarget: 6, advStat: "EDU", advTarget: 7 },
+              { name: "SS Diagnostic Tech", survStat: "EDU", survTarget: 5, advStat: "INT", advTarget: 7 },
+              { name: "Signal Security", survStat: "INT", survTarget: 6, advStat: "SOC", advTarget: 7 }
+            ],
+            ranks: {
+              "1": { title: "Epoch Operator", bonusSkill: "Telemetry & Comms (FTLc Relay)" },
+              "2": { title: "Relay Tech", bonusSkill: null },
+              "3": { title: "Systems Architect", bonusSkill: "Computer" },
+              "4": { title: "Lead Warden", bonusSkill: null },
+              "5": { title: "Relay Warden", bonusStat: { EDU: 1 } }
+            },
+            tables: {
+              personal: ["+1 INT", "+1 EDU", "+1 DEX", "EVA", "Investigate", "Carouse"],
+              service: ["Computer", "Telemetry & Comms", "Mechanic", "Engineering", "Physical Sciences", "Admin"],
+              advanced: ["Space Sciences", "Astrogation", "Physical Sciences", "Medicine", "Maritime Law", "Cryogenics / Stasis"],
+              specialist: ["Telemetry & Comms (FTLc Relay)", "Engineering (Fusion Torch)", "Computer", "Investigate", "Telemetry & Comms (Optics/LIDAR)", "Deception"]
+            },
+            mishaps: [
+              { title: "Capacitor Arc Flash", text: "FTLc solenoid discharged (-1 DEX; gain Mechanic-1).", statMod: { DEX: -1 }, skill: "Mechanic" },
+              { title: "Rule One Violation Audit", text: "Accused of wiring actuators to an SS (-1 SOC; gain Maritime Law-1).", statMod: { SOC: -1 }, skill: "Maritime Law" },
+              { title: "Ghost Burst", text: "Intercepted an unlogged signal from beyond the Golden Path (gain Space Sciences-1).", statMod: {}, skill: "Space Sciences", note: "Encrypted Ghost-Burst Data-Slate" },
+              { title: "Station Blackout", text: "Survived 72 hrs on manual backup (-1 END; gain Engineering (Life Support)-1).", statMod: { END: -1 }, skill: "Engineering (Life Support)" },
+              { title: "Blackflag Slicer Framing", text: "Framed for spoofed epoch packet (lose 1 Cash roll; gain Computer-1).", statMod: {}, skill: "Computer", loseCash: true, note: "Rival: Blackflag Signal Slicer" },
+              { title: "Radiation Drift", text: "Solar flare swept the Blue Zone dish (-1 END; gain Physical Sciences-1).", statMod: { END: -1 }, skill: "Physical Sciences" }
+            ],
+            cash: [2000, 5000, 10000, 15000, 25000, 40000],
+            material: [
+              { label: "+1 EDU", statMod: { EDU: 1 } },
+              { label: "Hardened Diagnostic Slate (+1 DM SS Queries)", gear: ["Hardened Diagnostic Slate"] },
+              { label: "+1 INT", statMod: { INT: 1 } },
+              { label: "Portable Passive Optics & Gradiometer Kit", gear: ["Portable Passive Optics & Gradiometer Kit"] },
+              { label: "Priority FTLc Relay Dispatch Voucher", note: "Priority FTLc Relay Dispatch Voucher" },
+              { label: "Relay Station Stipend (+Cr500/mo & +1 SOC)", statMod: { SOC: 1 }, note: "Relay Stipend (Cr500/mo)" }
+            ]
+          },
+          {
+            id: "blackflag", name: "Blackflag / Drifter", org: "Fallback & Fringe", relativistic: false,
+            desc: "Traveler Hub deck-hands, Scrap-Guild scavengers, transponder slicers, and Vane Line corsairs operating outside ASC registries.",
+            qual: { stat: "END", target: 0, autoHeritages: ["spireborn", "colonist", "void_marine", "voidborn"], dms: {} },
+            basicTraining: ["Streetwise", "EVA", "Mechanic", "Deception", "Carouse", "Jack-of-All-Trades"],
+            assignments: [
+              { name: "Traveler Hub Drifter", survStat: "END", survTarget: 5, advStat: "INT", advTarget: 8 },
+              { name: "Salvage-Runner", survStat: "DEX", survTarget: 6, advStat: "INT", advTarget: 7 },
+              { name: "Blackflag Corsair", survStat: "END", survTarget: 7, advStat: "STR", advTarget: 7 }
+            ],
+            ranks: {
+              "1": { title: "Deck-Rat", bonusSkill: "Streetwise" },
+              "2": { title: "Runner", bonusSkill: null },
+              "3": { title: "Quartermaster", bonusSkill: "Broker" },
+              "4": { title: "Bosun", bonusSkill: null },
+              "5": { title: "Free Captain", bonusSkill: "Leadership" }
+            },
+            tables: {
+              personal: ["+1 STR", "+1 DEX", "+1 END", "Melee", "Stealth", "Survival"],
+              service: ["Streetwise", "EVA", "Mechanic", "Deception", "Carouse", "Jack-of-All-Trades"],
+              advanced: ["Computer", "Astrogation", "Engineering", "Telemetry & Comms", "Medicine", "Maritime Law"],
+              specialist: ["Carouse", "Jack-of-All-Trades", "Exosuit / Rigging", "Mechanic", "Gun Combat", "Pilot (Small Craft)"]
+            },
+            mishaps: [
+              { title: "Jolly Roger Bust", text: "ODF caught your unregistered reactor VIN (-1 SOC; gain Maritime Law-1).", statMod: { SOC: -1 }, skill: "Maritime Law" },
+              { title: "Airlock Shakedown", text: "Beaten by syndicate enforcers (-1 STR; gain Melee-1).", statMod: { STR: -1 }, skill: "Melee", note: "Enemy: Traveler Hub Syndicate" },
+              { title: "Derelict Booby-Trap", text: "Failed salvage cut on a dark hulk (-1 DEX; gain Recon-1).", statMod: { DEX: -1 }, skill: "Recon" },
+              { title: "Bad Air", text: "Toxic scrubber in a Traveler Hub slum (-1 END; gain Survival-1).", statMod: { END: -1 }, skill: "Survival" },
+              { title: "Double-Crossed", text: "Partner stole the haul (lose 1 Cash roll; gain Deception-1).", statMod: {}, skill: "Deception", loseCash: true, note: "Rival: Former Salvage Partner" },
+              { title: "Nephilim Encounter", text: "Woke something in a White Zone hulk (-1 INT; gain Stealth-1).", statMod: { INT: -1 }, skill: "Stealth", note: "Haunted by White Zone Nephilim" }
+            ],
+            cash: [500, 1000, 2500, 5000, 10000, 20000],
+            material: [
+              { label: "+1 DEX", statMod: { DEX: 1 } },
+              { label: "Forged Radiative VIN Transponder Rig", gear: ["Forged Radiative VIN Transponder Rig"] },
+              { label: "Recoilless Slug Pistol", gear: ["Recoilless Slug Pistol"] },
+              { label: "Patched Work Hard-Suit", gear: ["Patched Work Hard-Suit"] },
+              { label: "Traveler Hub Contact & Safe-House", note: "Contact & Safe-House (Traveler Hub)" },
+              { label: "Raider / Salvage Cutter Share (10%)", shares: 1 }
+            ]
+          }
+        ],
+        termEvents: [
+          { roll: 2, title: "Disaster Averted", text: "Roll on your career's Mishap table, but you are NOT ejected from the career.", effect: "mishap_stay" },
+          { roll: 3, title: "Analog Klaxon Under Fire", text: "A transit or station emergency forced rapid manual action. Gain +1 level in EVA or Mechanic.", skillChoice: ["EVA", "Mechanic"] },
+          { roll: 4, title: "Vane Line Friction", text: "An ideological standoff with a rival ARK faction left you with a useful Contact in your own axis.", note: "Contact: Aligned ARK Faction Ally" },
+          { roll: 5, title: "Quiet Watch Study", text: "Long hours drilling Rule One manuals pay off. Gain Computer-1 or Astrogation-1.", skillChoice: ["Computer", "Astrogation"] },
+          { roll: 6, title: "Blue Zone Windfall", text: "A lucrative Helio-3 bonus or salvage cut nets you +Cr3,000 immediately.", credits: 3000 },
+          { roll: 7, title: "Life Event — Frontier Ties", text: "You forged a lasting bond on a Traveler Hub or Anchorage. Gain +1 Contact and Carouse-1 or Persuade-1.", skillChoice: ["Carouse", "Persuade"], note: "Contact: Frontier Crewmate" },
+          { roll: 8, title: "Commendation / Bonus", text: "Your superiors recognized your work under pressure. Gain +2 DM on your Advancement roll this term.", advDm: 2 },
+          { roll: 9, title: "Hardware Mastery", text: "You overhauled a failing system by hand. Gain +1 level in Engineering or Telemetry & Comms.", skillChoice: ["Engineering", "Telemetry & Comms"] },
+          { roll: 10, title: "Patron's Notice", text: "An ASC officer, Clan Master, or Spire Factor owes you a favor. Gain a Patron.", note: "Patron: Senior Spire/Clan Official" },
+          { roll: 11, title: "Cross-Training Transfer", text: "Assigned to a joint operation. Gain +1 level in Medicine, Tactics, or Pilot.", skillChoice: ["Medicine", "Tactics", "Pilot"] },
+          { roll: 12, title: "Exceptional Breakthrough", text: "You solved a critical crisis without breaking Rule One. Automatic Promotion this term!", autoAdv: true }
+        ],
+        store: {
+          ranged: [
+            { name: "Slug Autopistol", skill: "Gun (Slug Pistol)", dmg: "3d6-3", range: "Short", mag: 12, auto: "—", mass: 1.0, cost: 250, notes: "Cheap brass-ejector; casings drift in 0G" },
+            { name: "Caseless Sidearm", skill: "Gun (Slug Pistol)", dmg: "3d6-2", range: "Short", mag: 18, auto: "2", mass: 0.9, cost: 500, notes: "Zero brass debris; vacuum-sealed action" },
+            { name: "Deck Shotgun", skill: "Gun (Shotgun)", dmg: "4d6", range: "Close", mag: 6, auto: "—", mass: 3.5, cost: 400, notes: "-2 DM beyond Close; heavy 0G recoil" },
+            { name: "Slug Carbine", skill: "Gun (Slug Rifle)", dmg: "3d6", range: "Medium", mag: 20, auto: "3", mass: 3.2, cost: 650, notes: "Frontier workhorse; reliable in corrosive ATM" },
+            { name: "Caseless Assault Rifle", skill: "Gun (Slug Rifle)", dmg: "3d6+1", range: "Long", mag: 40, auto: "4", mass: 3.0, cost: 1400, notes: "Vacuum-sealed breech; Spire security standard" },
+            { name: "Recoilless Slug Pistol", skill: "Gun (Zero-G Rec.)", dmg: "2d6+1", range: "Short", mag: 10, auto: "—", mass: 1.2, cost: 600, notes: "Zero-G (no recoil push); micro-gyrojet" },
+            { name: "Recoilless Boarding Carbine", skill: "Gun (Zero-G Rec.)", dmg: "3d6", range: "Medium", mag: 24, auto: "3", mass: 3.4, cost: 1800, notes: "ODF/Clan boarding standard; Zero-G; frangible/AP" },
+            { name: "Fusion-Arc Plasma Carbine", skill: "Heavy Weapons", dmg: "4d6+2", range: "Medium", mag: 12, auto: "—", mass: 6.5, cost: 12000, notes: "AP 4; Thermal Bloom (cool 1 rd/3 shots; breaches hulls)", plasma: true },
+            { name: "Heavy Plasma Cannon (PGMP)", skill: "Heavy Weapons", dmg: "6d6", range: "Long", mag: 8, auto: "—", mass: 14.0, cost: 35000, notes: "AP 6, Blast 2m; req STR 10+, Exosuit or Battle Dress", plasma: true },
+            { name: "Plasma Breaching Lance", skill: "Heavy Weapons (Breach)", dmg: "3d6+2", range: "Contact", mag: 6, auto: "—", mass: 5.0, cost: 4500, notes: "AP 8; cuts skott bulkheads & jammed sluss dogs", plasma: true }
+          ],
+          melee: [
+            { name: "Ceramic / Composite Knife", skill: "Melee (Blades)", dmg: "1d6+1", mass: 0.3, cost: 100, notes: "Non-magnetic; EVA tether cutter" },
+            { name: "Heavy Hull Spanner / Pry-Bar", skill: "Melee (Tools)", dmg: "2d6", mass: 2.0, cost: 50, notes: "+1 DM manual Mechanic leverage/prying" },
+            { name: "Thermal Piton Driver", skill: "Melee (Tools)", dmg: "2d6", mass: 2.5, cost: 450, notes: "Drives heated titanium anchors into ring-ice" },
+            { name: "Industrial Cutting Torch", skill: "Melee (Tools)", dmg: "2d6+2", mass: 3.0, cost: 750, notes: "AP 3; slices frozen bolts & salvage seams" },
+            { name: "Thermal Tack-Gun", skill: "Melee (Tools) / EVA", dmg: "1d6+2", mass: 2.8, cost: 1200, notes: "Contact-sintering slush-welder for ring-ice" }
+          ],
+          armor: [
+            { name: "Boarding Flak Vest", armor: 4, o2: "—", rad: "0", req: "—", mass: 2.0, cost: 400, notes: "Shirt-sleeve station defense; non-vacuum" },
+            { name: "Patched Work Hard-Suit", armor: 5, o2: "6 hrs", rad: "+1", req: "EVA-0", mass: 12.0, cost: 1500, notes: "Visco-Grip boots; clunky (-1 DM DEX tasks)" },
+            { name: "Commercial EVA Hard-Suit", armor: 6, o2: "12 hrs", rad: "+1", req: "EVA-0", mass: 10.0, cost: 4000, notes: "Standard Anchorage/Carrier suit; mag-boots & tether" },
+            { name: "Custom Clan / Surveyor Suit", armor: 8, o2: "18 hrs", rad: "+2", req: "EVA-0", mass: 9.0, cost: 8500, notes: "Zero DEX penalty; winch, helmet LIDAR, quick-patch" },
+            { name: "Surplus Vacuum Combat Suit", armor: 10, o2: "12 hrs", rad: "+3", req: "EVA-1", mass: 14.0, cost: 14000, notes: "Pneumatic G-suit bladders (+1 DM High-G G-Stress)" },
+            { name: "Industrial Salvage Exoskeleton", armor: 11, o2: "18 hrs", rad: "+2", req: "Exosuit-0", mass: 38.0, cost: 22000, notes: "+3 STR powered; anchors full-auto/heavy recoil in 0G" },
+            { name: "ODF Powered Battle Dress", armor: 14, o2: "24 hrs", rad: "+4", req: "Battle Dress-1", mass: 55.0, cost: 65000, notes: "+4 STR, +2 DEX; liquid liner for 5G+ burns; military" }
+          ],
+          gear: [
+            { name: "Standard Slug Mag", cat: "Ammo", mass: 0.2, cost: 25, notes: "Brass-cased magazine" },
+            { name: "Caseless Mag", cat: "Ammo", mass: 0.2, cost: 40, notes: "Vacuum-safe caseless magazine" },
+            { name: "Zero-G Recoilless Mag", cat: "Ammo", mass: 0.3, cost: 75, notes: "Counter-mass / micro-gyrojet rounds" },
+            { name: "Frangible Hull-Safe Rounds (Upgrade)", cat: "Ammo", mass: 0.0, cost: 20, notes: "No hull breach; -1d6 dmg vs Armor 6+" },
+            { name: "Micro-Fusion Plasma Cell", cat: "Ammo", mass: 0.5, cost: 600, notes: "Power cell for Plasma Carbine / Breaching Lance", plasma: true },
+            { name: "Heavy Fusion Core Pack", cat: "Ammo", mass: 2.5, cost: 1500, notes: "Backpack power core for Heavy Plasma Cannon", plasma: true },
+            { name: "Personal Comm-Link / Deck Slate", cat: "Electronics", mass: 0.3, cost: 250, notes: "Local radio/optical comm & shift logs (free for Spireborn)" },
+            { name: "Manual EVA Patch & Temjil Kit", cat: "Electronics", mass: 2.0, cost: 300, notes: "Resin hull patches, clamps, analog leak-sniffer" },
+            { name: "Hardened Diagnostic Slate", cat: "Electronics", mass: 1.0, cost: 2500, notes: "+1 DM on Computer queries to Ship SS mainframes" },
+            { name: "Portable Passive Optics & Gradiometer Kit", cat: "Electronics", mass: 4.0, cost: 3200, notes: "+1 DM Telemetry & Comms recon & cold-drift spotting" },
+            { name: "Encrypted Substrate Terminal", cat: "Electronics", mass: 1.5, cost: 4000, notes: "Queues encrypted 15-min FTLc Epoch dispatches" },
+            { name: "Forged Radiative VIN Transponder Rig", cat: "Blackflag", mass: 3.5, cost: 6500, notes: "Illegal. Deception checks to spoof VIN at Vane Line" },
+            { name: "Field Trauma Medkit", cat: "Medical", mass: 1.5, cost: 500, notes: "Avoids -2 improvised Medicine penalty; 6 dressings" },
+            { name: "Rad-Purge Chelation Pack (1 dose)", cat: "Medical", mass: 0.2, cost: 350, notes: "Clears 1d6 radiation damage / acute MAG exposure" },
+            { name: "Vascular Juice Injector (Manual)", cat: "Medical", mass: 0.5, cost: 1200, notes: "+2 DM High-G G-Stress (1 engagement); +Cr200/dose" },
+            { name: "Cryo-Revival / Stasis Triage Kit", cat: "Medical", mass: 3.0, cost: 1800, notes: "+1 DM Cryogenics / Stasis emergency thaws" },
+            { name: "Portable Hydrostatic Gel-Pod Kit", cat: "Medical", mass: 28.0, cost: 4500, notes: "Mandatory for Voidborn to survive burns above 2G" }
+          ]
+        },
+        lexicon: [
+          { term: "hwamul (muls)", meaning: "Sleeping stasis passengers / cargo" },
+          { term: "hwaro / chujin", meaning: "Fusion torch core / main drive" },
+          { term: "bulkot", meaning: "Antimatter Kicker / Spark Cell" },
+          { term: "gansun", meaning: "Main power & data service bus" },
+          { term: "jamtong", meaning: "Medical coma / stasis pod" },
+          { term: "gammun / sluss", meaning: "Airlock / pressure hatch" },
+          { term: "yolpan", meaning: "Radiator fins / heat plates" },
+          { term: "kyungbo", meaning: "Analog sensor klaxon / tripwire" },
+          { term: "temjil", meaning: "Jury-rig / quick hull weld" },
+          { term: "dangjik", meaning: "Watch duty / shift" }
+        ]
+      };
+
       const FALLBACK_CANON_WORLDS = [
         { id: "canon_quzah_ii", name: "Quzah II (Haddad)", system: "Quzah (GP-18)", group: "canon", zone: "green", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 } },
         { id: "canon_quzah_iiia", name: "Quzah III-a", system: "Quzah (GP-18)", group: "canon", zone: "blue", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 6, BIO: 1 } },
@@ -555,15 +973,15 @@
 
       let DATA = FALLBACK_CHARGEN_DATA;
       let originCatalog = {
-        local: [],    // Scanned from localStorage asterism_rhapsody_campaign_v2
-        imported: [], // Loaded via Import Campaign .json
-        rolled: [],   // Procedurally rolled in this session
+        local: [],
+        imported: [],
+        rolled: [],
         canon: FALLBACK_CANON_WORLDS.slice()
       };
       let activeStoreCat = "ranged";
 
       let gmConfig = {
-        statMode: "array", // 'array' | '2d6'
+        statMode: "array",
         maxTerms: 6,
         bonusCredits: 0,
         allowPlasma: true
@@ -582,9 +1000,97 @@
           heritageId: "spireborn",
           adaptationId: "heavy_g",
           ark: { A: 2, R: 0, K: 0 },
-// ... existing code ... -->
+          bioAge: 18,
+          calendarDrift: 0,
+          transitBonus: 0,
+          totalTerms: 0,
+          credits: gmConfig.bonusCredits || 0,
+          shipShares: 0,
+          skills: {},
+          gear: [{ name: "Personal Comm-Link / Deck Slate", cat: "Electronics", mass: 0.3, cost: 0, notes: "Spireborn heritage gear; clean medical clearance." }],
+          pastCareers: [],
+          activeCareer: null, // { id, assignmentIdx, termInCareer, rank, benefitsEarned, cashRollsUsed, step, pendingEvent, advDm }
+          termLog: [],
+          connections: [
+            { text: "", skill: "" },
+            { text: "", skill: "" }
+          ],
+          contacts: "",
+          notes: ""
+        };
+      }
+
+      let pc = createBlankChar();
+
+      // =======================================================================
+      // 3. HELPERS, DICE & CEPHEUS MATH
+      // =======================================================================
+      const d6 = () => Math.floor(Math.random() * 6) + 1;
+      const roll2d6 = () => d6() + d6();
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      function statDM(val) {
+        if (val <= 0) return -3;
+        if (val <= 2) return -2;
+        if (val <= 5) return -1;
+        if (val <= 8) return 0;
+        if (val <= 11) return 1;
+        return 2;
+      }
+
+      function fmtDM(n) {
+        return n >= 0 ? `+${n}` : `${n}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2800);
+      }
+
+      function normalizeFetchedChargenData(raw) {
+        const normHeritages = (raw.heritages || FALLBACK_CHARGEN_DATA.heritages).map((h) => {
+          const fb = FALLBACK_CHARGEN_DATA.heritages.find((x) => x.id === h.id) || {};
+          return {
+            id: h.id,
+            name: h.name || fb.name,
+            subtitle: h.subtitle || fb.subtitle || "",
+            mods: h.mods || h.statShifts || fb.mods || {},
+            skills: h.skills || h.startingSkills || fb.skills || [],
+            defaultArk: h.defaultArk || fb.defaultArk || { A: 1, R: 1, K: 1 },
+            armor: h.armor !== undefined ? h.armor : (h.naturalArmor !== undefined ? h.naturalArmor : (fb.armor || 0)),
+            traits: Array.isArray(h.traits) ? h.traits.join(" ") : (h.traits || fb.traits || ""),
+            slurs: Array.isArray(h.slurs) ? h.slurs.join(", ") : (h.slurs || fb.slurs || ""),
+            adaptations: h.id === "colonist" ? COLONIST_ADAPTATIONS : undefined,
+            freeGear: h.freeGear || fb.freeGear || []
+          };
+        });
+        return {
+          heritages: normHeritages,
+          arkIndex: raw.arkIndex || FALLBACK_CHARGEN_DATA.arkIndex,
+          skills: raw.skills || FALLBACK_CHARGEN_DATA.skills,
+          careers: raw.careers || FALLBACK_CHARGEN_DATA.careers,
+          termEvents: raw.termEvents || FALLBACK_CHARGEN_DATA.termEvents,
+          store: raw.store || FALLBACK_CHARGEN_DATA.store,
+          lexicon: raw.lexicon || FALLBACK_CHARGEN_DATA.lexicon
+        };
+      }
+
       function getHeritage() {
         return DATA.heritages.find((h) => h.id === pc.heritageId) || DATA.heritages[0];
+      }
+
+      function getCareerById(id) {
+        return DATA.careers.find((c) => c.id === id);
       }
 
       // --- Origin World Lookup & Colonist 5-'Sphere Engine ---
@@ -612,7 +1118,6 @@
       }
 
       function computeColonistWorldEffects(world) {
-        // Default / Unknown or temperate world fallback
         if (!world || !world.spheres) {
           return {
             mods: { END: 1, SOC: -1 },
@@ -669,7 +1174,6 @@
           notes.push("Hostile Bio/Corrosive: +Life Sciences-0");
         }
 
-        // Temperate / Shirt-Sleeve world with no extreme triggers
         if (!hasGravityShift && Object.keys(mods).length === 0 && !swapVehiclesForExosuit && Object.keys(bonusSkills).length === 0) {
           return {
             mods: { END: 1, SOC: -1 },
@@ -734,6 +1238,58 @@
           }
         });
         return map;
+      }
+
+      function addSkillLevel(skillName, delta = 1) {
+        if (!skillName) return;
+        if (skillName.startsWith("+1 ")) {
+          const st = skillName.slice(3).trim();
+          if (STATS.includes(st)) {
+            pc.statBonuses[st] = (pc.statBonuses[st] || 0) + 1;
+            return;
+          }
+        }
+        const cur = pc.skills[skillName];
+        if (cur === undefined) {
+          pc.skills[skillName] = delta > 0 ? 1 : 0;
+        } else {
+          pc.skills[skillName] = Math.max(0, Math.min(5, cur + delta));
+        }
+      }
+
+      function grantBasicSkill(skillName) {
+        if (pc.skills[skillName] === undefined) pc.skills[skillName] = 0;
+      }
+
+      function findStoreItemByName(name) {
+        const all = []
+          .concat(DATA.store.ranged || [])
+          .concat(DATA.store.melee || [])
+          .concat(DATA.store.armor || [])
+          .concat(DATA.store.gear || []);
+        return all.find((i) => i.name.toLowerCase() === String(name).toLowerCase());
+      }
+
+      function getTotalMass() {
+        return pc.gear.reduce((sum, g) => sum + (Number(g.mass) || 0), 0);
+      }
+
+      function getBestArmor() {
+        const h = getHeritage();
+        let bestSuit = null;
+        let bestVal = 0;
+        pc.gear.forEach((g) => {
+          if (g.armor && g.armor > bestVal) {
+            bestVal = g.armor;
+            bestSuit = g;
+          }
+        });
+        return { nat: h.armor || 0, suit: bestSuit };
+      }
+
+      function pushLog(htmlText) {
+        pc.termLog.unshift(htmlText);
+        renderTermLog();
       }
 
       // --- World Extraction Helpers ---
@@ -818,7 +1374,21 @@
           spheres: { LIT, MAG, ATM, HYD, BIO }
         };
       }
-// ... existing code ... -->
+
+      function getAllSkillOptionNames() {
+        const list = [];
+        DATA.skills.forEach((s) => {
+          list.push(s.name);
+          if (Array.isArray(s.specialties)) {
+            s.specialties.forEach((sp) => list.push(`${s.name} (${sp})`));
+          }
+        });
+        return list;
+      }
+
+      // =======================================================================
+      // 4. RENDERING: TAB 1 (IDENTITY, STATS, HERITAGE, ARK)
+      // =======================================================================
       function renderIdentity() {
         document.getElementById("inp-name").value = pc.name;
         document.getElementById("inp-callsign").value = pc.callsign;
@@ -849,7 +1419,6 @@
           hwSel.value = "unknown";
         }
 
-        // Update Scanner Badges & Summary
         const isColonist = pc.heritageId === "colonist";
         const mechBadge = document.getElementById("origin-mech-badge");
         mechBadge.textContent = isColonist ? "COLONIST STATS ACTIVE" : "BIO FLAVOR";
@@ -895,7 +1464,96 @@
           const hMod = hMods[st] || 0;
           const bonus = pc.statBonuses[st] || 0;
           const total = getEffectiveStat(st);
-// ... existing code ... -->
+          const dm = statDM(total);
+          const dmColor = dm > 0 ? "text-emerald-300" : dm < 0 ? "text-red-300" : "text-slate-300";
+
+          const control = isArray
+            ? `<select data-stat-sel="${st}" class="w-full mt-1 px-2 py-1 rounded border border-hair bg-panel font-mono text-xs text-white text-center">
+                ${STD_ARRAY.map((v) => `<option value="${v}" ${base === v ? "selected" : ""}>Base ${v}</option>`).join("")}
+               </select>`
+            : `<button type="button" data-roll-stat="${st}" class="w-full mt-1 px-2 py-1 rounded border border-gold/40 bg-gold/10 font-mono text-[10px] text-amber-200 hover:bg-gold/20">Base ${base} (Roll)</button>`;
+
+          return `
+            <div class="rounded-lg border border-hair bg-inset p-2.5 text-center">
+              <div class="font-mono text-[10px] font-bold text-cyan">${st}</div>
+              <div class="font-mono text-2xl font-bold text-white leading-tight mt-0.5">${total}</div>
+              <div class="font-mono text-[11px] font-bold ${dmColor}">DM ${fmtDM(dm)}</div>
+              <div class="font-mono text-[9px] text-slate-400 mt-0.5">
+                ${hMod !== 0 ? `Her ${fmtDM(hMod)}` : "Her 0"}${bonus !== 0 ? ` · Life ${fmtDM(bonus)}` : ""}
+              </div>
+              ${control}
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-stat-sel]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const st = sel.dataset.statSel;
+            const newVal = parseInt(sel.value, 10);
+            const oldVal = pc.baseStats[st];
+            const other = STATS.find((k) => k !== st && pc.baseStats[k] === newVal);
+            pc.baseStats[st] = newVal;
+            if (other) pc.baseStats[other] = oldVal;
+            renderStats();
+            renderDossier();
+          });
+        });
+
+        grid.querySelectorAll("[data-roll-stat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = btn.dataset.rollStat;
+            pc.baseStats[st] = roll2d6();
+            renderStats();
+            renderDossier();
+          });
+        });
+      }
+
+      function renderHeritages() {
+        const grid = document.getElementById("heritage-grid");
+        grid.innerHTML = DATA.heritages.map((h) => {
+          const active = pc.heritageId === h.id;
+          const mods = h.id === "colonist"
+            ? computeColonistWorldEffects(getSelectedOriginWorld()).mods
+            : (h.mods || {});
+          const modStr = Object.entries(mods).map(([k, v]) => `${k} ${fmtDM(v)}`).join(", ") || "Standard";
+          return `
+            <button type="button" data-her-id="${h.id}" class="text-left rounded-lg border p-3.5 transition-all ${active ? "border-cyan bg-cyan/10 shadow-[0_0_16px_rgba(56,189,248,0.16)]" : "border-hair bg-inset hover:border-slate-500"}">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-sm text-white">${esc(h.name)}</div>
+                  <div class="font-mono text-[9.5px] text-slate-400">${esc(h.subtitle)}</div>
+                </div>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200">${esc(modStr)}</span>
+              </div>
+              <div class="font-mono text-[10px] text-cyan mt-2">Skills-0: ${esc((h.skills || []).join(", "))}</div>
+              <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">${esc(h.traits)}</p>
+              <div class="font-mono text-[9px] text-slate-500 mt-1.5">Deck Slurs: ${esc(h.slurs)}</div>
+            </button>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-her-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const oldHer = getHeritage();
+            pc.heritageId = btn.dataset.herId;
+            const newHer = getHeritage();
+            pc.ark = Object.assign({}, newHer.defaultArk || { A: 1, R: 1, K: 1 });
+            // Swap heritage free gear cleanly
+            const oldFreeNames = (oldHer.freeGear || []).map((g) => g.name);
+            pc.gear = pc.gear.filter((g) => !(g.cost === 0 && oldFreeNames.includes(g.name)));
+            (newHer.freeGear || []).forEach((fg) => {
+              if (!pc.gear.some((x) => x.name === fg.name)) pc.gear.push(Object.assign({}, fg));
+            });
+            if (newHer.id === "colonist") {
+              const w = getSelectedOriginWorld();
+              const eff = computeColonistWorldEffects(w);
+              if (eff.qualifyingAdaptations.length) pc.adaptationId = eff.qualifyingAdaptations[0];
+            }
+            renderAll();
+          });
+        });
+
         // Colonist adaptation panel
         const adaptWrap = document.getElementById("colonist-adapt-wrap");
         const h = getHeritage();
@@ -936,7 +1594,520 @@
           adaptWrap.classList.add("hidden");
         }
       }
-// ... existing code ... -->
+
+      function renderArk() {
+        document.getElementById("ark-stamp-badge").textContent = `A.${pc.ark.A} / R.${pc.ark.R} / K.${pc.ark.K}`;
+        const wrap = document.getElementById("ark-selectors");
+        wrap.innerHTML = ["A", "R", "K"].map((axis) => {
+          const info = DATA.arkIndex[axis];
+          const val = pc.ark[axis];
+          return `
+            <div class="rounded-lg border border-hair bg-inset p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold text-cyan">${axis} — ${esc(info.name)}</span>
+                <span class="font-mono text-xs font-bold text-gold">${axis}.${val}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1 font-mono text-xs">
+                ${[0, 1, 2, 3].map((lvl) => `
+                  <button type="button" data-ark-axis="${axis}" data-ark-val="${lvl}" class="py-1 rounded border ${val === lvl ? "border-gold bg-gold/20 text-amber-200 font-bold" : "border-hair bg-panel text-slate-400 hover:text-white"}">${lvl}</button>
+                `).join("")}
+              </div>
+              <div class="text-[10.5px] text-slate-400 leading-snug">${esc(info.levels[val] || "")}</div>
+            </div>
+          `;
+        }).join("");
+
+        wrap.querySelectorAll("[data-ark-axis]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pc.ark[btn.dataset.arkAxis] = parseInt(btn.dataset.arkVal, 10);
+            renderArk();
+            renderDossier();
+          });
+        });
+      }
+
+      // =======================================================================
+      // 5. RENDERING: TAB 2 (LIFEPATH CAREERS ENGINE)
+      // =======================================================================
+      function renderCareerStage() {
+        const stage = document.getElementById("career-stage");
+
+        // CASE A: No active career -> Enlistment Grid
+        if (!pc.activeCareer) {
+          const atMax = pc.totalTerms >= gmConfig.maxTerms;
+          stage.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-mono text-xs text-slate-300">
+                  Terms Completed: <strong class="text-gold">${pc.totalTerms} / ${gmConfig.maxTerms}</strong>
+                  ${atMax ? '<span class="ml-2 text-amber-300">(Max campaign terms reached)</span>' : ""}
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${DATA.careers.map((c) => {
+                  const isAuto = (c.qual.autoHeritages || []).includes(pc.heritageId) || c.qual.target <= 0;
+                  const hDm = (c.qual.dms && c.qual.dms[pc.heritageId]) || 0;
+                  const qualText = isAuto
+                    ? "Automatic Entry"
+                    : `${c.qual.stat} ${c.qual.target}+ (${fmtDM(statDM(getEffectiveStat(c.qual.stat)) + hDm - pc.pastCareers.length)} net DM)`;
+                  return `
+                    <div class="rounded-lg border border-hair bg-inset p-3.5 flex flex-col justify-between gap-2.5">
+                      <div>
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="font-bold text-sm text-white">${esc(c.name)}</div>
+                          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200">${esc(c.org)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-snug">${esc(c.desc)}</p>
+                        <div class="font-mono text-[10px] text-gold mt-1.5">Qual: ${esc(qualText)}</div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <select data-assign-sel="${c.id}" class="flex-1 px-2 py-1.5 rounded border border-hair bg-panel font-mono text-[10px] text-white">
+                          ${c.assignments.map((a, idx) => `<option value="${idx}">${esc(a.name)} (Surv ${a.survStat} ${a.survTarget}+)</option>`).join("")}
+                        </select>
+                        <button type="button" data-enlist-id="${c.id}" ${atMax ? "disabled" : ""} class="px-3 py-1.5 rounded border border-gold/60 bg-gold/15 text-amber-200 font-mono text-[10px] font-bold hover:bg-gold/25 disabled:opacity-40">Enlist</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll("[data-enlist-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const cid = btn.dataset.enlistId;
+              const assignSel = stage.querySelector(`[data-assign-sel="${cid}"]`);
+              const assignIdx = assignSel ? parseInt(assignSel.value, 10) : 0;
+              attemptEnlist(cid, assignIdx);
+            });
+          });
+          return;
+        }
+
+        // CASE B: Active Career Term Loop
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        const assign = career.assignments[ac.assignmentIdx] || career.assignments[0];
+        const rankObj = career.ranks[String(ac.rank)] || { title: "Trainee" };
+
+        let bodyHtml = "";
+        if (ac.step === "skill") {
+          const canAdvEdu = getEffectiveStat("EDU") >= 8;
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div class="font-mono text-xs text-cyan font-bold">Step 1: Roll Term Skill Training (1d6)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
+                <button type="button" data-roll-tbl="personal" class="px-3 py-2 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">Personal Dev</button>
+                <button type="button" data-roll-tbl="service" class="px-3 py-2 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">Service Skills</button>
+                <button type="button" data-roll-tbl="specialist" class="px-3 py-2 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">Specialist</button>
+                <button type="button" data-roll-tbl="advanced" ${canAdvEdu ? "" : "disabled"} class="px-3 py-2 rounded border border-gold/50 bg-gold/10 text-amber-200 hover:bg-gold/20 disabled:opacity-35">Advanced Edu ${canAdvEdu ? "" : "(EDU 8+)"}</button>
+              </div>
+            </div>
+          `;
+        } else if (ac.step === "survive") {
+          const dm = statDM(getEffectiveStat(assign.survStat));
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div class="font-mono text-xs text-gold font-bold">Step 2: Survival Check — ${assign.survStat} ${assign.survTarget}+ (DM ${fmtDM(dm)})</div>
+              <button type="button" id="btn-roll-survival" class="px-4 py-2 rounded-lg border border-gold/60 bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400">Roll Survival (2d6)</button>
+            </div>
+          `;
+        } else if (ac.step === "event_choice" && ac.pendingEvent) {
+          bodyHtml = `
+            <div class="rounded-lg border border-cyan/50 bg-cyan/10 p-3 space-y-2">
+              <div class="font-mono text-xs font-bold text-cyan">Event: ${esc(ac.pendingEvent.title)}</div>
+              <p class="text-xs text-slate-200">${esc(ac.pendingEvent.text)}</p>
+              <div class="flex flex-wrap gap-2">
+                ${(ac.pendingEvent.skillChoice || []).map((sk) => `
+                  <button type="button" data-ev-skill="${esc(sk)}" class="px-3 py-1.5 rounded border border-emerald/60 bg-emerald/15 text-emerald-200 font-mono text-xs hover:bg-emerald/25">Gain +1 ${esc(sk)}</button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else if (ac.step === "advance") {
+          const dm = statDM(getEffectiveStat(assign.advStat)) + (ac.advDm || 0);
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div class="font-mono text-xs text-emerald-300 font-bold">Step 3: Advancement Check — ${assign.advStat} ${assign.advTarget}+ (DM ${fmtDM(dm)})</div>
+              <button type="button" id="btn-roll-advance" class="px-4 py-2 rounded-lg border border-emerald/60 bg-emerald/20 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald/30">Roll Advancement (2d6)</button>
+            </div>
+          `;
+        } else if (ac.step === "post_term") {
+          const canContinue = pc.totalTerms < gmConfig.maxTerms;
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div class="font-mono text-xs text-slate-200 font-bold">Term Complete! Continue in ${esc(career.name)} or Muster Out?</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-next-term" ${canContinue ? "" : "disabled"} class="px-4 py-2 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-200 font-mono text-xs font-bold hover:bg-cyan/25 disabled:opacity-40">Serve Another 4-Year Term</button>
+                <button type="button" id="btn-start-muster" class="px-4 py-2 rounded-lg border border-gold/60 bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400">Muster Out (${ac.benefitsEarned} Benefit Roll${ac.benefitsEarned === 1 ? "" : "s"})</button>
+              </div>
+            </div>
+          `;
+        } else if (ac.step === "muster") {
+          const canCash = ac.cashRollsUsed < 3 && ac.benefitsEarned > 0;
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div class="font-mono text-xs text-gold font-bold">Mustering Out — ${ac.benefitsEarned} Benefit Roll(s) Remaining (Cash Rolls Used: ${ac.cashRollsUsed}/3)</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-muster-cash" ${canCash ? "" : "disabled"} class="px-3.5 py-2 rounded-lg border border-gold/60 bg-gold/15 text-amber-200 font-mono text-xs font-bold hover:bg-gold/25 disabled:opacity-35">Roll Cash Table (1d6)</button>
+                <button type="button" id="btn-muster-mat" ${ac.benefitsEarned > 0 ? "" : "disabled"} class="px-3.5 py-2 rounded-lg border border-emerald/60 bg-emerald/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald/25 disabled:opacity-35">Roll Material Benefit (1d6)</button>
+                <button type="button" id="btn-finish-muster" class="px-3.5 py-2 rounded-lg border border-hair bg-panel text-slate-300 font-mono text-xs hover:text-white">Finish &amp; Leave Career</button>
+              </div>
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="rounded-lg border border-gold/50 bg-inset p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+              <div>
+                <div class="font-mono text-[10px] text-gold uppercase">ACTIVE CAREER // TERM ${ac.termInCareer}</div>
+                <div class="text-base font-bold text-white">${esc(career.name)} &mdash; <span class="text-cyan">${esc(assign.name)}</span></div>
+              </div>
+              <div class="font-mono text-xs px-2.5 py-1 rounded border border-hair bg-panel text-slate-200">
+                Rank ${ac.rank}: <strong class="text-gold">${esc(rankObj.title)}</strong>
+              </div>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+
+        // Wire active term buttons
+        stage.querySelectorAll("[data-roll-tbl]").forEach((btn) => {
+          btn.addEventListener("click", () => rollTermSkill(btn.dataset.rollTbl));
+        });
+        const survBtn = document.getElementById("btn-roll-survival");
+        if (survBtn) survBtn.addEventListener("click", rollSurvival);
+        stage.querySelectorAll("[data-ev-skill]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            addSkillLevel(btn.dataset.evSkill, 1);
+            pushLog(`<span class="text-emerald-300">[Event Reward]</span> Gained +1 <strong>${esc(btn.dataset.evSkill)}</strong>.`);
+            pc.activeCareer.pendingEvent = null;
+            pc.activeCareer.step = "advance";
+            renderAll();
+          });
+        });
+        const advBtn = document.getElementById("btn-roll-advance");
+        if (advBtn) advBtn.addEventListener("click", rollAdvancement);
+        const nextBtn = document.getElementById("btn-next-term");
+        if (nextBtn) nextBtn.addEventListener("click", () => {
+          pc.activeCareer.termInCareer += 1;
+          pc.activeCareer.advDm = 0;
+          pc.activeCareer.step = "skill";
+          renderCareerStage();
+        });
+        const startMusterBtn = document.getElementById("btn-start-muster");
+        if (startMusterBtn) startMusterBtn.addEventListener("click", () => {
+          pc.activeCareer.step = "muster";
+          renderCareerStage();
+        });
+        const cashBtn = document.getElementById("btn-muster-cash");
+        if (cashBtn) cashBtn.addEventListener("click", () => rollMuster("cash"));
+        const matBtn = document.getElementById("btn-muster-mat");
+        if (matBtn) matBtn.addEventListener("click", () => rollMuster("material"));
+        const finBtn = document.getElementById("btn-finish-muster");
+        if (finBtn) finBtn.addEventListener("click", finishCareer);
+      }
+
+      function attemptEnlist(careerId, assignIdx) {
+        const career = getCareerById(careerId);
+        if (!career) return;
+        const isAuto = (career.qual.autoHeritages || []).includes(pc.heritageId) || career.qual.target <= 0;
+        let qualified = isAuto;
+        if (!isAuto) {
+          const hDm = (career.qual.dms && career.qual.dms[pc.heritageId]) || 0;
+          const prevPen = -pc.pastCareers.length;
+          const dm = statDM(getEffectiveStat(career.qual.stat)) + hDm + prevPen;
+          const r = roll2d6();
+          qualified = (r + dm) >= career.qual.target;
+          pushLog(`<span class="text-cyan">[Qualification]</span> ${esc(career.name)}: rolled ${r} ${fmtDM(dm)} = <strong>${r + dm}</strong> vs ${career.qual.target}+ → ${qualified ? '<span class="text-emerald-300">ACCEPTED</span>' : '<span class="text-red-300">REJECTED (Fallback to Blackflag / Drifter)</span>'}`);
+        } else {
+          pushLog(`<span class="text-cyan">[Qualification]</span> ${esc(career.name)}: <span class="text-emerald-300">AUTOMATIC ENTRY</span>.`);
+        }
+
+        const finalCareer = qualified ? career : getCareerById("blackflag");
+        const finalAssignIdx = qualified ? assignIdx : 0;
+
+        // Basic Training
+        if (pc.totalTerms === 0) {
+          (finalCareer.basicTraining || []).forEach(grantBasicSkill);
+          pushLog(`<span class="text-slate-400">[Basic Training]</span> Gained Level 0 in ${esc(finalCareer.basicTraining.join(", "))}.`);
+        } else if (finalCareer.basicTraining && finalCareer.basicTraining.length) {
+          const pick = finalCareer.basicTraining[0];
+          grantBasicSkill(pick);
+          pushLog(`<span class="text-slate-400">[Basic Training]</span> Gained Level 0 in ${esc(pick)}.`);
+        }
+
+        pc.activeCareer = {
+          id: finalCareer.id,
+          assignmentIdx: finalAssignIdx,
+          termInCareer: 1,
+          rank: 0,
+          benefitsEarned: 0,
+          cashRollsUsed: 0,
+          step: "skill",
+          pendingEvent: null,
+          advDm: 0
+        };
+        renderAll();
+      }
+
+      function rollTermSkill(tableKey) {
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        const tbl = career.tables[tableKey] || career.tables.service;
+        const idx = d6() - 1;
+        const result = tbl[idx] || tbl[0];
+        addSkillLevel(result, 1);
+        pushLog(`<span class="text-cyan">[Term ${ac.termInCareer} Training]</span> Rolled ${idx + 1} on ${tableKey} → <strong>${esc(result)}</strong>.`);
+        ac.step = "survive";
+        renderAll();
+      }
+
+      function applyAging(extraYears = 0) {
+        const career = getCareerById(pc.activeCareer.id);
+        pc.bioAge += 4 + extraYears;
+        pc.totalTerms += 1;
+        if (career && career.relativistic) {
+          pc.calendarDrift += 4;
+          pc.transitBonus += 1;
+        }
+        if (pc.bioAge >= 34) {
+          const r = roll2d6() - pc.totalTerms;
+          if (r <= 0) {
+            const phys = ["STR", "DEX", "END"][Math.floor(Math.random() * 3)];
+            pc.statBonuses[phys] = (pc.statBonuses[phys] || 0) - 1;
+            pushLog(`<span class="text-amber-300">[Aging @ ${pc.bioAge}y]</span> Roll ${r} → Biological wear (-1 ${phys}).`);
+          }
+        }
+      }
+
+      function triggerMishap(eject) {
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        const m = career.mishaps[d6() - 1];
+        if (m.statMod) {
+          Object.entries(m.statMod).forEach(([k, v]) => {
+            pc.statBonuses[k] = (pc.statBonuses[k] || 0) + v;
+          });
+        }
+        if (m.skill) addSkillLevel(m.skill, 1);
+        if (m.note) pc.contacts = (pc.contacts ? pc.contacts + "\n" : "") + m.note;
+        if (m.loseCash) ac.cashRollsUsed = Math.min(3, ac.cashRollsUsed + 1);
+        pushLog(`<span class="text-red-300">[MISHAP: ${esc(m.title)}]</span> ${esc(m.text)}`);
+
+        if (eject) {
+          applyAging(m.extraAge || 0);
+          ac.step = "muster";
+        } else {
+          ac.step = "advance";
+        }
+      }
+
+      function rollSurvival() {
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        const assign = career.assignments[ac.assignmentIdx] || career.assignments[0];
+        const dm = statDM(getEffectiveStat(assign.survStat));
+        const r = roll2d6();
+        const total = r + dm;
+
+        if (total < assign.survTarget) {
+          pushLog(`<span class="text-red-300">[Survival FAILED]</span> Rolled ${r} ${fmtDM(dm)} = ${total} vs ${assign.survTarget}+ → Ejected!`);
+          triggerMishap(true);
+          renderAll();
+          return;
+        }
+
+        ac.benefitsEarned += 1;
+        pushLog(`<span class="text-emerald-300">[Survival PASSED]</span> Rolled ${r} ${fmtDM(dm)} = ${total} vs ${assign.survTarget}+ (+1 Benefit Roll).`);
+
+        // Roll Term Event (2d6)
+        const evRoll = roll2d6();
+        const ev = DATA.termEvents.find((e) => e.roll === evRoll) || DATA.termEvents[4];
+        pushLog(`<span class="text-gold">[Event ${evRoll}: ${esc(ev.title)}]</span> ${esc(ev.text)}`);
+
+        if (ev.credits) pc.credits += ev.credits;
+        if (ev.note) pc.contacts = (pc.contacts ? pc.contacts + "\n" : "") + ev.note;
+        if (ev.advDm) ac.advDm = (ac.advDm || 0) + ev.advDm;
+
+        if (ev.effect === "mishap_stay") {
+          triggerMishap(false);
+        } else if (ev.skillChoice && ev.skillChoice.length) {
+          ac.pendingEvent = ev;
+          ac.step = "event_choice";
+        } else if (ev.autoAdv) {
+          applyPromotion(career);
+          applyAging(0);
+          ac.step = "post_term";
+        } else {
+          ac.step = "advance";
+        }
+        renderAll();
+      }
+
+      function applyPromotion(career) {
+        const ac = pc.activeCareer;
+        ac.rank = Math.min(5, ac.rank + 1);
+        const rInfo = career.ranks[String(ac.rank)];
+        if (rInfo) {
+          if (rInfo.bonusSkill) addSkillLevel(rInfo.bonusSkill, 1);
+          if (rInfo.bonusStat) {
+            Object.entries(rInfo.bonusStat).forEach(([k, v]) => {
+              pc.statBonuses[k] = (pc.statBonuses[k] || 0) + v;
+            });
+          }
+          pushLog(`<span class="text-emerald-300">[PROMOTED → Rank ${ac.rank}: ${esc(rInfo.title)}]</span>${rInfo.bonusSkill ? ` Bonus: ${esc(rInfo.bonusSkill)}-1.` : ""}`);
+        }
+        if (ac.rank === 1 || ac.rank === 3 || ac.rank === 5) ac.benefitsEarned += 1;
+      }
+
+      function rollAdvancement() {
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        const assign = career.assignments[ac.assignmentIdx] || career.assignments[0];
+        const dm = statDM(getEffectiveStat(assign.advStat)) + (ac.advDm || 0);
+        const r = roll2d6();
+        const total = r + dm;
+        if (total >= assign.advTarget) {
+          applyPromotion(career);
+        } else {
+          pushLog(`<span class="text-slate-400">[Advancement]</span> Rolled ${r} ${fmtDM(dm)} = ${total} vs ${assign.advTarget}+ (No promotion).`);
+        }
+        applyAging(0);
+        ac.step = "post_term";
+        renderAll();
+      }
+
+      function rollMuster(kind) {
+        const ac = pc.activeCareer;
+        const career = getCareerById(ac.id);
+        if (!ac || ac.benefitsEarned <= 0) return;
+
+        const rankBonus = ac.rank >= 5 ? 1 : 0;
+        const rollIdx = Math.min(5, (d6() - 1) + rankBonus);
+        ac.benefitsEarned -= 1;
+
+        if (kind === "cash") {
+          ac.cashRollsUsed += 1;
+          const cr = career.cash[rollIdx] || 1000;
+          pc.credits += cr;
+          pushLog(`<span class="text-gold">[Muster Cash]</span> Rolled ${rollIdx + 1} → <strong>+Cr ${cr.toLocaleString()}</strong>.`);
+        } else {
+          const mat = career.material[rollIdx];
+          if (mat.statMod) {
+            Object.entries(mat.statMod).forEach(([k, v]) => {
+              pc.statBonuses[k] = (pc.statBonuses[k] || 0) + v;
+            });
+          }
+          if (mat.shares) pc.shipShares += mat.shares;
+          if (mat.note) pc.contacts = (pc.contacts ? pc.contacts + "\n" : "") + mat.note;
+          if (Array.isArray(mat.gear)) {
+            mat.gear.forEach((gName) => {
+              const found = findStoreItemByName(gName);
+              pc.gear.push(found ? Object.assign({}, found, { cost: 0 }) : { name: gName, cat: "Mustering", mass: 1.0, cost: 0, notes: "Mustering-Out Benefit" });
+            });
+          }
+          pushLog(`<span class="text-emerald-300">[Muster Material]</span> Rolled ${rollIdx + 1} → <strong>${esc(mat.label)}</strong>.`);
+        }
+        renderAll();
+      }
+
+      function finishCareer() {
+        if (!pc.activeCareer) return;
+        if (!pc.pastCareers.includes(pc.activeCareer.id)) {
+          pc.pastCareers.push(pc.activeCareer.id);
+        }
+        pc.activeCareer = null;
+        renderAll();
+      }
+
+      function renderTermLog() {
+        const el = document.getElementById("term-log");
+        if (!pc.termLog.length) {
+          el.innerHTML = `<div class="text-slate-500 italic">No career terms logged yet. Select a career above to enlist.</div>`;
+        } else {
+          el.innerHTML = pc.termLog.map((line) => `<div class="border-b border-hair/50 pb-1 last:border-none">${line}</div>`).join("");
+        }
+      }
+
+      // =======================================================================
+      // 6. RENDERING: TAB 3 (OUTFITTING STORE) & TAB 4 (CONNECTIONS)
+      // =======================================================================
+      function renderStore() {
+        document.getElementById("store-credits").textContent = `Cr ${pc.credits.toLocaleString()}`;
+        document.getElementById("store-mass").textContent = `${getTotalMass().toFixed(1)} kg`;
+
+        const listEl = document.getElementById("store-list");
+        let items = (DATA.store[activeStoreCat] || []).slice();
+        if (!gmConfig.allowPlasma) {
+          items = items.filter((i) => !i.plasma && !/plasma/i.test(i.name));
+        }
+
+        listEl.innerHTML = items.map((item, idx) => {
+          const canAfford = pc.credits >= item.cost;
+          const spec = activeStoreCat === "ranged"
+            ? `${item.dmg} · ${item.range} · Mag ${item.mag} · Auto ${item.auto}`
+            : activeStoreCat === "melee"
+              ? `${item.dmg} · ${item.skill}`
+              : activeStoreCat === "armor"
+                ? `Armor ${item.armor} · O₂ ${item.o2} · Rad ${item.rad} · Req ${item.req}`
+                : `${item.cat || "Gear"}`;
+
+          return `
+            <div class="rounded-lg border border-hair bg-inset p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-[200px] flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs text-white">${esc(item.name)}</span>
+                  <span class="font-mono text-[9.5px] text-cyan">${esc(spec)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${esc(item.notes || "")}</div>
+              </div>
+              <div class="flex items-center gap-2 font-mono text-xs shrink-0">
+                <span class="text-slate-400 text-[10px]">${Number(item.mass).toFixed(1)} kg</span>
+                <span class="text-amber-200 font-bold">Cr ${item.cost.toLocaleString()}</span>
+                <button type="button" data-buy-idx="${idx}" ${canAfford ? "" : "disabled"} class="px-2.5 py-1 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 text-[10px] hover:bg-emerald/25 disabled:opacity-35">Buy</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-buy-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = items[parseInt(btn.dataset.buyIdx, 10)];
+            if (!item || pc.credits < item.cost) return;
+            pc.credits -= item.cost;
+            pc.gear.push(Object.assign({}, item));
+            renderStore();
+            renderDossier();
+            showToast(`Purchased ${item.name} (-Cr ${item.cost.toLocaleString()}).`);
+          });
+        });
+      }
+
+      function renderConnectionsAndNotes() {
+        const opts = `<option value="">-- Select +1 Skill --</option>` + getAllSkillOptionNames().map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+        const s1 = document.getElementById("conn1-skill");
+        const s2 = document.getElementById("conn2-skill");
+        s1.innerHTML = opts;
+        s2.innerHTML = opts;
+        s1.value = pc.connections[0].skill || "";
+        s2.value = pc.connections[1].skill || "";
+        document.getElementById("conn1-text").value = pc.connections[0].text || "";
+        document.getElementById("conn2-text").value = pc.connections[1].text || "";
+        document.getElementById("inp-contacts").value = pc.contacts || "";
+        document.getElementById("inp-notes").value = pc.notes || "";
+
+        // Populate manual skill selector too
+        const manSel = document.getElementById("man-skill-sel");
+        if (manSel && !manSel.options.length) {
+          manSel.innerHTML = getAllSkillOptionNames().map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+        }
+      }
+
+      // =======================================================================
+      // 7. RENDERING: STICKY RIGHT DOSSIER SIDEBAR
+      // =======================================================================
       function renderDossier() {
         const h = getHeritage();
         const world = getSelectedOriginWorld();
@@ -955,7 +2126,180 @@
         } else {
           dosSpheres.classList.add("hidden");
         }
-// ... existing code ... -->
+
+        // 6 Stats
+        document.getElementById("dos-stats").innerHTML = STATS.map((st) => {
+          const v = getEffectiveStat(st);
+          const dm = statDM(v);
+          return `
+            <div class="rounded border border-hair bg-inset py-1.5">
+              <div class="text-[8.5px] text-slate-400">${st}</div>
+              <div class="text-sm font-bold text-white">${v}</div>
+              <div class="text-[9px] ${dm > 0 ? "text-emerald-300" : dm < 0 ? "text-red-300" : "text-slate-400"}">${fmtDM(dm)}</div>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("dos-age").textContent = `${pc.bioAge} yrs / +${pc.calendarDrift} yrs`;
+        document.getElementById("dos-wealth").textContent = `Cr ${pc.credits.toLocaleString()} / ${pc.shipShares} Sh`;
+        const arm = getBestArmor();
+        document.getElementById("dos-armor").textContent = `${arm.nat} / ${arm.suit ? `${arm.suit.armor} (${arm.suit.name.split(" ")[0]})` : "None"}`;
+        document.getElementById("dos-transit").textContent = `+${pc.transitBonus} DM`;
+
+        let traitsHtml = `<strong class="text-cyan">${esc(h.name)}:</strong> ${esc(h.traits)}`;
+        if (h.id === "colonist" && h.adaptations) {
+          const ad = h.adaptations.find((a) => a.id === pc.adaptationId);
+          if (ad) traitsHtml += `<div class="mt-1 text-emerald-300"><strong>Adaptation:</strong> ${esc(ad.label)} — ${esc(ad.desc)}</div>`;
+        }
+        document.getElementById("dos-traits").innerHTML = traitsHtml;
+
+        // Skills
+        const skMap = getEffectiveSkills();
+        const skEntries = Object.entries(skMap).sort((a, b) => a[0].localeCompare(b[0]));
+        document.getElementById("dos-skills").innerHTML = skEntries.length
+          ? skEntries.map(([k, v]) => `<span class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-200">${esc(k)} <strong class="text-cyan">${v}</strong></span>`).join("")
+          : `<span class="text-slate-500 italic">No skills yet.</span>`;
+
+        // Gear
+        document.getElementById("dos-mass").textContent = `${getTotalMass().toFixed(1)} kg`;
+        const gWrap = document.getElementById("dos-gear");
+        if (!pc.gear.length) {
+          gWrap.innerHTML = `<div class="text-slate-500 italic">No gear equipped.</div>`;
+        } else {
+          gWrap.innerHTML = pc.gear.map((g, idx) => `
+            <div class="flex items-center justify-between gap-2 rounded border border-hair/70 bg-inset px-2 py-1">
+              <span class="truncate text-slate-200">${esc(g.name)} <span class="font-mono text-[9.5px] text-slate-500">(${Number(g.mass || 0).toFixed(1)}kg)</span></span>
+              <button type="button" data-del-gear="${idx}" class="font-mono text-[9.5px] text-red-400 hover:text-red-200 shrink-0">Remove</button>
+            </div>
+          `).join("");
+          gWrap.querySelectorAll("[data-del-gear]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = parseInt(btn.dataset.delGear, 10);
+              const removed = pc.gear.splice(i, 1)[0];
+              if (removed && removed.cost > 0) pc.credits += removed.cost;
+              renderStore();
+              renderDossier();
+            });
+          });
+        }
+      }
+
+      function renderAll() {
+        renderIdentity();
+        renderStats();
+        renderHeritages();
+        renderArk();
+        renderCareerStage();
+        renderTermLog();
+        renderStore();
+        renderConnectionsAndNotes();
+        renderDossier();
+        updateRosterCount();
+      }
+
+      // =======================================================================
+      // 8. ROSTER (localStorage), JSON EXPORT/IMPORT & GM #cfg= LINKS
+      // =======================================================================
+      function loadRoster() {
+        try {
+          const raw = localStorage.getItem(ROSTER_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRoster(arr) {
+        try {
+          localStorage.setItem(ROSTER_KEY, JSON.stringify(arr));
+        } catch {
+          showToast("Browser storage full — export JSON instead.");
+        }
+        updateRosterCount();
+      }
+
+      function updateRosterCount() {
+        document.getElementById("roster-count").textContent = String(loadRoster().length);
+      }
+
+      function saveCurrentToRoster() {
+        const list = loadRoster();
+        const copy = JSON.parse(JSON.stringify(pc));
+        const idx = list.findIndex((c) => c.id === copy.id);
+        if (idx >= 0) list[idx] = copy;
+        else list.unshift(copy);
+        saveRoster(list);
+        showToast(`Saved "${copy.name || "Unnamed Crew"}" to local roster.`);
+      }
+
+      function renderRosterModal() {
+        const list = loadRoster();
+        const wrap = document.getElementById("roster-list");
+        if (!list.length) {
+          wrap.innerHTML = `<div class="text-xs text-slate-400 italic py-4 text-center">No characters saved locally yet.</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map((c, idx) => `
+          <div class="rounded-lg border border-hair bg-inset p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-white">${esc(c.name || "Unnamed Crew")}</div>
+              <div class="font-mono text-[10px] text-slate-400">${esc(c.heritageId)} · Age ${c.bioAge} · Cr ${(c.credits || 0).toLocaleString()}</div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-[10px]">
+              <button type="button" data-load-pc="${idx}" class="px-2.5 py-1 rounded border border-cyan/50 bg-cyan/15 text-sky-200">Load</button>
+              <button type="button" data-del-pc="${idx}" class="px-2 py-1 rounded border border-crimson/50 bg-crimson/10 text-red-300">Delete</button>
+            </div>
+          </div>
+        `).join("");
+
+        wrap.querySelectorAll("[data-load-pc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const loaded = list[parseInt(btn.dataset.loadPc, 10)];
+            if (loaded) {
+              pc = Object.assign(createBlankChar(), loaded);
+              renderAll();
+              document.getElementById("roster-modal").classList.add("hidden");
+              showToast(`Loaded "${pc.name || "Unnamed Crew"}".`);
+            }
+          });
+        });
+
+        wrap.querySelectorAll("[data-del-pc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            list.splice(parseInt(btn.dataset.delPc, 10), 1);
+            saveRoster(list);
+            renderRosterModal();
+          });
+        });
+      }
+
+      function applyGmHashIfPresent() {
+        const h = window.location.hash || "";
+        if (!h.startsWith("#cfg=")) return;
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(h.slice(5)))));
+          gmConfig = Object.assign(gmConfig, decoded);
+          document.getElementById("gm-invite-summary").textContent =
+            `Stats: ${gmConfig.statMode.toUpperCase()} · Max Terms: ${gmConfig.maxTerms} · Bonus Cr: ${gmConfig.bonusCredits} · Plasma: ${gmConfig.allowPlasma ? "ON" : "OFF"}`;
+          document.getElementById("gm-invite-banner").classList.remove("hidden");
+        } catch { /* ignore malformed hash */ }
+      }
+
+      // =======================================================================
+      // 9. FOLDABLE 8.5" x 11" LANDSCAPE 2-COLUMN DIGEST BOOKLET PDF (pdfmake)
+      //    Sheet 1: [Page 4: Notes & Lexicon] | [Page 1: Front Cover & Stats]
+      //    Sheet 2: [Page 2: Skills & Combat] | [Page 3: Gear & History]
+      // =======================================================================
+      function exportFoldablePDF() {
+        if (typeof pdfMake === "undefined") {
+          showToast("PDF library still loading — please try again in a moment.");
+          return;
+        }
+
+        const h = getHeritage();
+        const arm = getBestArmor();
+        const skEntries = Object.entries(getEffectiveSkills()).sort((a, b) => a[0].localeCompare(b[0]));
         const careerSummary = pc.pastCareers.concat(pc.activeCareer ? [pc.activeCareer.id] : [])
           .map((id) => (getCareerById(id) || { name: id }).name).join(", ") || "None";
 
@@ -965,11 +2309,223 @@
           : "Unknown (Standard Frontier)";
 
         let traitLine = h.traits;
-// ... existing code ... -->
-                [{ text: [{ text: "HERITAGE: ", bold: true }, h.name], style: "small" }, { text: [{ text: "ARK STAMP: ", bold: true }, `A.${pc.ark.A} / R.${pc.ark.R} / K.${pc.ark.K}`], style: "small" }],
-                [{ text: [{ text: "ORIGIN WORLD: ", bold: true }, pdfOriginStr], style: "small" }, { text: [{ text: "AGE / DRIFT: ", bold: true }, `${pc.bioAge}y / +${pc.calendarDrift}y`], style: "small" }],
-                [{ text: [{ text: "CAREERS: ", bold: true }, careerSummary], colSpan: 2, style: "small" }, {}]
-// ... existing code ... -->
+        if (h.id === "colonist" && h.adaptations) {
+          const ad = h.adaptations.find((a) => a.id === pc.adaptationId);
+          if (ad) traitLine += ` | Adaptation: ${ad.label} — ${ad.desc}`;
+        }
+
+        // PAGE 1 (Right Half of Sheet 1 — Front Cover & Characteristics)
+        const page1Col = {
+          width: "*",
+          stack: [
+            { text: "ASTERISM RHAPSODY // PERSONNEL DOSSIER", style: "eyebrow" },
+            { text: (pc.name || "UNNAMED CREW").toUpperCase(), style: "title" },
+            { text: pc.callsign ? `Callsign: "${pc.callsign}"` : "Cepheus Engine 2d6 Character Booklet", style: "sub" },
+            {
+              table: {
+                widths: ["50%", "50%"],
+                body: [
+                  [{ text: [{ text: "HERITAGE: ", bold: true }, h.name], style: "small" }, { text: [{ text: "ARK STAMP: ", bold: true }, `A.${pc.ark.A} / R.${pc.ark.R} / K.${pc.ark.K}`], style: "small" }],
+                  [{ text: [{ text: "ORIGIN WORLD: ", bold: true }, pdfOriginStr], style: "small" }, { text: [{ text: "AGE / DRIFT: ", bold: true }, `${pc.bioAge}y / +${pc.calendarDrift}y`], style: "small" }],
+                  [{ text: [{ text: "CAREERS: ", bold: true }, careerSummary], colSpan: 2, style: "small" }, {}]
+                ]
+              },
+              layout: "lightHorizontalLines",
+              margin: [0, 6, 0, 8]
+            },
+            { text: "CHARACTERISTICS & PHYSICAL WOUND POOL", style: "secHead" },
+            {
+              table: {
+                widths: ["*", "*", "*", "*", "*", "*"],
+                body: [
+                  STATS.map((s) => ({ text: s, bold: true, alignment: "center", fillColor: "#f1f5f9", fontSize: 8 })),
+                  STATS.map((s) => ({ text: String(getEffectiveStat(s)), bold: true, alignment: "center", fontSize: 13 })),
+                  STATS.map((s) => ({ text: fmtDM(statDM(getEffectiveStat(s))), alignment: "center", fontSize: 8, color: "#475569" }))
+                ]
+              },
+              margin: [0, 2, 0, 8]
+            },
+            {
+              table: {
+                widths: ["*", "*", "*"],
+                body: [[
+                  { text: `CREDITS\nCr ${pc.credits.toLocaleString()}`, alignment: "center", style: "small", bold: true },
+                  { text: `ARMOR (NAT/SUIT)\n${arm.nat} / ${arm.suit ? arm.suit.armor : "0"}`, alignment: "center", style: "small", bold: true },
+                  { text: `TRANSIT / SHARES\n+${pc.transitBonus} DM / ${pc.shipShares} Sh`, alignment: "center", style: "small", bold: true }
+                ]]
+              },
+              layout: "lightHorizontalLines",
+              margin: [0, 0, 0, 8]
+            },
+            { text: "HERITAGE TRAITS & PHYSIOLOGY", style: "secHead" },
+            { text: traitLine, style: "small", margin: [0, 2, 0, 8] },
+            { text: "RULE ONE QUICK REFERENCE", style: "secHead" },
+            { text: "Machines think; humans act. Query Ship SS via Computer + INT/EDU (8+) for +1 DM (+2 on Effect +6) on follow-up physical checks. Gun Combat: DEX (single) / STR (full-auto).", style: "tiny" }
+          ]
+        };
+
+        // PAGE 4 (Left Half of Sheet 1 — Back Cover: Connections, Contacts & Deck Lexicon)
+        const page4Col = {
+          width: "*",
+          stack: [
+            { text: "BACK COVER // CONNECTIONS, NOTES & LEXICON", style: "eyebrow" },
+            { text: "PARTY CONNECTIONS", style: "secHead", margin: [0, 4, 0, 2] },
+            { text: `1. ${pc.connections[0].text || "__________________________"} ${pc.connections[0].skill ? `(+1 ${pc.connections[0].skill})` : ""}`, style: "small", margin: [0, 0, 0, 3] },
+            { text: `2. ${pc.connections[1].text || "__________________________"} ${pc.connections[1].skill ? `(+1 ${pc.connections[1].skill})` : ""}`, style: "small", margin: [0, 0, 0, 8] },
+            { text: "CONTACTS, PATRONS & RIVALS", style: "secHead" },
+            { text: pc.contacts || "(None recorded)", style: "small", margin: [0, 2, 0, 8] },
+            { text: "BIOGRAPHY & SERVICE NOTES", style: "secHead" },
+            { text: pc.notes || "(None recorded)", style: "small", margin: [0, 2, 0, 10] },
+            { text: "PARALLEL DECK LEXICON (KOREAN / SCANDINAVIAN)", style: "secHead" },
+            {
+              table: {
+                widths: ["38%", "62%"],
+                body: DATA.lexicon.map((l) => [
+                  { text: l.term, bold: true, fontSize: 7.5 },
+                  { text: l.meaning, fontSize: 7.5, color: "#334155" }
+                ])
+              },
+              layout: "lightHorizontalLines",
+              margin: [0, 2, 0, 0]
+            }
+          ]
+        };
+
+        // PAGE 2 (Left Half of Sheet 2 — Skills & Weapons)
+        const skillRows = [];
+        for (let i = 0; i < skEntries.length; i += 2) {
+          const left = skEntries[i];
+          const right = skEntries[i + 1];
+          skillRows.push([
+            { text: `${left[0]} — ${left[1]}`, fontSize: 8 },
+            { text: right ? `${right[0]} — ${right[1]}` : "", fontSize: 8 }
+          ]);
+        }
+        if (!skillRows.length) skillRows.push([{ text: "No trained skills", fontSize: 8 }, { text: "", fontSize: 8 }]);
+
+        const weapons = pc.gear.filter((g) => g.dmg);
+        const weaponRows = [[
+          { text: "Weapon", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" },
+          { text: "Dmg", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" },
+          { text: "Range/Notes", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" }
+        ]].concat(weapons.length
+          ? weapons.map((w) => [
+              { text: w.name, fontSize: 7.5 },
+              { text: w.dmg, fontSize: 7.5, bold: true },
+              { text: `${w.range || "Melee"} · ${w.notes || ""}`, fontSize: 7 }
+            ])
+          : [[{ text: "Unarmed / None equipped", colSpan: 3, fontSize: 7.5, color: "#64748b" }, {}, {}]]
+        );
+
+        const page2Col = {
+          width: "*",
+          stack: [
+            { text: "INSIDE LEFT // SKILLS & COMBAT LOADOUT", style: "eyebrow" },
+            { text: "TRAINED SKILLS ROSTER", style: "secHead", margin: [0, 4, 0, 2] },
+            { table: { widths: ["50%", "50%"], body: skillRows }, layout: "lightHorizontalLines", margin: [0, 0, 0, 10] },
+            { text: "WEAPONS & DECK TOOLS", style: "secHead" },
+            { table: { widths: ["36%", "18%", "46%"], body: weaponRows }, layout: "lightHorizontalLines", margin: [0, 2, 0, 10] },
+            { text: "HIGH-G & VACUUM CHECKLIST", style: "secHead" },
+            { text: "• 3G–4G Combat Burn: Athletics (High-G) + END 8+ (Void Marine +2 DM; Voidborn -3 DM).\n• 5G+ Overburn: Hydrostatic Gel-Pod or Battle Dress mandatory.\n• Zero-G Non-Recoilless Fire: EVA + DEX 8+ to hold position.", style: "tiny", margin: [0, 2, 0, 0] }
+          ]
+        };
+
+        // PAGE 3 (Right Half of Sheet 2 — Full Gear & Lifepath History)
+        const gearRows = [[
+          { text: "Item", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" },
+          { text: "Mass", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" },
+          { text: "Notes", bold: true, fontSize: 7.5, fillColor: "#f1f5f9" }
+        ]].concat(pc.gear.length
+          ? pc.gear.slice(0, 18).map((g) => [
+              { text: g.name, fontSize: 7.5 },
+              { text: `${Number(g.mass || 0).toFixed(1)}kg`, fontSize: 7.5 },
+              { text: g.notes || "", fontSize: 7 }
+            ])
+          : [[{ text: "No gear recorded", colSpan: 3, fontSize: 7.5, color: "#64748b" }, {}, {}]]
+        );
+
+        const cleanLog = pc.termLog.slice(0, 12).map((l) => l.replace(/<[^>]*>/g, "")).join("\n");
+
+        const page3Col = {
+          width: "*",
+          stack: [
+            { text: "INSIDE RIGHT // INVENTORY & LIFEPATH LOG", style: "eyebrow" },
+            { text: `GEAR & HARD-SUITS (TOTAL MASS: ${getTotalMass().toFixed(1)} KG)`, style: "secHead", margin: [0, 4, 0, 2] },
+            { table: { widths: ["36%", "14%", "50%"], body: gearRows }, layout: "lightHorizontalLines", margin: [0, 0, 0, 10] },
+            { text: "SERVICE & LIFEPATH CHRONICLE", style: "secHead" },
+            { text: cleanLog || "No lifepath terms logged.", style: "tiny", margin: [0, 2, 0, 0] }
+          ]
+        };
+
+        // Dashed Vertical Fold Guide centered on 11" (792pt) Landscape Sheet -> x = 396
+        const docDefinition = {
+          pageSize: "LETTER",
+          pageOrientation: "landscape",
+          pageMargins: [28, 28, 28, 28],
+          background: function () {
+            return {
+              canvas: [
+                {
+                  type: "line",
+                  x1: 396, y1: 18, x2: 396, y2: 594,
+                  lineWidth: 0.75,
+                  lineColor: "#94a3b8",
+                  dash: { length: 4, space: 4 }
+                }
+              ]
+            };
+          },
+          content: [
+            // SHEET 1: Page 4 (Left) | Wide 56pt Center Fold Gutter | Page 1 (Right)
+            {
+              columns: [page4Col, page1Col],
+              columnGap: 56
+            },
+            { text: "", pageBreak: "after" },
+            // SHEET 2: Page 2 (Left) | Wide 56pt Center Fold Gutter | Page 3 (Right)
+            {
+              columns: [page2Col, page3Col],
+              columnGap: 56
+            }
+          ],
+          styles: {
+            eyebrow: { fontSize: 7, bold: true, color: "#64748b", margin: [0, 0, 0, 2] },
+            title: { fontSize: 18, bold: true, color: "#0f172a" },
+            sub: { fontSize: 9, italics: true, color: "#475569", margin: [0, 0, 0, 4] },
+            secHead: { fontSize: 8.5, bold: true, color: "#0f172a", decoration: "underline", margin: [0, 4, 0, 2] },
+            small: { fontSize: 8, color: "#1e293b", lineHeight: 1.25 },
+            tiny: { fontSize: 7.2, color: "#334155", lineHeight: 1.25 }
+          },
+          defaultStyle: { font: "Roboto" }
+        };
+
+        const safeName = (pc.name || "asterism_character").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        pdfMake.createPdf(docDefinition).download(`${safeName}_foldable_dossier.pdf`);
+        showToast("Generated 8.5×11 Landscape Foldable Booklet PDF!");
+      }
+
+      // =======================================================================
+      // 10. EVENT WIRING & INITIALIZATION
+      // =======================================================================
+      function wireEvents() {
+        // Step Tabs
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const t = btn.dataset.tab;
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === t));
+            document.querySelectorAll(".tab-panel").forEach((p, idx) => p.classList.toggle("hidden", String(idx + 1) !== t));
+          });
+        });
+
+        // Store Category Tabs
+        document.querySelectorAll(".store-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeStoreCat = btn.dataset.cat;
+            document.querySelectorAll(".store-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.cat === activeStoreCat));
+            renderStore();
+          });
+        });
+
         // Identity Inputs
         document.getElementById("inp-name").addEventListener("input", (e) => { pc.name = e.target.value; renderDossier(); });
         document.getElementById("inp-callsign").addEventListener("input", (e) => { pc.callsign = e.target.value; renderDossier(); });
@@ -1037,7 +2593,180 @@
           r.readAsText(f);
           fileCamp.value = "";
         });
-// ... existing code ... -->
+
+        // Stat Buttons
+        document.getElementById("btn-reset-array").addEventListener("click", () => {
+          pc.baseStats = { STR: 10, DEX: 9, END: 8, INT: 7, EDU: 6, SOC: 5 };
+          renderStats();
+          renderDossier();
+        });
+        document.getElementById("btn-roll-2d6").addEventListener("click", () => {
+          STATS.forEach((s) => { pc.baseStats[s] = roll2d6(); });
+          renderStats();
+          renderDossier();
+        });
+
+        // Manual Adjust Panel
+        document.getElementById("chk-manual-mode").addEventListener("change", (e) => {
+          document.getElementById("manual-adjust-panel").classList.toggle("hidden", !e.target.checked);
+        });
+        document.getElementById("btn-man-add-skill").addEventListener("click", () => {
+          addSkillLevel(document.getElementById("man-skill-sel").value, 1);
+          renderDossier();
+        });
+        document.getElementById("btn-man-rem-skill").addEventListener("click", () => {
+          const sk = document.getElementById("man-skill-sel").value;
+          if (pc.skills[sk] !== undefined) {
+            if (pc.skills[sk] <= 0) delete pc.skills[sk];
+            else pc.skills[sk] -= 1;
+          }
+          renderDossier();
+        });
+        document.getElementById("btn-man-stat-plus").addEventListener("click", () => {
+          const st = document.getElementById("man-stat-sel").value;
+          pc.statBonuses[st] = (pc.statBonuses[st] || 0) + 1;
+          renderStats();
+          renderDossier();
+        });
+        document.getElementById("btn-man-stat-minus").addEventListener("click", () => {
+          const st = document.getElementById("man-stat-sel").value;
+          pc.statBonuses[st] = (pc.statBonuses[st] || 0) - 1;
+          renderStats();
+          renderDossier();
+        });
+        document.getElementById("btn-man-add-cr").addEventListener("click", () => {
+          pc.credits += 1000;
+          renderStore();
+          renderDossier();
+        });
+
+        // Custom Gear
+        document.getElementById("btn-add-custom-gear").addEventListener("click", () => {
+          const name = document.getElementById("cust-gear-name").value.trim();
+          if (!name) return;
+          const notes = document.getElementById("cust-gear-notes").value.trim();
+          const mass = parseFloat(document.getElementById("cust-gear-mass").value) || 0;
+          pc.gear.push({ name, cat: "Custom", mass, cost: 0, notes });
+          document.getElementById("cust-gear-name").value = "";
+          document.getElementById("cust-gear-notes").value = "";
+          renderStore();
+          renderDossier();
+          showToast(`Added custom item: ${name}.`);
+        });
+
+        // Connections & Notes
+        document.getElementById("conn1-text").addEventListener("input", (e) => { pc.connections[0].text = e.target.value; });
+        document.getElementById("conn1-skill").addEventListener("change", (e) => { pc.connections[0].skill = e.target.value; renderDossier(); });
+        document.getElementById("conn2-text").addEventListener("input", (e) => { pc.connections[1].text = e.target.value; });
+        document.getElementById("conn2-skill").addEventListener("change", (e) => { pc.connections[1].skill = e.target.value; renderDossier(); });
+        document.getElementById("inp-contacts").addEventListener("input", (e) => { pc.contacts = e.target.value; });
+        document.getElementById("inp-notes").addEventListener("input", (e) => { pc.notes = e.target.value; });
+
+        // Roster & New Character
+        document.getElementById("btn-save-roster").addEventListener("click", saveCurrentToRoster);
+        document.getElementById("btn-save-roster-modal").addEventListener("click", () => { saveCurrentToRoster(); renderRosterModal(); });
+        document.getElementById("btn-new-char").addEventListener("click", () => {
+          pc = createBlankChar();
+          renderAll();
+          showToast("Started a fresh character dossier.");
+        });
+        document.getElementById("btn-open-roster").addEventListener("click", () => {
+          renderRosterModal();
+          document.getElementById("roster-modal").classList.remove("hidden");
+        });
+
+        // GM Config Modal
+        document.getElementById("btn-open-gm").addEventListener("click", () => {
+          document.getElementById("gm-stat-mode").value = gmConfig.statMode;
+          document.getElementById("gm-max-terms").value = gmConfig.maxTerms;
+          document.getElementById("gm-bonus-cr").value = gmConfig.bonusCredits;
+          document.getElementById("gm-allow-plasma").checked = gmConfig.allowPlasma;
+          document.getElementById("gm-modal").classList.remove("hidden");
+        });
+        document.getElementById("btn-apply-gm").addEventListener("click", () => {
+          gmConfig.statMode = document.getElementById("gm-stat-mode").value;
+          gmConfig.maxTerms = parseInt(document.getElementById("gm-max-terms").value, 10) || 6;
+          gmConfig.bonusCredits = parseInt(document.getElementById("gm-bonus-cr").value, 10) || 0;
+          gmConfig.allowPlasma = document.getElementById("gm-allow-plasma").checked;
+          document.getElementById("gm-modal").classList.add("hidden");
+          renderAll();
+          showToast("Applied GM campaign rules.");
+        });
+        document.getElementById("btn-copy-gm-link").addEventListener("click", () => {
+          const cfg = {
+            statMode: document.getElementById("gm-stat-mode").value,
+            maxTerms: parseInt(document.getElementById("gm-max-terms").value, 10) || 6,
+            bonusCredits: parseInt(document.getElementById("gm-bonus-cr").value, 10) || 0,
+            allowPlasma: document.getElementById("gm-allow-plasma").checked
+          };
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+          const url = `${window.location.href.split("#")[0]}#cfg=${encoded}`;
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("Copied GM Invite Link (#cfg=) to clipboard!");
+          } catch {
+            showToast("Could not copy link automatically.");
+          }
+          document.body.removeChild(ta);
+        });
+        document.getElementById("btn-clear-cfg").addEventListener("click", () => {
+          gmConfig = { statMode: "array", maxTerms: 6, bonusCredits: 0, allowPlasma: true };
+          document.getElementById("gm-invite-banner").classList.add("hidden");
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          renderAll();
+        });
+
+        // Close Modals
+        document.querySelectorAll("[data-close]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById(btn.dataset.close).classList.add("hidden");
+          });
+        });
+
+        // JSON Export / Import
+        document.getElementById("btn-export-json").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(pc, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          const safe = (pc.name || "asterism_pc").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          a.download = `${safe}_dossier.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Exported character JSON.");
+        });
+
+        const fileInp = document.getElementById("file-import-json");
+        document.getElementById("btn-import-json").addEventListener("click", () => fileInp.click());
+        fileInp.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result));
+              if (!parsed || typeof parsed !== "object" || !parsed.baseStats) throw new Error("Invalid");
+              pc = Object.assign(createBlankChar(), parsed);
+              renderAll();
+              showToast(`Imported "${pc.name || "Character"}" successfully!`);
+            } catch {
+              showToast("Invalid character JSON file.");
+            }
+          };
+          r.readAsText(f);
+          fileInp.value = "";
+        });
+
+        // Foldable PDF Export
+        document.getElementById("btn-export-pdf").addEventListener("click", exportFoldablePDF);
+      }
+
       // Startup: Attempt live JSON fetch, gracefully fall back to embedded data
       window.onload = async function () {
         wireEvents();
@@ -1053,7 +2782,7 @@
           if (cgRes && cgRes.ok) {
             const cgJson = await cgRes.json();
             if (cgJson && cgJson.heritages) {
-              DATA = Object.assign({}, FALLBACK_CHARGEN_DATA, cgJson);
+              DATA = normalizeFetchedChargenData(cgJson);
               liveLoaded = true;
             }
           }
@@ -1070,4 +2799,16 @@
             }
           }
         } catch { /* fallback already active */ }
-// ... existing code ... -->
+
+        const pill = document.getElementById("data-source-pill");
+        pill.textContent = liveLoaded ? "LIVE JSON" : "EMBEDDED DATA";
+        pill.className = liveLoaded
+          ? "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300"
+          : "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
