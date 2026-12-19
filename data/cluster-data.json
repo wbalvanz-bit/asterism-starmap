@@ -1,0 +1,486 @@
+import json
+
+# Complete 18 Golden Path canonical dossiers
+gp_systems = [
+  {
+    "id": "GP-01", "name": "Shams", "coords": [-5.7, 6.2, -13.9], "spectral": "G2 V",
+    "role": "Spire 01 (Ground Zero)", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Core Anchor)",
+    "arkStamp": "A.3 / R.0 / K.0", "primaryFaction": "Unbroken (60%) / Promethean Heirs",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": True},
+    "hook": "Strict bio-quarantine and ASC headquarters; funding fresh Cairn-class Seed-Ship launches into the Periphery.",
+    "zones": {
+      "red": [
+        {"name": "Shams I", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 4, "MAG": 2, "ATM": 0, "HYD": 0, "BIO": 0}, "notes": "Scorched ore rock; site of the Core Antimatter Spark Accelerator."}
+      ],
+      "green": [
+        {"name": "First Spirefall", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 7, "MAG": 8, "ATM": 7, "HYD": 7, "BIO": 8}, "notes": "1.0G shirt-sleeve surface; strict Axis A quarantine on inbound Periphery cargo."}
+      ],
+      "blue": [
+        {"name": "Shams III", "type": "Gas Giant (Ringed)", "landable": False, "notes": "Hosts the Ground Zero Blue Zone Triad and atmospheric skimmer ring.", "moons": [
+          {"name": "Shams III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 4, "MAG": 3, "ATM": 1, "HYD": 2, "BIO": 0}, "notes": "Ice and mining moon servicing the Anchorage."}
+        ]}
+      ],
+      "white": [
+        {"name": "Shams Outer Belt", "type": "Kuiper Belt", "landable": False, "notes": "Heavily patrolled by ODF cutters out to the ~16.6 lh heliopause."}
+      ]
+    }
+  },
+  {
+    "id": "GP-02", "name": "Hubal", "coords": [-2.3, 6.5, -14.2], "spectral": "M3 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.2 / R.0 / K.1", "primaryFaction": "ASC / Logistics Clan",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "First outbound fuel stop off Shams; heavy ASC customs and Radiative VIN inspection checkpoint.",
+    "zones": {
+      "red": [
+        {"name": "Hubal I", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 5, "MAG": 1, "ATM": 1, "HYD": 0, "BIO": 0}, "notes": "Tidally locked red-dwarf rock; minor automated listening posts."}
+      ],
+      "green": [],
+      "blue": [
+        {"name": "Hubal II", "type": "Ice Giant", "landable": False, "notes": "Breeder Anchorage and Vane Line customs hub."}
+      ],
+      "white": [
+        {"name": "Hubal Comet Fringe", "type": "Comet Belt", "landable": False, "notes": "Sparse ice bodies."}
+      ]
+    }
+  },
+  {
+    "id": "GP-03", "name": "Al-Lat", "coords": [0.9, 5.9, -13.0], "spectral": "K1 V",
+    "role": "Spire 02", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.1 / R.2 / K.0", "primaryFaction": "Grafters (60%) / Reclaimers",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "7-link Old Core crossroads; vat-medicine and agricultural breadbasket feeding nearby M-dwarf waystations.",
+    "zones": {
+      "red": [
+        {"name": "Al-Lat Inner Belt", "type": "Asteroid Belt", "landable": False, "notes": "Silicate and ferrous mining belt."}
+      ],
+      "green": [
+        {"name": "Al-Lat II (Qasr)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 6, "MAG": 7, "ATM": 6, "HYD": 6, "BIO": 7}, "notes": "Cool steppe world; major Grafter bioprinting and food-synthesis arcologies."}
+      ],
+      "blue": [
+        {"name": "Al-Lat IV", "type": "Gas Giant", "landable": False, "notes": "Busy Blue Zone Triad serving 7 jump links.", "moons": [
+          {"name": "Al-Lat IV-b", "type": "Explorable Moon", "landable": True, "tidalHeat": True, "spheres": {"LIT": 5, "MAG": 4, "ATM": 2, "HYD": 5, "BIO": 2}, "notes": "Tidally heated moon with sub-glacial vents and extremophile labs."}
+        ]}
+      ],
+      "white": [
+        {"name": "Al-Lat Oort Margin", "type": "Comet Belt", "landable": False, "notes": "Well-charted inbound braking lanes."}
+      ]
+    }
+  },
+  {
+    "id": "GP-04", "name": "Wadd", "coords": [3.6, 4.9, -11.5], "spectral": "M5 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.1 / K.1", "primaryFaction": "Scrap-Guild / Anchorage Consortium",
+    "triad": {"relay": True, "anchorage": True, "traveler": False, "sparkAccelerator": False},
+    "hook": "Pure industrial ring-ice harvesting depot and Scrap-Guild transfer yard with no landable worlds.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Wadd Rubble Band", "type": "Asteroid Belt", "landable": False, "notes": "Dense metallic asteroid belt worked by exosuit riggers."}
+      ],
+      "blue": [
+        {"name": "Wadd II", "type": "Ice Giant (Ringed)", "landable": False, "notes": "Rich ring-ice field feeding the Anchorage and Relay."}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-05", "name": "Athtar", "coords": [6.1, 4.3, -10.4], "spectral": "F6 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.0 / K.2", "primaryFaction": "Solar Corona / Logistics Clan",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": True},
+    "hook": "Blazing F-star power-harvesting station and Spark Cell Accelerator prized by Solar Corona engineers.",
+    "zones": {
+      "red": [
+        {"name": "Athtar I", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 6, "MAG": 3, "ATM": 0, "HYD": 0, "BIO": 0}, "notes": "High-flux radiation rock anchoring the Red Zone Spark Accelerator."}
+      ],
+      "green": [],
+      "blue": [
+        {"name": "Athtar III", "type": "Gas Giant", "landable": False, "notes": "Primary Blue Zone Triad.", "moons": [
+          {"name": "Athtar III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": True, "spheres": {"LIT": 5, "MAG": 4, "ATM": 3, "HYD": 6, "BIO": 1}, "notes": "Tidally heated moon with sealed dome refineries."}
+        ]}
+      ],
+      "white": [
+        {"name": "Athtar Wide Heliopause", "type": "Kuiper Belt", "landable": False, "notes": "Expanded ~28 lh heliosphere due to F6 V output."}
+      ]
+    }
+  },
+  {
+    "id": "GP-06", "name": "Al-Uzza", "coords": [8.1, 4.0, -8.4], "spectral": "G7 V",
+    "role": "Spire 03", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.1 / R.0 / K.2", "primaryFaction": "Reforged (60%) / Solar Corona",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": True},
+    "hook": "Heavy orbital shipyards, exosuit foundries, and Red Zone Spark Accelerator—industrial heart of the Old Core.",
+    "zones": {
+      "red": [
+        {"name": "Al-Uzza I", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 8, "MAG": 4, "ATM": 1, "HYD": 0, "BIO": 0}, "notes": "Heavy-metal smelter rock and solar-powered Spark Accelerator."}
+      ],
+      "green": [
+        {"name": "Al-Uzza II (Hadd)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 8, "MAG": 6, "ATM": 5, "HYD": 3, "BIO": 2}, "notes": "Arid, thin-air industrial Spire world; filter masks required outdoors."}
+      ],
+      "blue": [
+        {"name": "Al-Uzza IV", "type": "Gas Giant (Ringed)", "landable": False, "notes": "Orbital gantry shipyards and full Blue Zone Triad."}
+      ],
+      "white": [
+        {"name": "Al-Uzza Scrap Fringe", "type": "Kuiper Belt", "landable": False, "notes": "Decommissioned hull graveyard."}
+      ]
+    }
+  },
+  {
+    "id": "GP-07", "name": "Manat", "coords": [9.0, 3.1, -5.8], "spectral": "K4 V",
+    "role": "Spire 04", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.2 / R.1 / K.0", "primaryFaction": "Promethean Heirs (60%) / Unbroken",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "7-link Old Core/Mid-Reach border; ODF Naval Command hub and aggressive atmospheric scrubbing dome-world.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Manat II (Safa)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 7, "MAG": 6, "ATM": 4, "HYD": 5, "BIO": 3}, "notes": "Active Promethean terraforming world; breathable only inside domes or with compressors."}
+      ],
+      "blue": [
+        {"name": "Manat III", "type": "Ice Giant", "landable": False, "notes": "Fortified Vane Line and ODF Naval Command Triad.", "moons": [
+          {"name": "Manat III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 3, "MAG": 1, "ATM": 0, "HYD": 2, "BIO": 0}, "notes": "ODF forward munitions and Outrider cutter depot."}
+        ]}
+      ],
+      "white": [
+        {"name": "Manat Perimeter", "type": "Comet Belt", "landable": False, "notes": "Active ODF cold-drift picket line."}
+      ]
+    }
+  },
+  {
+    "id": "GP-08", "name": "Isaf-Na'ila", "coords": [9.9, 1.5, -3.6], "spectral": "M1 V / M6 V (Binary)",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.2 / K.1", "primaryFaction": "Logistics Clans",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Twin-star Logistics Clan layover famous for split-jurisdiction Traveler Docks between the two stars.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Isaf II", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 4, "MAG": 2, "ATM": 2, "HYD": 1, "BIO": 0}, "notes": "Thin tainted air; pressurized dome mine and Clan drydock."}
+      ],
+      "blue": [
+        {"name": "Na'ila I", "type": "Ice Giant", "landable": False, "notes": "Orbiting the M6 V companion; houses the Anchorage and second Traveler Dock."}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-09", "name": "Suwa", "coords": [10.9, 0.1, -1.3], "spectral": "M4 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Mega-Hub)",
+    "arkStamp": "A.0 / R.2 / K.2", "primaryFaction": "Logistics Clans / Free Factors",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "7-link Mid-Reach crossroads—bustling Clan bazaar, grey-market VIN slicers, and neutral meeting ground.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Suwa Belt", "type": "Asteroid Belt", "landable": False, "notes": "Cluttered with private drydocks and unregistered salvage tugs."}
+      ],
+      "blue": [
+        {"name": "Suwa III", "type": "Gas Giant (Ringed)", "landable": False, "notes": "Home to the sprawling Suwa Mega-Traveler Hub.", "moons": [
+          {"name": "Suwa III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 5, "MAG": 3, "ATM": 1, "HYD": 5, "BIO": 1}, "notes": "Ice-crusted moon dotted with independent bonded warehouses."}
+        ]}
+      ],
+      "white": [
+        {"name": "Suwa Dark Fringe", "type": "Comet Belt", "landable": False, "notes": "Notorious smugglers' rendezvous point."}
+      ]
+    }
+  },
+  {
+    "id": "GP-10", "name": "Dushara", "coords": [10.7, -0.6, 1.2], "spectral": "K2 V",
+    "role": "Spire 05", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.0 / R.1 / K.3", "primaryFaction": "Substrate Cult (60%) / Reforged",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Mid-Reach FTLc master clock and SS diagnostic enclave quietly pushing the edge of Rule One.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Dushara II (Khor)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 7, "MAG": 9, "ATM": 8, "HYD": 4, "BIO": 4}, "notes": "High-magnetosphere dusty Spire world; buried server vaults."}
+      ],
+      "blue": [
+        {"name": "Dushara IV", "type": "Ice Giant", "landable": False, "notes": "Tier-Max FTLc Relay and full Triad.", "moons": [
+          {"name": "Dushara IV-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 4, "MAG": 2, "ATM": 1, "HYD": 4, "BIO": 0}, "notes": "Cryo-cooled substrate archive vaults."}
+        ]}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-11", "name": "Almaqah", "coords": [9.7, -1.3, 3.5], "spectral": "A7 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.1 / K.2", "primaryFaction": "ASC / Solar Corona",
+    "triad": {"relay": True, "anchorage": True, "traveler": False, "sparkAccelerator": False},
+    "hook": "Brilliant white A-star with a massive 30+ light-hour heliopause and high-yield Red Zone solar collectors.",
+    "zones": {
+      "red": [
+        {"name": "Almaqah Collector Ring", "type": "Solar Array", "landable": False, "notes": "High-flux industrial energy harvesting array."}
+      ],
+      "green": [],
+      "blue": [
+        {"name": "Almaqah IV", "type": "Gas Giant", "landable": False, "notes": "Distant Blue Zone Anchorage and Relay.", "moons": [
+          {"name": "Almaqah IV-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 6, "MAG": 5, "ATM": 3, "HYD": 4, "BIO": 0}, "notes": "Distant rocky moon with radiation-hardened surveyor bunkhouses."}
+        ]}
+      ],
+      "white": [
+        {"name": "Almaqah Outer Drift", "type": "Kuiper Belt", "landable": False, "notes": "Heliopause extends beyond 30 light-hours."}
+      ]
+    }
+  },
+  {
+    "id": "GP-12", "name": "Yaghuth", "coords": [9.1, -2.6, 6.0], "spectral": "M7 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.0 / R.1 / K.1", "primaryFaction": "Independent Anchorage",
+    "triad": {"relay": False, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Dim red-dwarf fuel stop with no FTLc Relay, plagued by Blackflag ambush rumors in its White Zone.",
+    "zones": {
+      "red": [],
+      "green": [],
+      "blue": [
+        {"name": "Yaghuth I", "type": "Gas Giant", "landable": False, "notes": "Minimalist Breeder Anchorage and gritty Traveler spin-bar."}
+      ],
+      "white": [
+        {"name": "Yaghuth Shroud", "type": "Dense Comet Belt", "landable": False, "notes": "Known Blackflag cold-drift hunting ground."}
+      ]
+    }
+  },
+  {
+    "id": "GP-13", "name": "Ruda", "coords": [8.1, -4.1, 8.5], "spectral": "G4 V",
+    "role": "Spire 06", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.1 / R.3 / K.1", "primaryFaction": "Gene-Weavers (60%) / Grafters",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Floating ocean arcologies and xenobiology labs; Axis A ships refuse to dock without triple bio-scrubs.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Ruda II (Bahr)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 6, "MAG": 8, "ATM": 8, "HYD": 10, "BIO": 10}, "notes": "Pelagic archipelago world with incompatible, toxic native biome."}
+      ],
+      "blue": [
+        {"name": "Ruda IV", "type": "Ice Giant", "landable": False, "notes": "Full Triad with strict outbound bio-decontamination locks."}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-14", "name": "Ya'uq", "coords": [6.0, -4.9, 10.2], "spectral": "M2 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.2 / K.1", "primaryFaction": "Logistics Clans",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Logistics Clan relief depot and Tritium Aging Vault reserve serving the Tip of the Spear.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Ya'uq I", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 5, "MAG": 2, "ATM": 3, "HYD": 2, "BIO": 1}, "notes": "Cold, arid dome outpost housing Tritium vaults."}
+      ],
+      "blue": [
+        {"name": "Ya'uq III", "type": "Ice Giant", "landable": False, "notes": "Full Triad and Clan carrier staging anchorage."}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-15", "name": "Al-Qaum", "coords": [3.6, -5.0, 11.5], "spectral": "K6 V",
+    "role": "Spire 07", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.1 / R.1 / K.2", "primaryFaction": "Solar Corona (60%) / Reforged",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": True},
+    "hook": "1.4G Super-Earth Void Marine recruiting ground, actinide mines, and outer-corridor Spark Accelerator.",
+    "zones": {
+      "red": [
+        {"name": "Al-Qaum Spark Ring", "type": "Spark Accelerator", "landable": False, "notes": "Final Antimatter Spark Cell producer before the Tip of the Spear."}
+      ],
+      "green": [
+        {"name": "Al-Qaum I (Matraq)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 9, "MAG": 9, "ATM": 9, "HYD": 3, "BIO": 2}, "notes": "1.4G Super-Earth; dense air, pressure respirators required, rich actinide veins."}
+      ],
+      "blue": [
+        {"name": "Al-Qaum III", "type": "Gas Giant", "landable": False, "notes": "Full Triad and Void Marine centrifuge barracks."}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-16", "name": "Nasr", "coords": [0.9, -5.4, 13.3], "spectral": "M0 V",
+    "role": "Waystation", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Waystation)",
+    "arkStamp": "A.1 / R.1 / K.1", "primaryFaction": "ASC / ODF",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Final supply and ODF muster point before the Manaf–Quzah frontier stretch.",
+    "zones": {
+      "red": [],
+      "green": [],
+      "blue": [
+        {"name": "Nasr III", "type": "Ice Giant (Ringed)", "landable": False, "notes": "Full Triad and ODF escort staging post.", "moons": [
+          {"name": "Nasr III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": False, "spheres": {"LIT": 4, "MAG": 2, "ATM": 0, "HYD": 3, "BIO": 0}, "notes": "Ring-ice depot and reserve water silos."}
+        ]}
+      ],
+      "white": []
+    }
+  },
+  {
+    "id": "GP-17", "name": "Manaf", "coords": [-2.3, -6.3, 14.2], "spectral": "G1 V / M4 V (Wide Binary)",
+    "role": "Spire 08", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Spire)",
+    "arkStamp": "A.2 / R.0 / K.1", "primaryFaction": "Cradle-Bound (60%) / Unbroken",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Primary ASC Cairn Seed-Ship staging yards; high-orbit zero-G gel-sanctums run by the Cradle-Bound.",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Manaf A-II (Mina)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 6, "MAG": 7, "ATM": 7, "HYD": 6, "BIO": 5}, "notes": "Temperate Spire world orbiting the G1 V primary."}
+      ],
+      "blue": [
+        {"name": "Manaf A-IV", "type": "Gas Giant", "landable": False, "notes": "Cairn-class Seed-Ship assembly yards and Cradle-Bound orbital sanctums."}
+      ],
+      "white": [
+        {"name": "Manaf B-I", "type": "Dwarf World", "landable": True, "spheres": {"LIT": 3, "MAG": 1, "ATM": 0, "HYD": 1, "BIO": 0}, "notes": "Binary fringe world orbiting the distant M4 V companion."}
+      ]
+    }
+  },
+  {
+    "id": "GP-18", "name": "Quzah", "coords": [-5.7, -6.6, 13.6], "spectral": "K0 V (Apex)",
+    "role": "Spire 09", "group": "GP", "region": "Golden Path", "anchor": "The Djinn",
+    "canon": True, "status": "OPEN (Frontier Capital)",
+    "arkStamp": "A.1 / R.2 / K.1", "primaryFaction": "Reclaimers (60%) / Gene-Weavers",
+    "triad": {"relay": True, "anchorage": True, "traveler": True, "sparkAccelerator": False},
+    "hook": "Tip of the Spear frontier capital, ODF garrison, and sole standard-range gateway to Kalki (Spire 10 rumor).",
+    "zones": {
+      "red": [],
+      "green": [
+        {"name": "Quzah II (Haddad)", "type": "Terrestrial", "landable": True, "spheres": {"LIT": 8, "MAG": 5, "ATM": 6, "HYD": 2, "BIO": 3}, "notes": "Rugged canyon desert world with deep subsurface aquifers."}
+      ],
+      "blue": [
+        {"name": "Quzah III", "type": "Gas Giant", "landable": False, "notes": "Heavily trafficked frontier Triad; depends on Al-Qaum for Spark Cell convoys.", "moons": [
+          {"name": "Quzah III-a", "type": "Explorable Moon", "landable": True, "tidalHeat": True, "spheres": {"LIT": 4, "MAG": 3, "ATM": 1, "HYD": 6, "BIO": 1}, "notes": "Tidally heated moon with Reclaimer trauma clinics and wet-docks."}
+        ]}
+      ],
+      "white": [
+        {"name": "Quzah Outer Reach", "type": "Comet Belt", "landable": False, "notes": "Launching point for Kalki survey runs."}
+      ]
+    }
+  }
+]
+
+# Remaining 82 procedural frontier systems (15 IC + 45 FW + 22 FS)
+procedural_82 = [
+  # Inner Core (15)
+  {"id":"IC-01","name":"Ifrit","coords":[-3.4,4.8,-11.5],"spectral":"M1 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-02","name":"Marid","coords":[-2.1,3.5,-7.8],"spectral":"K3 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-03","name":"Ghul","coords":[1.9,4.1,-10.3],"spectral":"M5 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-04","name":"Qarin","coords":[4.8,2.6,-7.5],"spectral":"G6 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-05","name":"Si'lat","coords":[6.8,1.2,-4.4],"spectral":"K7 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-06","name":"Bahamut","coords":[3.2,1.5,-3.6],"spectral":"F5 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-07","name":"Kujata","coords":[-1.5,1.4,-3.9],"spectral":"M2 V / M7 V (Binary)","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-08","name":"Falak","coords":[-3.4,-0.2,-0.1],"spectral":"M8 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-09","name":"Hinn","coords":[4.4,-0.8,0.4],"spectral":"K4 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-10","name":"Binn","coords":[7.2,-1.1,2.8],"spectral":"M3 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-11","name":"Jann","coords":[2.6,-2.1,4.1],"spectral":"G8 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-12","name":"Nasnas","coords":[-1.8,-1.7,3.8],"spectral":"M4 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-13","name":"Roc","coords":[4.6,-3.5,7.4],"spectral":"A9 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-14","name":"Simurgh","coords":[-2.4,-3.6,7.7],"spectral":"K1 V","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  {"id":"IC-15","name":"Azazil","coords":[-3.5,-5.2,11.4],"spectral":"M6 V / DA (White Dwarf)","role":"Inner Core (Djinn's Court)","group":"IC","region":"Inner Core: The Djinn's Court","anchor":"The Djinn","canon":False},
+  # First Wilderness (45)
+  {"id":"GP-01A","name":"Chandra","coords":[-4.3,9.5,-14.6],"spectral":"M4 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Shams (GP-01)","canon":False},
+  {"id":"GP-01B","name":"Lakshmi","coords":[-8.6,7.1,-15.7],"spectral":"K5 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Shams (GP-01)","canon":False},
+  {"id":"GP-01C","name":"Savitri","coords":[-5.3,7.9,-17.2],"spectral":"F8 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Shams (GP-01)","canon":False},
+  {"id":"GP-02A","name":"Ratri","coords":[-0.9,6.7,-18.1],"spectral":"M6 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Hubal (GP-02)","canon":False},
+  {"id":"GP-02B","name":"Brahma","coords":[-2.2,10.7,-16.0],"spectral":"G5 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Hubal (GP-02)","canon":False},
+  {"id":"GP-03A","name":"Agni","coords":[1.2,8.7,-16.3],"spectral":"M2 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Lat (GP-03)","canon":False},
+  {"id":"GP-03B","name":"Parvati","coords":[-1.3,9.2,-12.8],"spectral":"K8 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Lat (GP-03)","canon":False},
+  {"id":"GP-03C","name":"Ashvins","coords":[4.1,6.9,-14.2],"spectral":"M5 V / M8 V (Binary)","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Lat (GP-03)","canon":False},
+  {"id":"GP-04A","name":"Indra","coords":[1.6,2.4,-12.5],"spectral":"B8 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Wadd (GP-04)","canon":False},
+  {"id":"GP-04B","name":"Prithvi","coords":[4.0,3.1,-15.4],"spectral":"M1 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Wadd (GP-04)","canon":False},
+  {"id":"GP-05A","name":"Saraswati","coords":[9.1,2.7,-12.2],"spectral":"K3 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Athtar (GP-05)","canon":False},
+  {"id":"GP-05B","name":"Yama","coords":[6.8,8.1,-12.9],"spectral":"M7 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Athtar (GP-05)","canon":False},
+  {"id":"GP-06A","name":"Varuna","coords":[11.5,4.7,-9.3],"spectral":"G9 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Uzza (GP-06)","canon":False},
+  {"id":"GP-06B","name":"Ganesha","coords":[9.7,7.1,-8.5],"spectral":"M3 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Uzza (GP-06)","canon":False},
+  {"id":"GP-06C","name":"Kartikeya","coords":[11.6,2.0,-6.1],"spectral":"K2 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Al-Uzza (GP-06)","canon":False},
+  {"id":"GP-07A","name":"Vayu","coords":[13.0,4.6,-6.3],"spectral":"M0 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Manat (GP-07)","canon":False},
+  {"id":"GP-07B","name":"Durga","coords":[8.6,7.0,-3.6],"spectral":"F4 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Manat (GP-07)","canon":False},
+  {"id":"GP-07C","name":"Kubera","coords":[10.1,-0.8,-8.0],"spectral":"M5 V","role":"Periphery Spur","group":"FW","region":"Region I: Old Core","anchor":"Manat (GP-07)","canon":False},
+  {"id":"GP-08A","name":"Ushas","coords":[13.9,-0.3,-4.5],"spectral":"K7 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Isaf-Na'ila (GP-08)","canon":False},
+  {"id":"GP-08B","name":"Rahu","coords":[11.9,5.3,-3.8],"spectral":"M8 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Isaf-Na'ila (GP-08)","canon":False},
+  {"id":"GP-09A","name":"Vishnu","coords":[15.0,1.3,-1.5],"spectral":"G3 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Suwa (GP-09)","canon":False},
+  {"id":"GP-09B","name":"Ketu","coords":[14.7,-1.8,-0.5],"spectral":"K5 V / DA (White Dwarf)","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Suwa (GP-09)","canon":False},
+  {"id":"GP-10A","name":"Soma","coords":[13.2,-0.9,3.7],"spectral":"M2 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Dushara (GP-10)","canon":False},
+  {"id":"GP-10B","name":"Mitra","coords":[13.4,1.6,0.8],"spectral":"F9 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Dushara (GP-10)","canon":False},
+  {"id":"GP-10C","name":"Ganga","coords":[13.1,-3.8,0.5],"spectral":"M6 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Dushara (GP-10)","canon":False},
+  {"id":"GP-11A","name":"Pushan","coords":[9.4,0.6,7.3],"spectral":"M3 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Almaqah (GP-11)","canon":False},
+  {"id":"GP-11B","name":"Aditi","coords":[10.5,2.4,4.2],"spectral":"K1 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Almaqah (GP-11)","canon":False},
+  {"id":"GP-12A","name":"Hanuman","coords":[11.6,-3.4,8.0],"spectral":"M4 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Yaghuth (GP-12)","canon":False},
+  {"id":"GP-12B","name":"Brihaspati","coords":[10.9,-5.4,3.5],"spectral":"G8 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Yaghuth (GP-12)","canon":False},
+  {"id":"GP-13A","name":"Shakti","coords":[9.9,-5.5,11.4],"spectral":"K4 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Ruda (GP-13)","canon":False},
+  {"id":"GP-13B","name":"Shani","coords":[10.4,-7.7,10.0],"spectral":"M1 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Ruda (GP-13)","canon":False},
+  {"id":"GP-13C","name":"Shiva","coords":[9.1,-2.8,12.2],"spectral":"A4 V","role":"Periphery Spur","group":"FW","region":"Region II: Mid-Reach","anchor":"Ruda (GP-13)","canon":False},
+  {"id":"GP-14A","name":"Nirrti","coords":[6.7,-8.4,12.0],"spectral":"M5 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Ya'uq (GP-14)","canon":False},
+  {"id":"GP-14B","name":"Aruna","coords":[7.1,-0.9,11.4],"spectral":"F2 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Ya'uq (GP-14)","canon":False},
+  {"id":"GP-15A","name":"Surya","coords":[4.5,-0.8,12.9],"spectral":"G2 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Al-Qaum (GP-15)","canon":False},
+  {"id":"GP-15B","name":"Mangala","coords":[5.0,-6.2,14.3],"spectral":"M6 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Al-Qaum (GP-15)","canon":False},
+  {"id":"GP-15C","name":"Budha","coords":[2.0,-3.0,14.2],"spectral":"K9 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Al-Qaum (GP-15)","canon":False},
+  {"id":"GP-16A","name":"Yamuna","coords":[0.5,-4.4,16.8],"spectral":"M3 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Nasr (GP-16)","canon":False},
+  {"id":"GP-16B","name":"Vishwakarma","coords":[-0.5,-2.0,11.4],"spectral":"G0 V (Apex)","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Nasr (GP-16)","canon":False},
+  {"id":"GP-17A","name":"Dhumavati","coords":[-5.8,-7.0,16.7],"spectral":"M7 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Manaf (GP-17)","canon":False},
+  {"id":"GP-17B","name":"Nara-Narayana","coords":[-3.7,-3.0,16.7],"spectral":"K0 V / K3 V (Binary)","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Manaf (GP-17)","canon":False},
+  {"id":"GP-17C","name":"Tara","coords":[-3.4,-9.8,16.2],"spectral":"M2 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Manaf (GP-17)","canon":False},
+  {"id":"GP-18A","name":"Kalki","coords":[-9.2,-6.4,12.7],"spectral":"G6 V","role":"Periphery (Spire 10 Rumor)","group":"FW","region":"Region III: Tip of the Spear","anchor":"Quzah (GP-18)","canon":False},
+  {"id":"GP-18B","name":"Bhairava","coords":[-7.8,-4.2,16.2],"spectral":"M4 V","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Quzah (GP-18)","canon":False},
+  {"id":"GP-18C","name":"Kali","coords":[-7.8,-8.8,15.0],"spectral":"PSR / M5 V (Pulsar)","role":"Periphery Spur","group":"FW","region":"Region III: Tip of the Spear","anchor":"Quzah (GP-18)","canon":False},
+  # Far Shroud (22)
+  {"id":"FS-01","name":"Anu","coords":[-7.8,0.4,-0.8],"spectral":"K2 V","role":"Far Shroud (Central Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Falak (IC-08)","canon":False},
+  {"id":"FS-02","name":"Enlil","coords":[-12.2,1.1,-1.7],"spectral":"M3 V","role":"Far Shroud (Central Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Anu (FS-01)","canon":False},
+  {"id":"FS-03","name":"Enki","coords":[-16.5,0.2,-2.5],"spectral":"G5 V","role":"Far Shroud (Central Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Enlil (FS-02)","canon":False},
+  {"id":"FS-04","name":"Nammu","coords":[-20.8,-0.8,-3.6],"spectral":"M6 V","role":"Far Shroud (Deep Terminus)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Enki (FS-03)","canon":False},
+  {"id":"FS-05","name":"Inanna","coords":[-12.3,6.2,-13.0],"spectral":"F7 V","role":"Far Shroud (North Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Lakshmi (GP-01B)","canon":False},
+  {"id":"FS-06","name":"Nanna","coords":[-15.7,5.1,-9.9],"spectral":"M1 V","role":"Far Shroud (North Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Inanna (FS-05)","canon":False},
+  {"id":"FS-07","name":"Dumuzid","coords":[-19.2,4.4,-7.1],"spectral":"K8 V","role":"Far Shroud (North Terminus)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Nanna (FS-06)","canon":False},
+  {"id":"FS-08","name":"Marduk","coords":[-12.6,-5.8,9.6],"spectral":"G1 V","role":"Far Shroud (South Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Kalki (GP-18A)","canon":False},
+  {"id":"FS-09","name":"Tiamat","coords":[-15.9,-4.7,6.5],"spectral":"M5 V / M8 V (Binary)","role":"Far Shroud (South Bridge)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Marduk (FS-08)","canon":False},
+  {"id":"FS-10","name":"Nergal","coords":[-19.5,-4.0,3.7],"spectral":"K4 V","role":"Far Shroud (South Terminus)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"Tiamat (FS-09)","canon":False},
+  {"id":"FS-11","name":"Utu","coords":[-7.4,6.8,-5.6],"spectral":"G8 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-12","name":"Ninurta","coords":[-10.8,8.2,-2.8],"spectral":"M2 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-13","name":"Ereshkigal","coords":[-6.8,-5.4,-6.2],"spectral":"M7 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-14","name":"Pazuzu","coords":[-10.6,-6.9,-4.1],"spectral":"K6 V / DA (White Dwarf)","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-15","name":"Ishtar","coords":[-7.6,5.2,6.2],"spectral":"A8 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-16","name":"Ningirsu","coords":[-11.4,6.7,8.5],"spectral":"M4 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-17","name":"Ninsun","coords":[-8.5,-5.8,2.1],"spectral":"K1 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-18","name":"Enkidu","coords":[-12.6,-7.2,0.5],"spectral":"M0 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-19","name":"Lamashtu","coords":[-15.2,4.8,3.2],"spectral":"M5 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-20","name":"Gilgamesh","coords":[-19.4,6.2,4.4],"spectral":"F3 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-21","name":"Nabu","coords":[-14.8,-5.4,-9.6],"spectral":"G4 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False},
+  {"id":"FS-22","name":"Apsu","coords":[-19.0,-6.6,-10.9],"spectral":"M2 V","role":"Far Shroud (Void-Locked Pair)","group":"FS","region":"Far Shroud: Beyond The Djinn","anchor":"The Djinn","canon":False}
+]
+
+cluster = {
+  "meta": {
+    "name": "Asterism Rhapsody — The Djinn Cluster",
+    "version": "1.0.0",
+    "jumpRangeLy": 5.0,
+    "singularity": {
+      "id": "DJINN",
+      "name": "The Djinn",
+      "coords": [0.0, 0.0, 0.0],
+      "type": "Stellar-Mass Black Hole Singularity",
+      "notes": "Gravitational anchor of the 100-system cluster and site of ARK-Alpha's 0.6c slingshot."
+    }
+  },
+  "systems": gp_systems + procedural_82
+}
+
+assert len(cluster["systems"]) == 100
+assert sum(1 for s in cluster["systems"] if s["canon"]) == 18
+
+with open("cluster-data.json", "w", encoding="utf-8") as f:
+    json.dump(cluster, f, indent=2)
+
+print("Wrote cluster-data.json successfully:", len(cluster["systems"]), "systems,", sum(1 for s in cluster["systems"] if s["canon"]), "canon.")
