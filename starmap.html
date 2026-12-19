@@ -146,6 +146,37 @@
       background: var(--gold-soft);
     }
 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .nav-link:hover {
+      border-color: var(--border-hair);
+      background: rgba(15, 23, 38, 0.85);
+      color: #f8fafc;
+    }
+    .nav-link.is-active {
+      border-color: var(--cyan-border);
+      background: var(--cyan-soft);
+      color: #bae6fd;
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -725,6 +756,8 @@
     }
     .wb-type { background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
     .wb-tidal { background: rgba(245, 176, 65, 0.20); color: #fde68a; border: 1px solid var(--gold-border); }
+    .wb-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .wb-haz { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.50); }
     .wb-chevron { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: 2px; }
 
     .sphere-pills {
@@ -765,14 +798,67 @@
     .hook-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 8px;
+    }
+    .hook-row {
+      padding: 5px 8px;
+      border-radius: 5px;
+      border-left: 3px solid var(--border-hair);
+      background: rgba(15, 23, 38, 0.45);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+    .hook-row.sev-ok {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.04);
+    }
+    .hook-row.sev-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.09);
+    }
+    .hook-row.sev-haz {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.11);
     }
     .hook-row strong {
       font-family: var(--font-mono);
       font-size: 9.5px;
-      color: var(--gold);
-      margin-right: 4px;
+      color: #f8fafc;
+      margin-right: 5px;
+    }
+    .hook-row.sev-ok strong { color: #6ee7b7; }
+    .hook-row.sev-warn strong { color: #fcd34d; }
+    .hook-row.sev-haz strong { color: #fca5a5; }
+    .hook-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .hook-pill.hp-warn {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+    .hook-pill.hp-haz {
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(239, 68, 68, 0.58);
+      color: #fca5a5;
+    }
+    .hook-row.sev-warn .warn-text {
+      color: #fcd34d;
+      font-weight: 500;
+    }
+    .hook-row.sev-haz .warn-text {
+      color: #fca5a5;
+      font-weight: 500;
     }
     .world-note-line {
       font-size: 11px;
@@ -963,6 +1049,7 @@
 
     @media (max-width: 1080px) {
       .brand-counter { display: none; }
+      .nav-links { display: none; }
       .search-wrap { width: 170px; }
     }
     @media (max-width: 760px) {
@@ -989,13 +1076,21 @@
     <!-- Top Navigation Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="index.html" class="hub-link">&larr; Command Hub</a>
+        <a href="index.html" class="hub-link">&larr; Hub</a>
         <div class="brand">
           <span class="brand-ring"></span>
           <div>
-            <div class="brand-title">ASTERISM RHAPSODY // 3D STAR MAP</div>
+            <div class="brand-title">ASTERISM RHAPSODY // 3D STARMAP</div>
             <div class="brand-counter" id="cluster-counter">LOADING CLUSTER TELEMETRY...</div>
           </div>
+        </div>
+        <nav class="nav-links" aria-label="Ecosystem Navigation">
+          <a href="index.html" class="nav-link">Hub</a>
+          <a href="starmap.html" class="nav-link is-active" aria-current="page">3D Star Map</a>
+          <a href="chargen.html" class="nav-link">Character Creator</a>
+          <a href="rules.html" class="nav-link">Field Manual</a>
+        </nav>
+      </div>
         </div>
       </div>
 
@@ -1400,62 +1495,64 @@
 
       function getCepheusHooks(sp, zone, tidalHeat) {
         const lit = sp.LIT <= 2
-          ? "Micro-G (<0.2G); low crustal mass, easy surface launch, fragile footing."
+          ? { base: "Micro-body (<0.1G) — Ferrous/silicate rubble;", warn: "WARNING: Zero-G rules apply.", tag: "MICRO-G" }
           : sp.LIT <= 5
-            ? "Low-G (0.3–0.7G); silicate/ferrous crust, light ore extraction."
+            ? { base: "Low-G Dwarf/Moon (0.1G–0.4G) — +1 DM physical haul;", warn: "WARNING: -1 DM ranged/melee until acclimated.", tag: "LOW-G" }
             : sp.LIT <= 8
-              ? "Standard (0.8–1.2G); balanced heavy metals & industrial extraction."
-              : "High-G (1.3G+); dense actinides/exotics, High-G fatigue & heavy lift penalty.";
+              ? { base: "Terrestrial Standard (0.7G–1.1G) — Heavy metals & rare earths (Voidborn -1 DM).", warn: "", tag: "" }
+              : sp.LIT <= 10
+                ? { base: "High-G (1.2G–1.6G) — Dense actinides/exotics (+1 DM trade);", warn: "WARNING: High-G fatigue (-1 DM physical for baseline; Void Marines ignore) & heavy lift penalty.", tag: "HIGH-G" }
+                : { base: "Extreme-G / Hyper-Tectonic (1.7G+) — Peak exotic extraction;", warn: "WARNING: -2 DM physical, Exosuit/Rigging mandatory, active volcanism/quakes.", tag: "EXTREME-G" };
 
         const mag = sp.MAG <= 2
-          ? "Dead Magnetosphere — Unshielded surface/orbit Rad Check (END 8+/day)."
+          ? { base: "Dead / Unshielded —", warn: "WARNING: Daily END 8+ radiation check outside shields (1d6 rad dmg); -2 DM Telemetry during flares.", tag: "RADS" }
           : sp.MAG <= 5
-            ? "Weak Dipole — Flare shelters required during stellar storms."
+            ? { base: "Weak / Patchy —", warn: "WARNING: Storm-shelter shielding needed during flares; -1 DM long-range passive optics/comms.", tag: "FLARES" }
             : sp.MAG <= 9
-              ? "Stable Dipole — Clean telemetry & natural radiation shielding."
-              : "Super-Magnetosphere — Trapped rad belts; -1 DM Telemetry & Comms.";
+              ? { base: "Stable Dipole — Clean telemetry & natural radiation shielding.", warn: "", tag: "" }
+              : { base: "Super-Magnetosphere —", warn: "WARNING: Trapped low-orbit radiation belts (rad check on transit); -1 DM unshielded surface radio.", tag: "RAD BELTS" };
 
         const atm = sp.ATM <= 1
-          ? "Vacuum / Trace — Full EVA Hard-Suit mandatory."
+          ? { base: "Vacuum / Trace —", warn: "WARNING: Hard-Suit mandatory; immediate decompression damage if breached.", tag: "VACUUM" }
           : sp.ATM <= 3
-            ? "Thin / Tainted — Sealed Respirator or Hard-Suit req. (1d6/rd if breached)."
+            ? { base: "Very Thin / Tainted —", warn: "WARNING: Hard-Suit or Sealed Respirator mandatory (1d6 dmg/min on breach); -1 DM Pilot.", tag: "TAINTED ATM" }
             : sp.ATM <= 5
-              ? "Thin / Low-O2 — Filter Respirator req.; light aerobraking."
+              ? { base: "Thin / Low-O2 or Trace Toxins —", warn: "WARNING: Filter Mask / Compressor required (-2 DM exertion without).", tag: "THIN ATM" }
               : sp.ATM <= 8
-                ? "Standard Breathable — Shirt-sleeve surface operations."
+                ? { base: "Standard Breathable — Shirt-sleeve survivable (check BIO for spores/quarantine).", warn: "", tag: "" }
                 : sp.ATM <= 10
-                  ? "Dense / High-Pressure — Pressure Respirator; -1 DM shuttle Pilot."
-                  : "Corrosive / Insidious — Armored Hard-Suit; -2 DM shuttle Pilot.";
+                  ? { base: "Dense / High-Pressure —", warn: "WARNING: Pressure Respirator required; -1 DM shuttle Pilot entry.", tag: "DENSE ATM" }
+                  : { base: "Corrosive / Insidious —", warn: "WARNING: Armored Hard-Suit mandatory (EVA/Mechanic seal check every 4h); -2 DM Pilot entry.", tag: "CORROSIVE" };
 
         const hyd = sp.HYD <= 1
-          ? "Bone-Dry (<5%) — Closed-loop water rationing; zero wilderness skimming."
+          ? { base: "Bone-Dry / Desert (<5%) —", warn: "WARNING: Strict closed-loop water rationing; water imports +50%; no wilderness skimming.", tag: "BONE-DRY" }
           : sp.HYD <= 3
-            ? "Arid / Subsurface Ice — Bore-mining required for water/deuterium."
+            ? { base: "Arid / Subsurface Ice (10–30%) —", warn: "WARNING: Bore-mining required for water/deuterium; limited surplus.", tag: "ARID" }
             : sp.HYD <= 6
-              ? (zone === "blue" || zone === "white" ? "Cryo-Crust / Ice Mantle (40–60%) — Prime ice-rigging & D-D feedstock." : "Continental (40–60%) — Abundant water & wilderness skimming.")
+              ? { base: (zone === "blue" || zone === "white" ? "Cryo-Crust / Ice-Locked (40–60%) — Balanced ice/rock; supports local Deuterium cracking." : "Continental / Ice-Locked (40–60%) — Balanced water/land; supports local Deuterium cracking."), warn: "", tag: "" }
               : sp.HYD <= 9
-                ? (zone === "blue" || zone === "white" ? "Deep Sub-Glacial Ocean (70–90%) — Massive deuterium reserves." : "Oceanic (70–90%) — Easy wilderness skimming & hydro-domes.")
-                : "Pelagic Ocean (95%+) — Floating or submerged habitats only.";
+                ? { base: (zone === "blue" || zone === "white" ? "Deep Sub-Glacial Ocean (70–90%) — Wilderness fuel skimming enabled (no Anchorage fees)." : "Oceanic / Archipelago (70–90%) — Wilderness fuel skimming enabled (no Anchorage fees)."), warn: "", tag: "" }
+                : { base: "Pelagic / Supercritical Ocean (95%+) —", warn: "WARNING: No natural landmass; orbital Spires, floating rigs, or abyssal domes required.", tag: "PELAGIC" };
 
         const bio = sp.BIO <= 1
-          ? "Sterile — 100% closed-loop HAB; zero biological quarantine."
+          ? { base: "Sterile — Zero native life; 100% closed-loop algae/hydroponics; no wilderness encounters.", warn: "", tag: "" }
           : sp.BIO <= 4
-            ? (zone === "blue" && tidalHeat ? "Sub-Glacial Chemosynthetic Microbes — Decon 8+ on bore samples." : "Microbial / Extremophile — Decon 8+ required on airlock cycle.")
+            ? { base: (zone === "blue" && tidalHeat ? "Sub-Glacial Microbial / Extremophile —" : "Microbial / Extremophile —"), warn: "WARNING: Life Sciences 8+ decon required on airlock cycle to prevent seal fouling/quarantine.", tag: "DECON" }
             : sp.BIO <= 7
-              ? "Primitive Flora/Fauna — Partial HAB support; Life Sciences survey req."
+              ? { base: "Primitive Flora / Fauna — Simple ecosystem; partial local food synthesis; standard encounters.", warn: "", tag: "" }
               : sp.BIO <= 10
-                ? "Complex Biome — Active quarantine & alien encounter tables."
-                : "Hyper-Aggressive Biome — Survival -2 DM; lethal spore/predator hazards.";
+                ? { base: "Complex / Incompatible —", warn: "WARNING: Strict Axis A quarantine; native proteins often toxic (Medicine/Life Sciences to forage).", tag: "QUARANTINE" }
+                : { base: "Hyper-Aggressive / Adaptive —", warn: "WARNING: Hostile megafauna/invasive spores; Survival -2 DM & sealed perimeter mandatory.", tag: "BIO-HAZARD" };
 
         return { lit, mag, atm, hyd, bio };
       }
 
       function pillSeverity(key, val) {
-        if (key === "LIT") return val <= 2 || val >= 10 ? "sev-warn" : "sev-ok";
-        if (key === "MAG") return val <= 2 ? "sev-haz" : val <= 5 || val >= 10 ? "sev-warn" : "sev-ok";
-        if (key === "ATM") return val <= 1 || val >= 11 ? "sev-haz" : (val >= 6 && val <= 8) ? "sev-ok" : "sev-warn";
-        if (key === "HYD") return val <= 1 ? "sev-warn" : "sev-ok";
-        if (key === "BIO") return val >= 11 ? "sev-haz" : val >= 8 ? "sev-warn" : "sev-ok";
+        if (key === "LIT") return (val <= 2 || val >= 11) ? "sev-haz" : (val >= 6 && val <= 8) ? "sev-ok" : "sev-warn";
+        if (key === "MAG") return val <= 2 ? "sev-haz" : (val >= 6 && val <= 9) ? "sev-ok" : "sev-warn";
+        if (key === "ATM") return (val <= 3 || val >= 11) ? "sev-haz" : (val >= 6 && val <= 8) ? "sev-ok" : "sev-warn";
+        if (key === "HYD") return val <= 1 ? "sev-haz" : (val >= 4 && val <= 9) ? "sev-ok" : "sev-warn";
+        if (key === "BIO") return val >= 11 ? "sev-haz" : (val <= 1 || (val >= 5 && val <= 7)) ? "sev-ok" : "sev-warn";
         return "";
       }
 
@@ -1996,6 +2093,34 @@
 
         const hooks = getCepheusHooks(sp, world.zone, world.tidalHeat);
 
+        const renderHookRow = (key, val, hookObj) => {
+          const sev = pillSeverity(key, val);
+          const badge = sev === "sev-haz"
+            ? `<span class="hook-pill hp-haz">HAZARD</span>`
+            : sev === "sev-warn"
+              ? `<span class="hook-pill hp-warn">CAUTION</span>`
+              : "";
+          const warnSpan = hookObj.warn ? ` <span class="warn-text">${esc(hookObj.warn)}</span>` : "";
+          return `<div class="hook-row ${sev}"><strong>${key} (${val}):</strong>${badge}${esc(hookObj.base)}${warnSpan}</div>`;
+        };
+
+        // Compact warning tag pills in the card header for caution/hazard spheres
+        const headerTags = [];
+        if (tier >= 1) {
+          [["LIT", sp.LIT, hooks.lit], ["MAG", sp.MAG, hooks.mag], ["ATM", sp.ATM, hooks.atm], ["HYD", sp.HYD, hooks.hyd]].forEach(([k, v, h]) => {
+            const sev = pillSeverity(k, v);
+            if (h.tag && (sev === "sev-warn" || sev === "sev-haz")) {
+              headerTags.push(`<span class="w-badge ${sev === "sev-haz" ? "wb-haz" : "wb-warn"}">${esc(h.tag)}</span>`);
+            }
+          });
+          if (tier >= 2) {
+            const bSev = pillSeverity("BIO", sp.BIO);
+            if (hooks.bio.tag && (bSev === "sev-warn" || bSev === "sev-haz")) {
+              headerTags.push(`<span class="w-badge ${bSev === "sev-haz" ? "wb-haz" : "wb-warn"}">${esc(hooks.bio.tag)}</span>`);
+            }
+          }
+        }
+
         return `
           <div class="world-card ${zb} ${isExp ? "is-expanded" : ""}" data-world-id="${esc(world.id)}">
             <div class="world-card-head" data-action="toggle-world" data-world-id="${esc(world.id)}">
@@ -2003,6 +2128,7 @@
                 <input type="text" class="world-name-input" data-action="rename-world" data-world-id="${esc(world.id)}" value="${esc(world.name)}" ${isEditable ? "" : "readonly"} />
                 <div class="world-badges">
                   ${world.tidalHeat ? '<span class="w-badge wb-tidal">TIDAL HEAT</span>' : ""}
+                  ${headerTags.join("")}
                   <span class="w-badge wb-type">${esc(world.type || "World")}</span>
                   <span class="wb-chevron">${isExp ? "&#9662;" : "&#9656;"}</span>
                 </div>
@@ -2013,15 +2139,15 @@
             </div>
             <div class="world-card-details">
               ${tier === 0
-                ? `<div class="hook-list"><div><strong>Tier 0 Remote Astrometry:</strong> Only approximate mass/LIT is visible from light-years away. System Ingress required for MAG/ATM/HYD.</div></div>`
+                ? `<div class="hook-list"><div class="hook-row"><strong>Tier 0 Remote Astrometry:</strong> Only approximate mass/LIT is visible from light-years away. System Ingress required for MAG/ATM/HYD.</div></div>`
                 : `
                   <div class="hook-list">
-                    <div class="hook-row"><strong>LIT (${sp.LIT}):</strong>${esc(hooks.lit)}</div>
-                    <div class="hook-row"><strong>MAG (${sp.MAG}):</strong>${esc(hooks.mag)}</div>
-                    <div class="hook-row"><strong>ATM (${sp.ATM}):</strong>${esc(hooks.atm)}</div>
-                    <div class="hook-row"><strong>HYD (${sp.HYD}):</strong>${esc(hooks.hyd)}</div>
+                    ${renderHookRow("LIT", sp.LIT, hooks.lit)}
+                    ${renderHookRow("MAG", sp.MAG, hooks.mag)}
+                    ${renderHookRow("ATM", sp.ATM, hooks.atm)}
+                    ${renderHookRow("HYD", sp.HYD, hooks.hyd)}
                     ${tier >= 2
-                      ? `<div class="hook-row"><strong>BIO (${sp.BIO}):</strong>${esc(hooks.bio)}</div>`
+                      ? renderHookRow("BIO", sp.BIO, hooks.bio)
                       : `<div class="hook-row"><strong>BIO:</strong><em>[RECON REQ.] Close to Vane Line for Tier 2 Biosphere scan.</em></div>`
                     }
                   </div>
