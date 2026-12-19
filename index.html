@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asterism Rhapsody — Command Hub // Cepheus Engine Hard Sci-Fi RPG</title>
-
-  <!-- Immediate Legacy Fog-of-War Hash Redirect -->
+  <!-- Immediate Legacy Fog-of-War & GM Config Hash Redirect -->
   <script>
     (function () {
       try {
         if (window.location.hash && window.location.hash.indexOf('#share=') === 0) {
           window.location.replace('starmap.html' + window.location.hash);
+        } else if (window.location.hash && window.location.hash.indexOf('#cfg=') === 0) {
+          window.location.replace('chargen.html' + window.location.hash);
         }
       } catch (e) {
         // Ignore storage/navigation exceptions in restricted frames
@@ -121,13 +121,13 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           3D Star Map
         </a>
-        <span title="In Development — Coming Next" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
+        <a href="chargen.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Character Creator
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-amber-300/80">SOON</span>
-        </span>
-        <span title="Planned — Online Rules Reference" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
+        </a>
+        <span title="In Development — Online Rules Reference" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
           Field Manual
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-slate-400">SOON</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-amber-300/80">NEXT</span>
         </span>
         <span title="Planned — Hull Compendium & 0.5c Calculator" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
           Ships &amp; Transit
@@ -135,10 +135,13 @@
         </span>
       </nav>
 
-      <!-- Mobile Quick Launch Button -->
-      <div class="flex md:hidden items-center gap-2">
-        <a href="starmap.html" class="px-3 py-2 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-xs font-semibold">
-          Star Map &rarr;
+      <!-- Mobile Quick Launch Buttons -->
+      <div class="flex md:hidden items-center gap-1.5">
+        <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[11px] font-semibold">
+          Map
+        </a>
+        <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[11px] font-semibold">
+          Chargen
         </a>
       </div>
     </div>
@@ -159,29 +162,29 @@
         <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase text-gold mb-4">
           <span class="w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#f5b041]"></span>
           <span>ASC SUBSTRATE TERMINAL // DJINN CLUSTER [0.0, 0.0, 0.0] // RULE ONE COMPLIANT</span>
-        </div>
-
-        <!-- Main Title -->
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
-          ASTERISM RHAPSODY
-        </h1>
-
-        <!-- Concise Description -->
-        <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-7">
-          Hard-science, sub-light tabletop roleplaying built on the <span class="text-slate-100 font-medium">Cepheus Engine 2d6</span> chassis. Chart the 100-system Djinn Cluster, roll lifepath crews, and run zero-server frontier campaigns.
-        </p>
-
-        <!-- Primary CTA + Local Campaign Detection Pill -->
-        <div class="flex flex-wrap items-center gap-4">
-          <a href="starmap.html" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-gold text-void font-mono text-sm font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_24px_rgba(245,176,65,0.28)]">
+        <!-- Primary CTAs + Local Campaign & Roster Detection Pills -->
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="starmap.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg bg-gold text-void font-mono text-sm font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_24px_rgba(245,176,65,0.28)]">
             <span>Launch 3D Star Map</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
 
-          <!-- Dynamically populated if GM has saved systems in localStorage -->
-          <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
+          <a href="chargen.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-100 font-mono text-sm font-bold tracking-wide hover:bg-cyan/25 hover:text-white transition-all shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+            <span>Launch Character Creator</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <!-- Dynamically populated local browser storage pills -->
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+          <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
             <span id="local-campaign-text">Local Campaign Detected</span>
+          </a>
+
+          <a id="local-roster-pill" href="chargen.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-cyan pulse-dot"></span>
+            <span id="local-roster-text">Crew Roster Detected</span>
           </a>
         </div>
       </div>
@@ -247,39 +250,39 @@
             <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
         </a>
-
-        <!-- CARD 2: NEXT UP — Lifepath Character Creator -->
-        <div class="rounded-xl border border-hair bg-panel/75 p-6 flex flex-col justify-between opacity-95">
+        <!-- CARD 2: ACTIVE / LIVE — Lifepath Character Creator -->
+        <a href="chargen.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
-              <span class="font-mono text-xs text-slate-500">MODULE 02 // PERSONNEL</span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/50 bg-gold/15 font-mono text-[11px] font-bold text-amber-200">
-                NEXT UP
+              <span class="font-mono text-xs text-slate-400">MODULE 02 // PERSONNEL</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
               </span>
             </div>
 
-            <h3 class="text-xl font-bold text-slate-100 mb-2.5">
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
               Lifepath Character Creator
             </h3>
 
-            <p class="text-sm text-slate-400 leading-relaxed mb-5">
-              Build crews across 4 Heritages (<span class="text-slate-300">Spireborn, Colonist, Void Marine, Voidborn</span>), the 0&ndash;3 ARK Index, 6 Careers, and 35 Skills. Includes an interactive Outfitting Store, GM campaign rule toggles, and one-click PDF &amp; JSON character sheet export.
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Build crews across 4 Heritages (<strong class="text-slate-100">Spireborn, Colonist, Void Marine, Voidborn</strong>) with the Origin World Scanner, 0&ndash;3 ARK Index, 6 Careers, and Outfitting Store. Includes GM <code class="text-cyan">#cfg=</code> rule links, <strong class="text-slate-100">.json</strong> save/load, and foldable <strong class="text-slate-100">8.5&Prime; &times; 11&Prime; Landscape PDF</strong> booklets.
             </p>
           </div>
 
-          <div class="pt-4 border-t border-hair/60 flex items-center justify-between font-mono text-xs text-slate-500">
-            <span>4-Page Digest PDF &middot; JSON</span>
-            <span>In Development</span>
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Foldable 8.5&times;11 PDF &middot; JSON</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
-        </div>
+        </a>
 
-        <!-- CARD 3: PLANNED — Online Field Manual -->
-        <div class="rounded-xl border border-hair bg-panel/65 p-6 flex flex-col justify-between opacity-90">
+        <!-- CARD 3: NEXT UP — Online Field Manual -->
+        <div class="rounded-xl border border-hair bg-panel/75 p-6 flex flex-col justify-between opacity-95">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
               <span class="font-mono text-xs text-slate-500">MODULE 03 // REFERENCE</span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800/80 font-mono text-[11px] font-bold text-slate-400">
-                PLANNED
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/50 bg-gold/15 font-mono text-[11px] font-bold text-amber-200">
+                NEXT UP
               </span>
             </div>
 
@@ -294,7 +297,7 @@
 
           <div class="pt-4 border-t border-hair/60 flex items-center justify-between font-mono text-xs text-slate-500">
             <span>Markdown SRD-Lite</span>
-            <span>Roadmap Phase 3</span>
+            <span>In Development</span>
           </div>
         </div>
 
@@ -366,30 +369,58 @@
         </p>
       </div>
       <div class="font-mono text-[11px] text-slate-500 shrink-0">
-        ARC-HUB // v1.0
+        ARC-HUB // v1.1
       </div>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- LIGHTWEIGHT LOCAL CAMPAIGN DETECTOR                                   -->
+  <!-- LIGHTWEIGHT LOCAL CAMPAIGN & CREW ROSTER DETECTOR                     -->
   <!-- ===================================================================== -->
   <script>
     (function () {
+      // 1. Detect Local Star Map Campaign (v2 overlay or legacy v1)
       try {
-        const raw =
-          localStorage.getItem('asterism_rhapsody_djinn_v2') ||
-          localStorage.getItem('asterism_rhapsody_djinn_v1');
-        if (!raw) return;
+        const rawV2 = localStorage.getItem('asterism_rhapsody_campaign_v2');
+        let sysCount = 0;
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && typeof parsed === 'object') {
+            const genCount = parsed.generated ? Object.keys(parsed.generated).length : 0;
+            const forkCount = parsed.forkedCanon ? Object.keys(parsed.forkedCanon).length : 0;
+            sysCount = genCount + forkCount;
+          }
+        } else {
+          const rawV1 = localStorage.getItem('asterism_rhapsody_djinn_v1');
+          if (rawV1) {
+            const parsedV1 = JSON.parse(rawV1);
+            if (parsedV1 && typeof parsedV1 === 'object') {
+              sysCount = Object.keys(parsedV1).length;
+            }
+          }
+        }
+        if (sysCount > 0) {
+          const pill = document.getElementById('local-campaign-pill');
+          const txt = document.getElementById('local-campaign-text');
+          if (pill && txt) {
+            txt.textContent = `Local Campaign: ${sysCount} system${sysCount === 1 ? '' : 's'} charted`;
+            pill.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
 
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          const count = Object.keys(parsed).length;
-          if (count > 0) {
-            const pill = document.getElementById('local-campaign-pill');
-            const txt = document.getElementById('local-campaign-text');
+      // 2. Detect Local Character Creator Roster
+      try {
+        const rawRoster = localStorage.getItem('asterism_rhapsody_roster_v1');
+        if (rawRoster) {
+          const arr = JSON.parse(rawRoster);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-roster-pill');
+            const txt = document.getElementById('local-roster-text');
             if (pill && txt) {
-              txt.textContent = `Local Campaign Detected: ${count} system${count === 1 ? '' : 's'} charted`;
+              txt.textContent = `Crew Roster: ${arr.length} character${arr.length === 1 ? '' : 's'} saved`;
               pill.classList.remove('hidden');
             }
           }
