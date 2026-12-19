@@ -1947,56 +1947,14 @@
         if (finAdvBtn) finAdvBtn.addEventListener("click", () => finishCareer(true));
       }
 
-        stage.innerHTML = `
-          <div class="rounded-lg border border-gold/50 bg-inset p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
-              <div>
-                <div class="font-mono text-[10px] text-gold uppercase">ACTIVE CAREER // TERM ${ac.termInCareer}</div>
-                <div class="text-base font-bold text-white">${esc(career.name)} &mdash; <span class="text-cyan">${esc(assign.name)}</span></div>
-              </div>
-              <div class="font-mono text-xs px-2.5 py-1 rounded border border-hair bg-panel text-slate-200">
-                Rank ${ac.rank}: <strong class="text-gold">${esc(rankObj.title)}</strong>
-              </div>
-            </div>
-            ${bodyHtml}
-          </div>
-        `;
-
-        // Wire active term buttons
-        stage.querySelectorAll("[data-roll-tbl]").forEach((btn) => {
-          btn.addEventListener("click", () => rollTermSkill(btn.dataset.rollTbl));
-        });
-        const survBtn = document.getElementById("btn-roll-survival");
-        if (survBtn) survBtn.addEventListener("click", rollSurvival);
-        stage.querySelectorAll("[data-ev-skill]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            addSkillLevel(btn.dataset.evSkill, 1);
-            pushLog(`<span class="text-emerald-300">[Event Reward]</span> Gained +1 <strong>${esc(btn.dataset.evSkill)}</strong>.`);
-            pc.activeCareer.pendingEvent = null;
-            pc.activeCareer.step = "advance";
-            renderAll();
-          });
-        });
-        const advBtn = document.getElementById("btn-roll-advance");
-        if (advBtn) advBtn.addEventListener("click", rollAdvancement);
-        const nextBtn = document.getElementById("btn-next-term");
-        if (nextBtn) nextBtn.addEventListener("click", () => {
-          pc.activeCareer.termInCareer += 1;
-          pc.activeCareer.advDm = 0;
-          pc.activeCareer.step = "skill";
-          renderCareerStage();
-        });
-        const startMusterBtn = document.getElementById("btn-start-muster");
-        if (startMusterBtn) startMusterBtn.addEventListener("click", () => {
-          pc.activeCareer.step = "muster";
-          renderCareerStage();
-        });
-        const cashBtn = document.getElementById("btn-muster-cash");
-        if (cashBtn) cashBtn.addEventListener("click", () => rollMuster("cash"));
-        const matBtn = document.getElementById("btn-muster-mat");
-        if (matBtn) matBtn.addEventListener("click", () => rollMuster("material"));
-        const finBtn = document.getElementById("btn-finish-muster");
-        if (finBtn) finBtn.addEventListener("click", finishCareer);
+      function renderTermLog() {
+        const logEl = document.getElementById("term-log");
+        if (!logEl) return;
+        if (!pc.termLog.length) {
+          logEl.innerHTML = `<div class="text-slate-500 italic">No career terms logged yet. Select a career above to enlist.</div>`;
+          return;
+        }
+        logEl.innerHTML = pc.termLog.map((entry) => `<div class="border-b border-hair/60 pb-1 last:border-b-0">${entry}</div>`).join("");
       }
 
       function attemptEnlist(careerId, assignIdx) {
@@ -2208,9 +2166,6 @@
         renderAll();
       }
 
-      function finishCareer() {
-        if (!pc.activeCareer) return;
-        if (!pc.pastCareers.includes(pc.activeCareer.id)) {
       function finishCareer(goToStore) {
         if (!pc.activeCareer) return;
         if (!pc.pastCareers.includes(pc.activeCareer.id)) {
@@ -2706,7 +2661,6 @@
         // Step Tabs
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-        });
         });
 
         // Store Category Tabs
