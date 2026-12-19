@@ -949,19 +949,28 @@
       };
 
       const FALLBACK_CANON_WORLDS = [
-        { id: "canon_quzah_ii", name: "Quzah II (Haddad)", system: "Quzah (GP-18)", group: "canon", zone: "green", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 } },
-        { id: "canon_quzah_iiia", name: "Quzah III-a", system: "Quzah (GP-18)", group: "canon", zone: "blue", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 6, BIO: 1 } },
-        { id: "canon_alqaum_i", name: "Al-Qaum I (Matraq)", system: "Al-Qaum (GP-15)", group: "canon", zone: "green", spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 } },
-        { id: "canon_yauq_i", name: "Ya'uq I", system: "Ya'uq (GP-14)", group: "canon", zone: "green", spheres: { LIT: 5, MAG: 2, ATM: 3, HYD: 2, BIO: 1 } },
-        { id: "canon_ruda_ii", name: "Ruda II (Bahr)", system: "Ruda (GP-13)", group: "canon", zone: "green", spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 } },
-        { id: "canon_isaf_ii", name: "Isaf II", system: "Isaf-Na'ila (GP-08)", group: "canon", zone: "green", spheres: { LIT: 4, MAG: 2, ATM: 2, HYD: 1, BIO: 0 } },
-        { id: "canon_suwa_iiia", name: "Suwa III-a", system: "Suwa (GP-09)", group: "canon", zone: "blue", spheres: { LIT: 5, MAG: 3, ATM: 1, HYD: 5, BIO: 1 } },
-        { id: "canon_manaf_bi", name: "Manaf B-I", system: "Manaf (GP-17)", group: "canon", zone: "white", spheres: { LIT: 3, MAG: 1, ATM: 0, HYD: 1, BIO: 0 } },
-        { id: "canon_athtar_iiia", name: "Athtar III-a", system: "Athtar (GP-05)", group: "canon", zone: "blue", spheres: { LIT: 5, MAG: 4, ATM: 3, HYD: 6, BIO: 1 } },
-        { id: "canon_hubal_i", name: "Hubal I", system: "Hubal (GP-02)", group: "canon", zone: "red", spheres: { LIT: 5, MAG: 1, ATM: 1, HYD: 0, BIO: 0 } },
-        { id: "canon_shams_iiia", name: "Shams III-a", system: "Shams (GP-01)", group: "canon", zone: "blue", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 2, BIO: 0 } },
-        { id: "canon_first_spirefall", name: "First Spirefall", system: "Shams (GP-01)", group: "canon", zone: "green", spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 } }
+        // 9 Canonical Spire Worlds (Green Zone Core Anchors)
+        { id: "canon_first_spirefall", name: "First Spirefall", system: "Shams (GP-01)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 } },
+        { id: "canon_allat_ii", name: "Al-Lat II (Qasr)", system: "Al-Lat (GP-03)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 6, MAG: 7, ATM: 6, HYD: 6, BIO: 7 } },
+        { id: "canon_aluzza_ii", name: "Al-Uzza II (Hadd)", system: "Al-Uzza (GP-06)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 8, MAG: 6, ATM: 5, HYD: 3, BIO: 2 } },
+        { id: "canon_manat_ii", name: "Manat II (Safa)", system: "Manat (GP-07)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 7, MAG: 6, ATM: 4, HYD: 5, BIO: 3 } },
+        { id: "canon_dushara_ii", name: "Dushara II (Khor)", system: "Dushara (GP-10)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 7, MAG: 9, ATM: 8, HYD: 4, BIO: 4 } },
+        { id: "canon_ruda_ii", name: "Ruda II (Bahr)", system: "Ruda (GP-13)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 } },
+        { id: "canon_alqaum_i", name: "Al-Qaum I (Matraq)", system: "Al-Qaum (GP-15)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 } },
+        { id: "canon_manaf_aii", name: "Manaf A-II (Mina)", system: "Manaf (GP-17)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 6, MAG: 7, ATM: 7, HYD: 6, BIO: 5 } },
+        { id: "canon_quzah_ii", name: "Quzah II (Haddad)", system: "Quzah (GP-18)", group: "canon", zone: "green", originType: "spire", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 } },
+        // Canonical Colonies, Waystations & Explorable Moons
+        { id: "canon_quzah_iiia", name: "Quzah III-a", system: "Quzah (GP-18)", group: "canon", zone: "blue", originType: "colony", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 6, BIO: 1 } },
+        { id: "canon_yauq_i", name: "Ya'uq I", system: "Ya'uq (GP-14)", group: "canon", zone: "green", originType: "colony", spheres: { LIT: 5, MAG: 2, ATM: 3, HYD: 2, BIO: 1 } },
+        { id: "canon_isaf_ii", name: "Isaf II", system: "Isaf-Na'ila (GP-08)", group: "canon", zone: "green", originType: "colony", spheres: { LIT: 4, MAG: 2, ATM: 2, HYD: 1, BIO: 0 } },
+        { id: "canon_suwa_iiia", name: "Suwa III-a", system: "Suwa (GP-09)", group: "canon", zone: "blue", originType: "colony", spheres: { LIT: 5, MAG: 3, ATM: 1, HYD: 5, BIO: 1 } },
+        { id: "canon_manaf_bi", name: "Manaf B-I", system: "Manaf (GP-17)", group: "canon", zone: "white", originType: "colony", spheres: { LIT: 3, MAG: 1, ATM: 0, HYD: 1, BIO: 0 } },
+        { id: "canon_athtar_iiia", name: "Athtar III-a", system: "Athtar (GP-05)", group: "canon", zone: "blue", originType: "colony", spheres: { LIT: 5, MAG: 4, ATM: 3, HYD: 6, BIO: 1 } },
+        { id: "canon_hubal_i", name: "Hubal I", system: "Hubal (GP-02)", group: "canon", zone: "red", originType: "colony", spheres: { LIT: 5, MAG: 1, ATM: 1, HYD: 0, BIO: 0 } },
+        { id: "canon_shams_iiia", name: "Shams III-a", system: "Shams (GP-01)", group: "canon", zone: "blue", originType: "colony", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 2, BIO: 0 } }
       ];
+
+      const SPIRE_SYSTEM_IDS = new Set(["GP-01", "GP-03", "GP-06", "GP-07", "GP-10", "GP-13", "GP-15", "GP-17", "GP-18"]);
 
       // =======================================================================
       // 2. APPLICATION STATE & GM CONFIG
@@ -988,13 +997,14 @@
       };
 
       function createBlankChar() {
+        const defaultSpire = FALLBACK_CANON_WORLDS[0];
         return {
           id: "pc_" + Math.random().toString(36).slice(2, 9),
           name: "",
           callsign: "",
-          originWorldId: "unknown",
-          originWorldObj: null,
-          homeworld: "Unknown (Standard Frontier)",
+          originWorldId: defaultSpire.id,
+          originWorldObj: JSON.parse(JSON.stringify(defaultSpire)),
+          homeworld: `${defaultSpire.name} (${defaultSpire.system})`,
           baseStats: { STR: 10, DEX: 9, END: 8, INT: 7, EDU: 6, SOC: 5 },
           statBonuses: { STR: 0, DEX: 0, END: 0, INT: 0, EDU: 0, SOC: 0 },
           heritageId: "spireborn",
@@ -1106,6 +1116,32 @@
         if (!pc.originWorldId || pc.originWorldId === "unknown") return null;
         const found = getAllOriginWorlds().find((w) => w.id === pc.originWorldId);
         return found || pc.originWorldObj || null;
+      }
+
+      function isWorldAllowedForHeritage(world, heritageId) {
+        if (!world) return heritageId !== "spireborn"; // "unknown" colony/frontier not valid for Spireborn
+        const oType = world.originType === "spire" ? "spire" : "colony";
+        if (heritageId === "spireborn") return oType === "spire";
+        if (heritageId === "colonist") return oType === "colony";
+        return true; // Void Marine & Voidborn may originate from either Spire Worlds or Colonies
+      }
+
+      function enforceOriginForHeritage(showNotice) {
+        const curWorld = getSelectedOriginWorld();
+        if (isWorldAllowedForHeritage(curWorld, pc.heritageId)) return;
+
+        if (pc.heritageId === "spireborn") {
+          const firstSpire = getAllOriginWorlds().find((w) => w.originType === "spire") || FALLBACK_CANON_WORLDS[0];
+          pc.originWorldId = firstSpire.id;
+          pc.originWorldObj = JSON.parse(JSON.stringify(firstSpire));
+          pc.homeworld = `${firstSpire.name} (${firstSpire.system})`;
+          if (showNotice) showToast(`Spireborn come from Spire Worlds — Origin set to ${firstSpire.name}.`);
+        } else if (pc.heritageId === "colonist") {
+          pc.originWorldId = "unknown";
+          pc.originWorldObj = null;
+          pc.homeworld = "Unknown (Standard Frontier Colony)";
+          if (showNotice) showToast("Colonists come from Colonies only — Origin set to Unknown Colony.");
+        }
       }
 
       function spherePillClass(key, val) {
@@ -1293,7 +1329,7 @@
       }
 
       // --- World Extraction Helpers ---
-      function extractLandableWorldsFromZones(zones, sysLabel, groupTag, idPrefix) {
+      function extractLandableWorldsFromZones(zones, sysLabel, groupTag, idPrefix, isSpireSystem = false) {
         const out = [];
         if (!zones || typeof zones !== "object") return out;
         ["red", "green", "blue", "white"].forEach((zk) => {
@@ -1306,6 +1342,7 @@
                 system: sysLabel,
                 group: groupTag,
                 zone: zk,
+                originType: (isSpireSystem && zk === "green") ? "spire" : "colony",
                 spheres: Object.assign({}, body.spheres)
               });
             }
@@ -1318,6 +1355,7 @@
                     system: sysLabel,
                     group: groupTag,
                     zone: zk,
+                    originType: "colony",
                     spheres: Object.assign({}, m.spheres)
                   });
                 }
@@ -1342,7 +1380,7 @@
           buckets.forEach(({ obj, tag }) => {
             Object.entries(obj).forEach(([sysId, sysData]) => {
               if (sysData && sysData.zones) {
-                found.push(...extractLandableWorldsFromZones(sysData.zones, sysId, tag, `loc_${sysId}`));
+                found.push(...extractLandableWorldsFromZones(sysData.zones, sysId, tag, `loc_${sysId}`, SPIRE_SYSTEM_IDS.has(sysId)));
               }
             });
           });
@@ -1371,6 +1409,7 @@
           system: "Periphery Frontier",
           group: "rolled",
           zone: "green",
+          originType: "colony",
           spheres: { LIT, MAG, ATM, HYD, BIO }
         };
       }
@@ -1390,9 +1429,13 @@
       // 4. RENDERING: TAB 1 (IDENTITY, STATS, HERITAGE, ARK)
       // =======================================================================
       function renderIdentity() {
+        enforceOriginForHeritage(false);
         document.getElementById("inp-name").value = pc.name;
         document.getElementById("inp-callsign").value = pc.callsign;
         const hwSel = document.getElementById("sel-homeworld");
+
+        const allowSpire = pc.heritageId !== "colonist";
+        const allowColony = pc.heritageId !== "spireborn";
 
         const optHTML = (w) => {
           const sp = w.spheres;
@@ -1400,31 +1443,60 @@
           return `<option value="${esc(w.id)}">${esc(w.name)} — ${esc(w.system)}${code}</option>`;
         };
 
-        let html = `<option value="unknown">Unknown (Standard Frontier)</option>`;
-        if (originCatalog.rolled.length) {
-          html += `<optgroup label="Rolled Frontier Worlds">${originCatalog.rolled.map(optHTML).join("")}</optgroup>`;
+        let html = "";
+        if (allowColony) {
+          html += `<option value="unknown">${pc.heritageId === "colonist" ? "Unknown (Standard Frontier Colony)" : "Unknown (Standard Origin)"}</option>`;
         }
-        if (originCatalog.local.length) {
-          html += `<optgroup label="Local Star Map Campaign (Periphery &amp; Frontier)">${originCatalog.local.map(optHTML).join("")}</optgroup>`;
+
+        if (allowSpire) {
+          const allSpires = getAllOriginWorlds().filter((w) => w.originType === "spire");
+          if (allSpires.length) {
+            html += `<optgroup label="Spire Worlds (Core Anchors)">${allSpires.map(optHTML).join("")}</optgroup>`;
+          }
         }
-        if (originCatalog.imported.length) {
-          html += `<optgroup label="Imported Campaign Worlds">${originCatalog.imported.map(optHTML).join("")}</optgroup>`;
+
+        if (allowColony) {
+          const rolledCols = originCatalog.rolled.filter((w) => w.originType !== "spire");
+          const localCols = originCatalog.local.filter((w) => w.originType !== "spire");
+          const impCols = originCatalog.imported.filter((w) => w.originType !== "spire");
+          const canonCols = originCatalog.canon.filter((w) => w.originType !== "spire");
+
+          if (rolledCols.length) html += `<optgroup label="Rolled Frontier Colonies">${rolledCols.map(optHTML).join("")}</optgroup>`;
+          if (localCols.length) html += `<optgroup label="Local Star Map Colonies (Periphery &amp; Frontier)">${localCols.map(optHTML).join("")}</optgroup>`;
+          if (impCols.length) html += `<optgroup label="Imported Campaign Colonies">${impCols.map(optHTML).join("")}</optgroup>`;
+          if (canonCols.length) html += `<optgroup label="Master Canon Colonies, Waystations &amp; Moons">${canonCols.map(optHTML).join("")}</optgroup>`;
         }
-        if (originCatalog.canon.length) {
-          html += `<optgroup label="Master Canon Frontier &amp; Moons">${originCatalog.canon.map(optHTML).join("")}</optgroup>`;
-        }
+
         hwSel.innerHTML = html;
-        hwSel.value = pc.originWorldId || "unknown";
-        if (hwSel.value !== (pc.originWorldId || "unknown")) {
-          hwSel.value = "unknown";
+        hwSel.value = pc.originWorldId || (allowColony ? "unknown" : FALLBACK_CANON_WORLDS[0].id);
+        if (hwSel.value !== (pc.originWorldId || "")) {
+          pc.originWorldId = hwSel.value;
+          const fallbackW = getSelectedOriginWorld();
+          pc.originWorldObj = fallbackW ? JSON.parse(JSON.stringify(fallbackW)) : null;
+          pc.homeworld = fallbackW ? `${fallbackW.name} (${fallbackW.system})` : "Unknown (Standard Frontier Colony)";
+        }
+
+        // Disable Frontier Colony roller when Spireborn is selected
+        const rollBtn = document.getElementById("btn-roll-world");
+        if (rollBtn) {
+          rollBtn.disabled = !allowColony;
+          rollBtn.title = allowColony ? "Roll a procedural Periphery Colony world" : "Spireborn originate from Spire Worlds only";
+          rollBtn.classList.toggle("opacity-40", !allowColony);
+          rollBtn.classList.toggle("cursor-not-allowed", !allowColony);
         }
 
         const isColonist = pc.heritageId === "colonist";
         const mechBadge = document.getElementById("origin-mech-badge");
-        mechBadge.textContent = isColonist ? "COLONIST STATS ACTIVE" : "BIO FLAVOR";
-        mechBadge.className = isColonist
-          ? "font-mono text-[9px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300 font-bold"
-          : "font-mono text-[9px] px-1.5 py-0.5 rounded border border-slate-700 bg-panel text-slate-400";
+        if (pc.heritageId === "spireborn") {
+          mechBadge.textContent = "SPIRE WORLDS ONLY";
+          mechBadge.className = "font-mono text-[9px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 font-bold";
+        } else if (isColonist) {
+          mechBadge.textContent = "COLONIES ONLY · STATS ACTIVE";
+          mechBadge.className = "font-mono text-[9px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300 font-bold";
+        } else {
+          mechBadge.textContent = "SPIRES OR COLONIES";
+          mechBadge.className = "font-mono text-[9px] px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200 font-bold";
+        }
 
         const world = getSelectedOriginWorld();
         const strip = document.getElementById("origin-spheres-strip");
@@ -1511,12 +1583,19 @@
 
       function renderHeritages() {
         const grid = document.getElementById("heritage-grid");
+        const originTagMap = {
+          spireborn: { label: "ORIGIN: SPIRE WORLDS ONLY", cls: "border-gold/50 bg-gold/10 text-amber-200" },
+          colonist: { label: "ORIGIN: COLONIES ONLY", cls: "border-emerald/50 bg-emerald/10 text-emerald-200" },
+          void_marine: { label: "ORIGIN: SPIRES OR COLONIES", cls: "border-cyan/40 bg-cyan/10 text-sky-200" },
+          voidborn: { label: "ORIGIN: SPIRES OR COLONIES", cls: "border-cyan/40 bg-cyan/10 text-sky-200" }
+        };
         grid.innerHTML = DATA.heritages.map((h) => {
           const active = pc.heritageId === h.id;
           const mods = h.id === "colonist"
             ? computeColonistWorldEffects(getSelectedOriginWorld()).mods
             : (h.mods || {});
           const modStr = Object.entries(mods).map(([k, v]) => `${k} ${fmtDM(v)}`).join(", ") || "Standard";
+          const oTag = originTagMap[h.id] || originTagMap.void_marine;
           return `
             <button type="button" data-her-id="${h.id}" class="text-left rounded-lg border p-3.5 transition-all ${active ? "border-cyan bg-cyan/10 shadow-[0_0_16px_rgba(56,189,248,0.16)]" : "border-hair bg-inset hover:border-slate-500"}">
               <div class="flex items-center justify-between gap-2">
@@ -1526,7 +1605,10 @@
                 </div>
                 <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200">${esc(modStr)}</span>
               </div>
-              <div class="font-mono text-[10px] text-cyan mt-2">Skills-0: ${esc((h.skills || []).join(", "))}</div>
+              <div class="mt-1.5">
+                <span class="inline-block font-mono text-[8.5px] px-1.5 py-0.5 rounded border ${oTag.cls} font-bold">${oTag.label}</span>
+              </div>
+              <div class="font-mono text-[10px] text-cyan mt-1.5">Skills-0: ${esc((h.skills || []).join(", "))}</div>
               <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">${esc(h.traits)}</p>
               <div class="font-mono text-[9px] text-slate-500 mt-1.5">Deck Slurs: ${esc(h.slurs)}</div>
             </button>
@@ -1545,6 +1627,7 @@
             (newHer.freeGear || []).forEach((fg) => {
               if (!pc.gear.some((x) => x.name === fg.name)) pc.gear.push(Object.assign({}, fg));
             });
+            enforceOriginForHeritage(true);
             if (newHer.id === "colonist") {
               const w = getSelectedOriginWorld();
               const eff = computeColonistWorldEffects(w);
@@ -1629,19 +1712,39 @@
       // =======================================================================
       // 5. RENDERING: TAB 2 (LIFEPATH CAREERS ENGINE)
       // =======================================================================
+      function switchTab(t) {
+        const key = String(t);
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === key));
+        document.querySelectorAll(".tab-panel").forEach((p, idx) => p.classList.toggle("hidden", String(idx + 1) !== key));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
       function renderCareerStage() {
         const stage = document.getElementById("career-stage");
 
-        // CASE A: No active career -> Enlistment Grid
+        // CASE A: No active career -> Enlistment Grid + Ready to Adventure Banner
         if (!pc.activeCareer) {
           const atMax = pc.totalTerms >= gmConfig.maxTerms;
+          const canAdventure = pc.totalTerms > 0;
           stage.innerHTML = `
             <div class="space-y-3">
+              ${canAdventure ? `
+                <div class="rounded-lg border border-emerald/60 bg-emerald/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">READY FOR DEPLOYMENT // ${pc.totalTerms} TERM${pc.totalTerms === 1 ? "" : "S"} LOGGED</div>
+                    <div class="text-xs text-slate-200 mt-0.5">Enlist in another career below (up to ${gmConfig.maxTerms} terms) or end your lifepath now to gear up and start adventuring.</div>
+                  </div>
+                  <button type="button" id="btn-become-adventurer" class="px-4 py-2 rounded-lg border border-emerald/70 bg-emerald text-void font-mono text-xs font-bold hover:bg-emerald-400 transition-colors shrink-0">
+                    Become an Adventurer &rarr; Outfitting Store
+                  </button>
+                </div>
+              ` : ""}
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="font-mono text-xs text-slate-300">
                   Terms Completed: <strong class="text-gold">${pc.totalTerms} / ${gmConfig.maxTerms}</strong>
-                  ${atMax ? '<span class="ml-2 text-amber-300">(Max campaign terms reached)</span>' : ""}
+                  ${atMax ? '<span class="ml-2 text-amber-300">(Max campaign terms reached — proceed to Outfitting Store)</span>' : ""}
                 </div>
+                ${!canAdventure ? `<button type="button" id="btn-skip-careers" class="font-mono text-[10px] px-2.5 py-1 rounded border border-hair bg-inset text-slate-400 hover:border-cyan hover:text-white">Skip Careers (18y Rookie) &rarr;</button>` : ""}
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${DATA.careers.map((c) => {
@@ -1672,6 +1775,21 @@
               </div>
             </div>
           `;
+
+          const advReadyBtn = document.getElementById("btn-become-adventurer");
+          if (advReadyBtn) {
+            advReadyBtn.addEventListener("click", () => {
+              switchTab(3);
+              showToast("Lifepath complete — outfit your adventurer!");
+            });
+          }
+          const skipBtn = document.getElementById("btn-skip-careers");
+          if (skipBtn) {
+            skipBtn.addEventListener("click", () => {
+              switchTab(3);
+              showToast("Skipped careers — ready for Outfitting Store.");
+            });
+          }
 
           stage.querySelectorAll("[data-enlist-id]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -1745,17 +1863,89 @@
           `;
         } else if (ac.step === "muster") {
           const canCash = ac.cashRollsUsed < 3 && ac.benefitsEarned > 0;
+          const hasUnspent = ac.benefitsEarned > 0;
+          const canEnlistMore = pc.totalTerms < gmConfig.maxTerms;
           bodyHtml = `
-            <div class="space-y-2.5">
-              <div class="font-mono text-xs text-gold font-bold">Mustering Out — ${ac.benefitsEarned} Benefit Roll(s) Remaining (Cash Rolls Used: ${ac.cashRollsUsed}/3)</div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="btn-muster-cash" ${canCash ? "" : "disabled"} class="px-3.5 py-2 rounded-lg border border-gold/60 bg-gold/15 text-amber-200 font-mono text-xs font-bold hover:bg-gold/25 disabled:opacity-35">Roll Cash Table (1d6)</button>
-                <button type="button" id="btn-muster-mat" ${ac.benefitsEarned > 0 ? "" : "disabled"} class="px-3.5 py-2 rounded-lg border border-emerald/60 bg-emerald/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald/25 disabled:opacity-35">Roll Material Benefit (1d6)</button>
-                <button type="button" id="btn-finish-muster" class="px-3.5 py-2 rounded-lg border border-hair bg-panel text-slate-300 font-mono text-xs hover:text-white">Finish &amp; Leave Career</button>
+            <div class="space-y-3">
+              <div class="font-mono text-xs text-gold font-bold">
+                Mustering Out — ${ac.benefitsEarned} Benefit Roll(s) Remaining (Cash Rolls Used: ${ac.cashRollsUsed}/3)
               </div>
+              ${hasUnspent ? `
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-muster-cash" ${canCash ? "" : "disabled"} class="px-4 py-2 rounded-lg border border-gold/70 bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400 disabled:opacity-35">Roll Cash Table (1d6)</button>
+                  <button type="button" id="btn-muster-mat" class="px-4 py-2 rounded-lg border border-emerald/60 bg-emerald/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald/25">Roll Material Benefit (1d6)</button>
+                  <button type="button" disabled class="px-3.5 py-2 rounded-lg border border-hair bg-panel text-slate-500 font-mono text-xs cursor-not-allowed">Spend Roll(s) Before Leaving</button>
+                </div>
+              ` : `
+                <div class="text-xs text-emerald-300 font-mono">All mustering-out benefits claimed! Choose your next step:</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-finish-adventure" class="px-4 py-2 rounded-lg border border-emerald/70 bg-emerald text-void font-mono text-xs font-bold hover:bg-emerald-400">
+                    Leave Career &amp; Become an Adventurer &rarr; Outfitting Store
+                  </button>
+                  ${canEnlistMore ? `
+                    <button type="button" id="btn-finish-muster" class="px-3.5 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-xs font-bold hover:bg-cyan/25">
+                      Leave &amp; Enlist in Another Career (Term ${pc.totalTerms + 1})
+                    </button>
+                  ` : ""}
+                </div>
+              `}
             </div>
           `;
         }
+
+        stage.innerHTML = `
+          <div class="rounded-lg border border-gold/50 bg-inset p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+              <div>
+                <div class="font-mono text-[10px] text-gold uppercase">ACTIVE CAREER // TERM ${ac.termInCareer}</div>
+                <div class="text-base font-bold text-white">${esc(career.name)} &mdash; <span class="text-cyan">${esc(assign.name)}</span></div>
+              </div>
+              <div class="font-mono text-xs px-2.5 py-1 rounded border border-hair bg-panel text-slate-200">
+                Rank ${ac.rank}: <strong class="text-gold">${esc(rankObj.title)}</strong>
+              </div>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+
+        // Wire active term buttons
+        stage.querySelectorAll("[data-roll-tbl]").forEach((btn) => {
+          btn.addEventListener("click", () => rollTermSkill(btn.dataset.rollTbl));
+        });
+        const survBtn = document.getElementById("btn-roll-survival");
+        if (survBtn) survBtn.addEventListener("click", rollSurvival);
+        stage.querySelectorAll("[data-ev-skill]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            addSkillLevel(btn.dataset.evSkill, 1);
+            pushLog(`<span class="text-emerald-300">[Event Reward]</span> Gained +1 <strong>${esc(btn.dataset.evSkill)}</strong>.`);
+            pc.activeCareer.pendingEvent = null;
+            pc.activeCareer.step = "advance";
+            renderAll();
+          });
+        });
+        const advBtn = document.getElementById("btn-roll-advance");
+        if (advBtn) advBtn.addEventListener("click", rollAdvancement);
+        const nextBtn = document.getElementById("btn-next-term");
+        if (nextBtn) nextBtn.addEventListener("click", () => {
+          pc.activeCareer.termInCareer += 1;
+          pc.activeCareer.advDm = 0;
+          pc.activeCareer.step = "skill";
+          renderCareerStage();
+        });
+        const startMusterBtn = document.getElementById("btn-start-muster");
+        if (startMusterBtn) startMusterBtn.addEventListener("click", () => {
+          pc.activeCareer.step = "muster";
+          renderCareerStage();
+        });
+        const cashBtn = document.getElementById("btn-muster-cash");
+        if (cashBtn) cashBtn.addEventListener("click", () => rollMuster("cash"));
+        const matBtn = document.getElementById("btn-muster-mat");
+        if (matBtn) matBtn.addEventListener("click", () => rollMuster("material"));
+        const finBtn = document.getElementById("btn-finish-muster");
+        if (finBtn) finBtn.addEventListener("click", () => finishCareer(false));
+        const finAdvBtn = document.getElementById("btn-finish-adventure");
+        if (finAdvBtn) finAdvBtn.addEventListener("click", () => finishCareer(true));
+      }
 
         stage.innerHTML = `
           <div class="rounded-lg border border-gold/50 bg-inset p-4 space-y-3">
@@ -1845,6 +2035,7 @@
           rank: 0,
           benefitsEarned: 0,
           cashRollsUsed: 0,
+          ejected: false,
           step: "skill",
           pendingEvent: null,
           advDm: 0
@@ -1898,6 +2089,10 @@
 
         if (eject) {
           applyAging(m.extraAge || 0);
+          if (ac.benefitsEarned === 0 && !m.loseCash) {
+            pc.credits += 1000;
+            pushLog(`<span class="text-gold">[Severance Stipend]</span> Ejected on Term 1 with 0 benefit rolls — granted <strong>Cr 1,000</strong> severance pay.`);
+          }
           ac.step = "muster";
         } else {
           ac.step = "advance";
@@ -2016,18 +2211,18 @@
       function finishCareer() {
         if (!pc.activeCareer) return;
         if (!pc.pastCareers.includes(pc.activeCareer.id)) {
+      function finishCareer(goToStore) {
+        if (!pc.activeCareer) return;
+        if (!pc.pastCareers.includes(pc.activeCareer.id)) {
           pc.pastCareers.push(pc.activeCareer.id);
         }
         pc.activeCareer = null;
         renderAll();
-      }
-
-      function renderTermLog() {
-        const el = document.getElementById("term-log");
-        if (!pc.termLog.length) {
-          el.innerHTML = `<div class="text-slate-500 italic">No career terms logged yet. Select a career above to enlist.</div>`;
+        if (goToStore) {
+          switchTab(3);
+          showToast("Mustered out — welcome to the Outfitting Store!");
         } else {
-          el.innerHTML = pc.termLog.map((line) => `<div class="border-b border-hair/50 pb-1 last:border-none">${line}</div>`).join("");
+          showToast("Left career. Enlist in a new career or click 'Become an Adventurer'.");
         }
       }
 
@@ -2510,11 +2705,8 @@
       function wireEvents() {
         // Step Tabs
         document.querySelectorAll(".tab-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const t = btn.dataset.tab;
-            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === t));
-            document.querySelectorAll(".tab-panel").forEach((p, idx) => p.classList.toggle("hidden", String(idx + 1) !== t));
-          });
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
         });
 
         // Store Category Tabs
@@ -2543,6 +2735,10 @@
 
         // Roll Frontier World Button
         document.getElementById("btn-roll-world").addEventListener("click", () => {
+          if (pc.heritageId === "spireborn") {
+            showToast("Spireborn originate from Spire Worlds only.");
+            return;
+          }
           const w = rollProceduralFrontierWorld();
           originCatalog.rolled.unshift(w);
           pc.originWorldId = w.id;
@@ -2569,17 +2765,18 @@
               const imp = [];
               if (parsed && parsed.generated) {
                 Object.entries(parsed.generated).forEach(([sid, sdata]) => {
-                  if (sdata && sdata.zones) imp.push(...extractLandableWorldsFromZones(sdata.zones, sid, "imported", `imp_${sid}`));
+                  if (sdata && sdata.zones) imp.push(...extractLandableWorldsFromZones(sdata.zones, sid, "imported", `imp_${sid}`, SPIRE_SYSTEM_IDS.has(sid)));
                 });
               }
               if (parsed && parsed.forkedCanon) {
                 Object.entries(parsed.forkedCanon).forEach(([sid, sdata]) => {
-                  if (sdata && sdata.zones) imp.push(...extractLandableWorldsFromZones(sdata.zones, sid, "imported", `impf_${sid}`));
+                  if (sdata && sdata.zones) imp.push(...extractLandableWorldsFromZones(sdata.zones, sid, "imported", `impf_${sid}`, SPIRE_SYSTEM_IDS.has(sid)));
                 });
               }
               if (parsed && Array.isArray(parsed.systems)) {
                 parsed.systems.forEach((s) => {
-                  if (s && s.zones) imp.push(...extractLandableWorldsFromZones(s.zones, `${s.name} (${s.id})`, "imported", `imps_${s.id}`));
+                  const isSpireSys = Boolean(s.role && /^Spire\s/i.test(s.role)) || SPIRE_SYSTEM_IDS.has(s.id);
+                  if (s && s.zones) imp.push(...extractLandableWorldsFromZones(s.zones, `${s.name} (${s.id})`, "imported", `imps_${s.id}`, isSpireSys));
                 });
               }
               if (!imp.length) throw new Error("No landable worlds found");
@@ -2791,8 +2988,9 @@
             if (clJson && Array.isArray(clJson.systems)) {
               const canonWorlds = [];
               clJson.systems.forEach((s) => {
+                const isSpireSys = Boolean(s.role && /^Spire\s/i.test(s.role)) || SPIRE_SYSTEM_IDS.has(s.id);
                 if (s && s.zones) {
-                  canonWorlds.push(...extractLandableWorldsFromZones(s.zones, `${s.name} (${s.id})`, "canon", `can_${s.id}`));
+                  canonWorlds.push(...extractLandableWorldsFromZones(s.zones, `${s.name} (${s.id})`, "canon", `can_${s.id}`, isSpireSys));
                 }
               });
               if (canonWorlds.length) originCatalog.canon = canonWorlds;
