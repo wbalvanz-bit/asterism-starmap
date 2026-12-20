@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Online Field Manual</title>
+
+  <!-- Fonts matching index.html, starmap.html & chargen.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070b12',
+            panel: '#0d1522',
+            inset: '#080e18',
+            hair: '#1e2f4a',
+            gold: '#f5b041',
+            cyan: '#38bdf8',
+            emerald: '#10b981',
+            crimson: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Marked.js for optional external Markdown chapter loading (./data/rules/*.md) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+
+  <style>
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.07) 0%, transparent 48%),
+        radial-gradient(circle at 84% 12%, rgba(245, 176, 65, 0.06) 0%, transparent 42%),
+        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b12; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Telemetry Markdown Prose Styling */
+    .manual-prose h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-top: 1.75rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #1e2f4a;
+    }
+    .manual-prose h2:first-child { margin-top: 0; }
+    .manual-prose h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .manual-prose p {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-bottom: 0.85rem;
+    }
+    .manual-prose ul, .manual-prose ol {
+      margin-left: 1.25rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .manual-prose ul { list-style-type: disc; }
+    .manual-prose ol { list-style-type: decimal; }
+    .manual-prose li { margin-bottom: 0.35rem; }
+    .manual-prose strong { color: #f8fafc; font-weight: 600; }
+    .manual-prose code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: #080e18;
+      border: 1px solid #1e2f4a;
+      color: #fde68a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    .manual-prose blockquote {
+      border-left: 3px solid #f5b041;
+      background: rgba(245, 176, 65, 0.08);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      color: #fef3c7;
+      font-size: 0.86rem;
+    }
+    .manual-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.82rem;
+      background: #080e18;
+      border: 1px solid #1e2f4a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .manual-prose th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      background: #0f1b2e;
+      color: #f5b041;
+      border-bottom: 1px solid #1e2f4a;
+    }
+    .manual-prose td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid rgba(30, 47, 74, 0.6);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+    .manual-prose tr:last-child td { border-bottom: none; }
+    .manual-prose tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    .chap-btn.is-active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+    }
+    .filter-pill.is-active {
+      background: rgba(245, 176, 65, 0.2);
+      border-color: rgba(245, 176, 65, 0.65);
+      color: #fef3c7;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Ecosystem Links -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f5b041]"></span>
+          <div class="leading-tight">
+            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
+              ASTERISM RHAPSODY
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">FIELD MANUAL // SRD-LITE</span>
+              <span id="manual-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
+          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
+          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
+          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
+          <a href="rules.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Field Manual</a>
+        </nav>
+      </div>
+
+      <!-- Global Search & Module Actions -->
+      <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <div class="relative w-full sm:w-64">
+          <input
+            id="global-search"
+            type="text"
+            placeholder="Search all 7 chapters..."
+            autocomplete="off"
+            class="w-full px-3 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white placeholder:text-slate-500 focus:border-cyan focus:outline-none"
+          />
+          <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-cyan/50 bg-panel shadow-2xl z-50 p-1.5 space-y-1"></div>
+        </div>
+        <button type="button" id="btn-mobile-chapters" class="lg:hidden px-3 py-1.5 rounded-lg border border-gold/50 bg-gold/15 text-amber-200 font-mono text-xs font-bold shrink-0">
+          Chapters
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN 2-COLUMN READER LAYOUT                                           -->
+  <!-- ===================================================================== -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT STICKY CHAPTER SIDEBAR (3 COLS) -->
+    <aside id="chapter-sidebar" class="hidden lg:block lg:col-span-3 lg:sticky lg:top-20 rounded-xl border border-hair bg-panel/95 p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b border-hair pb-2.5">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-gold">// MANUAL MODULES</span>
+        <span class="font-mono text-[10px] text-slate-500">7 CHAPTERS</span>
+      </div>
+
+      <nav id="chapter-nav" class="space-y-1.5" aria-label="Field Manual Chapters"></nav>
+
+      <div class="pt-3 border-t border-hair space-y-2">
+        <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular GitHub Authoring</div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Drop any chapter's <code class="font-mono text-cyan">.md</code> file into <code class="font-mono text-amber-200">data/rules/</code> on GitHub to override it live without editing HTML.
+        </p>
+        <button type="button" id="btn-download-md" class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors">
+          Download Current Chapter (.md)
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT CHAPTER READER WORKSPACE (9 COLS) -->
+    <main class="lg:col-span-9 space-y-5 min-w-0">
+      <!-- Chapter Header Card -->
+      <div class="rounded-xl border border-hair bg-panel/90 p-5 sm:p-7 relative overflow-hidden shadow-2xl">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan via-gold to-transparent opacity-80"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="chap-eyebrow" class="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-gold">MODULE 01 // CORE ENGINE</span>
+          <span id="chap-file-tag" class="font-mono text-[10px] px-2 py-0.5 rounded border border-hair bg-inset text-slate-400">data/rules/01-core-checks.md</span>
+        </div>
+        <h1 id="chap-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Core 2d6 Checks &amp; Dynamic Downtime</h1>
+        <p id="chap-subtitle" class="text-sm text-slate-400 mt-1.5 max-w-3xl"></p>
+      </div>
+
+      <!-- Optional Interactive Module Widget (Transit Roller / Skill Filter / Lexicon Search) -->
+      <div id="interactive-widget" class="hidden"></div>
+
+      <!-- Rendered Chapter Prose -->
+      <article id="chapter-content" class="manual-prose rounded-xl border border-hair bg-panel/85 p-5 sm:p-7 shadow-xl overflow-x-auto"></article>
+
+      <!-- Prev / Next Chapter Footer Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="button" id="btn-prev-chap" class="px-4 py-2.5 rounded-lg border border-hair bg-panel hover:border-cyan text-slate-200 font-mono text-xs transition-colors disabled:opacity-35 disabled:cursor-not-allowed">
+          &larr; Previous Chapter
+        </button>
+        <span id="chap-progress" class="font-mono text-xs text-slate-400">Chapter 1 of 7</span>
+        <button type="button" id="btn-next-chap" class="px-4 py-2.5 rounded-lg border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-100 font-mono text-xs font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed">
+          Next Chapter &rarr;
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. MODULAR CHAPTER DEFINITIONS (Embedded Markdown + Optional Live Fetch)
+      //    Each module maps 1:1 to ./data/rules/<filename> for easy GitHub editing
+      // =======================================================================
+      const CHAPTERS = [
+        {
+          id: "01-core-checks",
+          num: "01",
+          eyebrow: "MODULE 01 // CORE RESOLUTION",
+          title: "Core 2d6 Checks & Dynamic Downtime",
+          subtitle: "The Cepheus Engine 2d6 mathematical chassis, Effect degrees, time increments, and Asterism Rhapsody's survival-driven downtime economy.",
+          file: "01-core-checks.md",
+          widget: null,
+          markdown: `## The Core Roll (2d6 vs. 8+)
+Every risky action in *Asterism Rhapsody* resolves with a single roll:
+
+> **2d6 + Skill Level + Characteristic DM + Difficulty / Situational DMs vs. 8+**
+
+* **Trained Familiarity (Level 0):** You know how to operate standard gear without hurting yourself. Adds **+0**, eliminating the **-3 DM unskilled penalty**.
+* **Untrained Tasks:** Attempting a specialized skill without Level 0 suffers **-3 DM** (reduced by 1 per level of *Jack-of-All-Trades*, max 3).
+* **Characteristic Checks:** When no skill applies, roll \`2d6 + Characteristic DM vs. 8+\`.
+
+## Characteristic Dice Modifiers (DM)
+Physical attributes (**STR, DEX, END**) double as your wound pool—taking damage directly reduces those scores and their active DMs until healed.
+
+| Raw Score | Dice Modifier (DM) | Operational Baseline |
+| :--- | :---: | :--- |
+| **0** | — | Incapacitated (dead if STR, DEX, and END all reach 0) |
+| **1–2** | **-2** | Severe impairment or trauma |
+| **3–5** | **-1** | Below baseline |
+| **6–8** | **0** | Human baseline (no bonus or penalty) |
+| **9–11** | **+1** | Gifted, trained, or conditioned |
+| **12–14** | **+2** | Peak human or germline-engineered |
+| **15+** | **+3** | Augmented / powered exoskeleton tier |
+
+## Difficulty & Effect Degrees
+**Effect** is the difference between your modified roll and the target of **8** (\`Total - 8\`).
+
+| Effect | Result | Tactical Meaning |
+| :---: | :--- | :--- |
+| **-6 or worse** | **Exceptional Failure** | Catastrophic breakdown, hull breach, or corrupted telemetry. |
+| **-2 to -5** | **Average Failure** | Task fails; time or consumables wasted. |
+| **-1** | **Marginal Failure** | Fails, or succeeds at a painful cost (GM's call). |
+| **0** | **Marginal Success** | Barely works; noisy, slow, or fragile weld. |
+| **+1 to +5** | **Average Success** | Clean execution; adds Effect to weapon damage in combat. |
+| **+6 or better** | **Exceptional Success** | Faster completion, bonus intel, or maximum Aid DM. |
+
+* **Aiding Another:** A helper rolls the same check first. Success grants **+1 DM** to the leader (**+2 DM** on Effect +6); failure inflicts **-1 DM** (**-2 DM** on Effect -6).
+* **Time Increments:** Tasks step along \`1d6\` seconds → combat rounds (6s) → minutes → kiloseconds (~17 min / 1 space turn) → hours → days → weeks → months. Rushing one row imposes **-1 DM**; taking one extra row grants **+1 DM**.
+
+## Dynamic Downtime & The Transit Study Cap
+Skill advancement has no XP pool—growth comes from field survival and surplus downtime.
+
+1. **Dynamic Downtime Tax:** Every **1 point of degraded ship system** or **1 point of physical characteristic damage** consumes **1 full week** of destination drydock or medical quarantine before any surplus weeks can be spent on training.
+2. **Interstellar Transit Study Cap:** To prevent 10-year sub-light crossings from turning into a free university, an awake Somnambulist may attempt **at most 1 skill advancement check per voyage**:
+   * **Nominal Crossing (Quiet Coast):** Roll \`EDU 10+\` at voyage end to gain +1 in one shipboard technical skill (*Astrogation, Computer, Engineering, EVA, Mechanic, Telemetry & Comms*), **capped at Level 2** from manuals alone.
+   * **Earned Under Fire (Hardware Klaxon):** Surviving and repairing a mid-transit emergency grants **+2 DM** on that check and raises the cap to **Level 3** for the specific skill used to save the ship.
+   * **Frozen Passengers (\`hwamul\`):** Gain zero training time in stasis, but suffer zero aging rolls.`
+        },
+        {
+          id: "02-rule-one",
+          num: "02",
+          eyebrow: "MODULE 02 // CENTRAL IMPERATIVE",
+          title: "Rule One & The SS Diagnostic Loop",
+          subtitle: "Machines can think, but they cannot act. How Analog Klaxons, Simulated Sentience (SS) mainframes, and living hands work together at the table.",
+          file: "02-rule-one.md",
+          widget: null,
+          markdown: `## The Central Imperative
+> **Rule One:** *Machines can think, but they cannot act.*
+
+Across the Djinn Cluster, hard-wired statutory interlocks forbid any **Simulated Sentience (SS)** from holding physical actuators, firing weapons, opening airlocks, adjusting medical drips, or throttling a Fusion Torch. Every valve, trigger, and docking clamp requires a living human hand.
+
+## Skill Tag Classification
+Every skill on the *Asterism Rhapsody* roster carries a Rule One operational tag:
+
+| Tag | Domain | Role of the Ship's SS |
+| :---: | :--- | :--- |
+| **[C]** | **Computational / Advisory** | An SS can crunch data, simulate burns, and run diagnostic trees (*Astrogation, Computer, Sciences, Telemetry*). |
+| **[A]** | **Actuated / Physical** | Must be rolled and executed by a living human (*EVA, Engineering, Mechanic, Pilot, Gunnery, Medicine*). |
+| **[S]** | **Social & Legal** | Human-to-human negotiation, law, and Vane Line customs (*Admin, Broker, Deception, Persuade, Streetwise*). |
+
+## The Two-Step Diagnostic Protocol
+Whenever a shipboard crisis strikes, resolve it using Cepheus's **Aiding Another** loop:
+
+1. **Step 1 — Analog Hardware Alert (\`kyungbo\`):** Dumb physical relays—pressure transducers, dosimeters, thermal bi-metals, and tethered mass booms—trip a hard-wired klaxon to wake the watch. No AI decision is made.
+2. **Step 2 — SS Synthesis (\`Computer + INT/EDU 8+\`):** Once on the flight deck, a human queries the SS mainframe to parse the raw sensor dump:
+   * **Success (Effect 0 to +5):** Grants **+1 DM** to the follow-up physical repair, piloting, or triage roll.
+   * **Exceptional Success (Effect +6):** Grants **+2 DM** and exposes hidden anomalies (such as a spoofed Blackflag transponder or deliberate sabotage).
+   * **Failure / Exceptional Failure:** Corrupted diagnostic tree imposes **-1 DM** or **-2 DM** until manually verified.
+3. **Step 3 — Human Actuation:** A crew member suits up, crawls the \`begwan\` conduit, and rolls the physical **[A]** skill (*Mechanic, Engineering, EVA, Medicine*) with the SS Aid DM applied.`
+        },
+        {
+          id: "03-combat-hazards",
+          num: "03",
+          eyebrow: "MODULE 03 // SURVIVAL & BALLISTICS",
+          title: "Combat, Zero-G & High-G Hazards",
+          subtitle: "Physical wound pools, flexible stat-pairings, zero-G recoil, 3G–6G acceleration couches, vacuum decompression, and the Nephilim 0.01G threshold.",
+          file: "03-combat-hazards.md",
+          widget: null,
+          markdown: `## Physical Wound Pool & Combat Rounds
+* **Combat Round:** 6 seconds. Each character gets **1 Significant Action + 1 Minor Action** (or **3 Minor Actions**).
+* **Damage:** Subtract armor from weapon damage (+ attack Effect). Apply remaining points directly to **END** first, then choose **STR** or **DEX**.
+* **Seriously Wounded:** Once you have lost at least 1 point from **all three** physical characteristics, you lose your Minor Action, can only crawl (1.5m/round), and require surgical **Medicine** to heal properly.
+
+## Signature Flexible Stat-Pairings
+Skills are never locked to a single attribute—pair the characteristic that matches the physics of the scene:
+
+| Skill | Situation | Paired Characteristic |
+| :--- | :--- | :--- |
+| **Gun Combat** | Single shots & controlled bursts (sight picture) | **DEX** |
+| **Gun Combat** | Full Auto / Suppressive Fire (controlling recoil climb) | **STR** |
+| **Pilot** | Interplanetary cruise & orbital plotting | **INT** or **EDU** |
+| **Pilot** | Docking, skimmer runs, & 0G tight maneuvers | **DEX** |
+| **Pilot** | High-G combat burns (3G–6G) & torpedo evasion | **END** |
+
+## Zero-G Recoil & Hull Safety
+* **Non-Recoilless Firearms in 0G:** Firing a standard slugthrower or deck shotgun in microgravity without Visco-Grip, mag-boots, an Exosuit, or Voidborn *Hydraulic Lock* pushes the shooter backward (**EVA + DEX 8+** to hold position).
+* **Hull-Safe Frangible Rounds:** Shatter on \`skrog\` hull plating without causing decompression, but suffer **-1d6 damage** against Armor 6+.
+* **Plasma Thermal Bloom:** Fusion-Arc Plasma Carbines (AP 4) require a 1-round cooldown after 3 shots, flare **+4 DM** on IR sensors, and breach pressurized bulkheads.
+
+## High-G Combat Burns & G-Stress
+In a universe without inertial dampeners, combat maneuvering is an endurance war:
+
+* **3G–4G Combat Burn:** Every strapped-in crew member rolls **Athletics (High-G) + END 8+** (Void Marine **+2 DM**; Voidborn **-3 DM**; Manual Vascular Juice **+2 DM**). Failure inflicts **-1 to -2 DM** on all actions that turn from gray-out tunnel vision. Unstrapped crew take direct **STR/END** impact damage.
+* **5G+ Overburn:** Requires a **Hydrostatic Gel-Pod** or **ODF Powered Battle Dress**.
+* **Voidborn Mandate:** Any Hydrostatic Voidborn subjected to thrust **above 2G** without a Gel-Pod takes direct **END** damage from hydraulic joint-seal rupture.
+* **Spin-Arm Ambush Trap:** A carrier with deployed spin-arms or a 2-km gradiometer boom **cannot pull High-G burns**. Crews must spend 1 full turn winching in, or fire **explosive guillotine bolts** to sever the boom immediately.
+
+## Vacuum, Radiation & The Nephilim
+* **Pre-Combat Depressurization:** Hard-nosed crews pump ship air into storage tanks and fight in sealed EVA hard-suits so railgun punches don't vent oxygen.
+* **Hard-Suit Timers:** Track oxygen in operational hours (6–24 hrs). A suit breach triggers an immediate decompression check and accelerates O₂ loss until patched with a \`temjil\` kit.
+* **Nephilim (NPC-Only — 0.01G Fatal Threshold):** Deep-void ambushers bound to zero-G derelicts (**+2 DM** Stealth/Melee in <0.01G). Restoring **any thrust > 0.01G** causes them to collapse immediately, taking **1d6 direct STR/END damage per round**.`
+        },
+        {
+          id: "04-astrodynamics",
+          num: "04",
+          eyebrow: "MODULE 04 // SURVEY & ECONOMICS",
+          title: "Astrodynamics, 5-'Spheres & Fog of War",
+          subtitle: "Four astrodynamic orbital zones, the 0–12 5-'Sphere Cascade, Three-Tier Survey Fog of War, and the Dual-Track Ring-Ice / Helio-3 economy.",
+          file: "04-astrodynamics.md",
+          widget: null,
+          markdown: `## The Four Astrodynamic Zones
+Every star system is organized into four operational bands measured in light-time:
+
+| Zone | Typical Distance (G2 V) | Characteristics & Strategic Role |
+| :--- | :--- | :--- |
+| **Red Zone** | < 5 light-minutes | High-flux inner orbits; solar collectors & **Antimatter Spark Accelerators**. |
+| **Green Zone** | ~6–15 light-minutes | Habitable band; primary Spirefall terrestrial worlds & arcologies. |
+| **Blue Zone** | ~40 lm – 5 lh | Gas & Ice Giants; home to the **Station Triad** (*Relay, Anchorage, Traveler*) and ring-ice belts. |
+| **White Zone** | ~5 lh – Heliopause | Kuiper/Oort fringe; cold-drift Blackflag ambush ground & derelict Nephilim hulks. |
+
+* **Heliopause Boundary (Tier 1 Ingress):** Scales by stellar class—**M-Dwarf:** ~2–6 lh | **K-Dwarf:** ~10 lh | **G-Star:** ~16.6 lh (~120 AU) | **F/A-Star:** ~26–34+ lh.
+
+## The 0–12 5-'Sphere Cascade Quick Reference
+Each landable world or explorable moon rolls sequentially: **LIT → MAG → ATM → HYD → BIO**.
+
+| 'Sphere | Hazard (Red) | Caution (Amber) | Nominal (Green) |
+| :--- | :--- | :--- | :--- |
+| **LIT** (Gravity) | **0–2** Micro-G · **11–12** Extreme 1.7G+ (Exosuit) | **3–5** Low-G · **9–10** High-G 1.2–1.6G (-1 DM phys) | **6–8** Terrestrial 0.7–1.1G |
+| **MAG** (Shielding) | **0–2** Dead (Daily END 8+ rad check) | **3–5** Weak/Flares · **10–12** Trapped Rad Belts | **6–9** Stable Dipole |
+| **ATM** (Air) | **0–3** Vacuum/Tainted (Hard-Suit) · **11–12** Corrosive | **4–5** Thin (Filter) · **9–10** Dense (Respirator) | **6–8** Shirt-Sleeve Breathable |
+| **HYD** (Water) | **0–1** Bone-Dry (+50% water import) | **2–3** Arid (Bore-mine) · **10–12** Pelagic Ocean | **4–9** Continental / Skimmable |
+| **BIO** (Biosphere) | **11–12** Hyper-Aggressive (-2 DM Survival) | **2–4** Microbial (Decon 8+) · **8–10** Quarantine | **0–1** Sterile · **5–7** Primitive |
+
+## Three-Tier Fog of War (Survey Procedure)
+1. **Tier 0 — Remote Astrometry (Light-Years Away):** \`Space Sciences + INT/EDU 8+\` (1d6 weeks). Reveals spectral class, orbital zones, and approximate **LIT** mass.
+2. **Tier 1 — System Ingress (Crossing Heliopause):** Triggered by passive magnetometer \`kyungbo\`. \`Telemetry & Comms + INT 8+\` (1d6 days; **+2 DM** with 2-km gradiometer boom). Reveals **MAG, ATM, HYD**, ring-ice, and Blue Zone Triad transponders.
+3. **Tier 2 — Vane Line Recon (Inside 2.0 ls / 0.5 ls Orbit):** \`Physical or Life Sciences + EDU 8+\` (1d6 hours). Reveals exact **BIO**, surface settlements, quarantine flags, and **Radiative VIN** authenticity.
+
+## Dual-Track Refueling & Ice-Haul Procedure
+* **Ring-Ice (Water, O₂, Deuterium, Reaction Mass):** Water ice packs **~45% more hydrogen** per cubic meter than liquid hydrogen and is 5–10× richer in Deuterium, with zero gravity-well drag.
+* **Cloud-Diving (Helium-3):** Ice contains zero Helium-3; specialized skimmers must dive into gas/ice giant storm decks for premium \`Helio-3\`.
+* **Rule One Ice-Haul Loop:** (1) Assay Berg \`Telemetry 8+\` → (2) Saddle Bale-Cage \`Pilot + DEX 8+\` → (3) Cinch & Tack \`EVA/Mechanic 8+\` → (4) 0.25G haul back to the Anchorage (prime Blackflag ambush window).`
+        },
+        {
+          id: "05-transit-minigame",
+          num: "05",
+          eyebrow: "MODULE 05 // INTERSTELLAR PROCEDURE",
+          title: "Sub-Light Transit Minigame",
+          subtitle: "Resolve 3 to 5 light-year 0.5c crossings in two minutes—or trigger a tense mid-void Hardware Klaxon survival scene.",
+          file: "05-transit-minigame.md",
+          widget: "transit",
+          markdown: `## The Three-Roll Transit Procedure
+Before the watch locks the \`chujin\` trajectory and rotates into torpor, make one **Transit Check**:
+
+> **2d6 + Engineering (or Astrogation) + Ship Maintenance DM + Somnambulist Transit Bonus vs. 8+**
+
+* **8+ (Nominal Burn):** Zero unplanned wakes. The crew reaches destination orbit with their full block of surplus downtime and may attempt **1 Quiet Coast Study Check** (\`EDU 10+\`, max Level 2).
+* **7 or less (Hardware Klaxon):** An analog sensor trips mid-voyage. Roll **When (1d6)**, **What Tripped (2d6)**, and **Severity (1d6)** below—or use the interactive roller above.
+
+## 1. When It Occurs (1d6 — Transit Phase)
+| 1d6 | Transit Phase | Operational Impact |
+| :---: | :--- | :--- |
+| **1–2** | **Boost Phase** (Early Burn) | High-G acceleration; crew suffers **-1 DM** physical from stasis/G-stress until stabilized. |
+| **3–4** | **Turnover / Coast** (Mid-Void) | Deepest point in the Void Gap; zero external comms or rescue; onboard spares only. |
+| **5–6** | **Deceleration Phase** (Approach) | Unresolved faults risk overshooting the destination orbit or arriving with hot drives. |
+
+## 2. What Tripped the Sensor (2d6 — Anomaly Table)
+| 2d6 | Analog Sensor Alert (\`kyungbo\`) | Underlying Cause (Revealed via SS \`Computer 8+\`) |
+| :---: | :--- | :--- |
+| **2** | **Transponder / Mass Boom** | Unregistered hull on matching vector — **Blackflag** ambush or Nephilim derelict. |
+| **3–4** | **Reactor Thermal Spike** | Coolant loop fouling or magnetic bottle drift — \`Engineering (Fusion Torch / Kicker)\`. |
+| **5–6** | **Hull Pressure Drop** | Micrometeorite perforation or fatigued seam — \`EVA\` & \`Mechanic\` patch. |
+| **7** | **Life Support Scrubber** | Algae/chemical saturation — O₂ ticks down until \`Engineering (Life Support)\` clears it. |
+| **8–9** | **Thruster Gimbal Fault** | Actuator seizure during course trim — drifting off the Golden Path. |
+| **10–11** | **Radiation Dosimeter** | Cosmic ray burst or flare — reinforce storm-shelter shielding before exposure mounts. |
+| **12** | **Manifest Bio-Sign** | A \`jamtong\` stasis pod is failing — triage a thawed \`hwamul\` passenger (\`Cryogenics / Medicine\`). |
+
+## 3. Severity & Dynamic Downtime Cost (1d6)
+| 1d6 | Severity | Repair Target | Destination Downtime Cost |
+| :---: | :--- | :---: | :--- |
+| **1–3** | **Minor Fault** | Routine (**6+**) | Consumes **1 week** of destination downtime (or 1 Spare Part unit). |
+| **4–5** | **Major Failure** | Difficult (**8+**) | Consumes **2 weeks** of downtime; failure degrades a ship system by 1 until drydocked. |
+| **6** | **Critical Breach** | Formidable (**10+**) | Consumes **4 weeks** of downtime; imposes a **1d6-hour** O₂ or radiation countdown. |`
+        },
+        {
+          id: "06-skills-roster",
+          num: "06",
+          eyebrow: "MODULE 06 // PERSONNEL COMPETENCIES",
+          title: "Master 35-Skill Roster",
+          subtitle: "Every canonical pre-Lost Colonies skill, its Rule One tag ([C], [A], [S]), cascading specialties, and typical stat pairings.",
+          file: "06-skills-roster.md",
+          widget: "skills",
+          markdown: `## Cascading Specialties & Cut Skills
+* **Removed Pre-Gravity Keep:** *Jump Drive*, *Gravitics*, *Grav Vehicles*, and *Psionics* do not exist in this era.
+* **Cascading Rules:** Gaining a cascading skill at **Level 0** grants basic familiarity across all sub-fields. Advancing to **Level 1+** requires choosing a specific specialty (e.g., \`Engineering (Fusion Torch)-2\`) while preserving Level 0 in sibling specialties.
+* **Skill Notation:** Always write \`Skill Name-Level\` (or \`Parent (Specialty)-Level\`). Only trained skills are listed on a character sheet; anything unlisted defaults to **-3 DM**.`
+        },
+        {
+          id: "07-lexicon-ark",
+          num: "07",
+          eyebrow: "MODULE 07 // SETTING & CULTURE",
+          title: "Parallel Deck Lexicon, Heritages & ARK Index",
+          subtitle: "The three-tier linguistic ecosystem (Greek Formal, Scandinavian Hull, Korean Operations), playable Heritages, and the 0–3 ARK Biometric Index.",
+          file: "07-lexicon-ark.md",
+          widget: "lexicon",
+          markdown: `## Playable Heritages Quick Reference
+| Heritage | Origin Restriction | Stat Shifts | Level-0 Skills | Key Operational Hook |
+| :--- | :--- | :--- | :--- | :--- |
+| **Spireborn** | Spire Worlds Only | \`+1 SOC, +1 EDU, -1 END\` | Admin, Broker, Computer, Steward | Free Comm-Link; clean medical clearance; \`-1 DM\` rugged frontier tasks. |
+| **Colonist** | Colonies Only | \`+1 END, -1 SOC\` *(or World 5-'Spheres)* | Athletics (End.), Mechanic, Survival, Vehicles | Choose 1 Planetary Adaptation (or derive from Origin World's LIT/MAG/ATM/BIO). |
+| **Void Marine** | Spires or Colonies | \`+1 END, +1 STR, -1 DEX\` | Athletics (High-G), Gun Combat, Recon, Tactics | \`+2 DM\` High-G G-Stress; \`-1 DM\` physical on multi-year 0G cruises without spin-hab. |
+| **Voidborn** | Spires or Colonies | \`+1 DEX, -1 STR, -1 SOC\` | Athletics (0G), EVA, Mechanic, Telemetry & Comms | Natural Armor 2 carapace; \`+2 DM\` 0G Hydraulic Lock; \`-3 DM\` High-G (Gel-Pod >2G). |
+
+## The 0–3 ARK Index (A.x / R.x / K.x)
+Every citizen carries a 3-digit ASC registry stamp measuring their posture across three axes:
+
+* **A — Anthropic (Cultural / Legal Orthodoxy):** \`0\` Detached → \`1\` Pragmatic Baseline (*Unbroken*) → \`2\` Doctrinal Steward (*Promethean Heirs*) → \`3\` Orthodox Zealot (*Cradle-Bound*).
+* **R — Recombinant (Biological / Genetic Mod):** \`0\` Unmodified Baseline → \`1\` Therapeutic/Adaptive (*Colonist/Grafter*) → \`2\` Engineered Clade (*Void Marine*) → \`3\` Divergent Phenotype (*Voidborn/Gene-Weaver*).
+* **K — Kybernetic (Mechanical Integration):** \`0\` Unwired → \`1\` Tool-Interface (*Reforged*) → \`2\` Deep Integration (*Solar Corona*) → \`3\` Post-Organic (*Substrate Cult*).`
+        }
+      ];
+
+      // =======================================================================
+      // 2. DATA FOR INTERACTIVE WIDGETS (35 SKILLS & PARALLEL DECK LEXICON)
+      // =======================================================================
+      const SKILLS_35 = [
+        { name: "Astrogation", cat: "Void & Ship", tag: "[C]", stats: "INT, EDU", spec: "—", scope: "Flip-and-burn vectors, 0.5c interstellar courses, Golden Path plotting." },
+        { name: "EVA", cat: "Void & Ship", tag: "[A]", stats: "DEX, END", spec: "—", scope: "Hard-suit ops, 0G thruster packs, tether work, thermal tack-guns." },
+        { name: "Gunnery", cat: "Void & Ship", tag: "[A]", stats: "DEX, INT", spec: "Turrets, Torpedoes/Missiles, Point Defense, Mining Lasers", scope: "Shipboard kinetics, PDCs, and ice-cleaving assay lasers." },
+        { name: "Pilot", cat: "Void & Ship", tag: "[A]", stats: "INT/EDU, DEX, END", spec: "Small Craft, System Ships, Clan Carriers", scope: "Skimmers, Bale ice-haulers, cutters, and High-G combat evasion (END)." },
+        { name: "Telemetry & Comms", cat: "Void & Ship", tag: "[C/A]", stats: "INT, EDU", spec: "Optics/LIDAR, Gradiometry, FTLc Relay", scope: "Passive scopes, 2-km mass booms, Blackflag spoofing, 15-min Relay firing." },
+        { name: "Computer", cat: "Engineering", tag: "[C]", stats: "INT, EDU", spec: "—", scope: "Querying Ship SS mainframes (+1/+2 Aid DM), EW, scrubbing VINs." },
+        { name: "Engineering", cat: "Engineering", tag: "[A]", stats: "EDU, INT", spec: "Fusion Torch, Antimatter Kicker, Breeder/Refinery, Life Support", scope: "Torch drives, Penning trap Spark Cells, Breeder vaults, algae scrubbers." },
+        { name: "Exosuit / Rigging", cat: "Engineering", tag: "[A]", stats: "STR, DEX", spec: "—", scope: "Industrial mining/salvage exoskeletons, cargo loaders, melt-gantries." },
+        { name: "Mechanic", cat: "Engineering", tag: "[A]", stats: "DEX, INT", spec: "—", scope: "Hull welds (temjil), radiator fins, airlock seals, winch hydraulics." },
+        { name: "Vehicles", cat: "Engineering", tag: "[A]", stats: "DEX", spec: "Wheeled, Tracked, Crawler, Aircraft/Aerostat", scope: "Planetary rovers, heavy crawlers, and gas-giant aerostats." },
+        { name: "Cryogenics / Stasis", cat: "Science & Med", tag: "[A]", stats: "EDU, INT", spec: "—", scope: "Monitoring and waking hwamul medical-coma pods; emergency thaw triage." },
+        { name: "Life Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", spec: "Biology, Xenobiology, Ecology/Hydroponics", scope: "Planetary BIO analysis, quarantine decon (8+), station hydro-domes." },
+        { name: "Medicine", cat: "Science & Med", tag: "[A]", stats: "EDU, DEX", spec: "—", scope: "Field trauma, radiation sickness, hyperbaric care, restoring physical stats." },
+        { name: "Physical Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", spec: "Physics, Chemistry, Planetology", scope: "Surveying LIT/MAG/ATM/HYD 'Spheres, ore/ice assay, radiation modeling." },
+        { name: "Space Sciences", cat: "Science & Med", tag: "[C]", stats: "EDU, INT", spec: "Astrophysics, Cartography", scope: "Tier 0 remote astrometry, spectral transits, Survey Insight rerolls." },
+        { name: "Athletics", cat: "Combat", tag: "[A]", stats: "STR, DEX, END", spec: "Endurance, High-G/Strength, Zero-G/Agility", scope: "High-G G-Stress checks (END), freefall agility, heavy hauling." },
+        { name: "Battle Dress", cat: "Combat", tag: "[A]", stats: "STR, END", spec: "—", scope: "Military vacuum combat armor and 5G+ liquid-lined ODF boarding suits." },
+        { name: "Gun Combat", cat: "Combat", tag: "[A]", stats: "DEX (single), STR (auto)", spec: "Slug Pistol, Slug Rifle, Shotgun, Zero-G Recoilless", scope: "Personal firearms; DEX for single/burst, STR for full-auto recoil." },
+        { name: "Heavy Weapons", cat: "Combat", tag: "[A]", stats: "STR, DEX, INT", spec: "Launchers, Breaching/Demolitions, Boarding Rigs", scope: "Fusion-Arc plasma carbines, breaching lances, heavy suppressive rigs." },
+        { name: "Melee", cat: "Combat", tag: "[A]", stats: "STR, DEX", spec: "Unarmed, Blades, Industrial Tools", scope: "Close-quarters boarding, hull spanners, cutting torches, tack-guns." },
+        { name: "Recon", cat: "Combat", tag: "[A]", stats: "INT", spec: "—", scope: "Planetary scouting, spotting ambushes, reading derelict hull interiors." },
+        { name: "Tactics", cat: "Combat", tag: "[C/S]", stats: "INT, EDU", spec: "Boarding/Infantry, Void/Naval", scope: "Squad breaching coordination and submarine-style space engagements." },
+        { name: "Admin", cat: "Social & Law", tag: "[S]", stats: "EDU, SOC", spec: "—", scope: "Directorate bureaucracy, port registries, Radiative VIN audits." },
+        { name: "Broker", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", spec: "—", scope: "Negotiating Helio-3 contracts, ice-haul payouts, Clan freight rates." },
+        { name: "Carouse", cat: "Social & Law", tag: "[S]", stats: "SOC, END", spec: "—", scope: "Traveler Hub bars, spin-motel gossip, reading watch-crews." },
+        { name: "Deception", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", spec: "—", scope: "Spoofing Radiative VINs, smuggling past Vane Line customs." },
+        { name: "Investigate", cat: "Social & Law", tag: "[C/S]", stats: "INT, EDU", spec: "—", scope: "Forensics, derelict black boxes, unraveling corporate cover-ups." },
+        { name: "Jack-of-All-Trades", cat: "Social & Law", tag: "—", stats: "—", spec: "—", scope: "Reduces the -3 unskilled penalty by 1 per level (max Level 3)." },
+        { name: "Leadership", cat: "Social & Law", tag: "[S]", stats: "SOC, INT", spec: "—", scope: "Holding a panicked Somnambulist watch together during a 10-year crisis." },
+        { name: "Maritime Law", cat: "Social & Law", tag: "[S]", stats: "EDU, SOC", spec: "—", scope: "Vane Line jurisdiction (2.0/0.5 ls), salvage rights, Blackflag ROE." },
+        { name: "Persuade", cat: "Social & Law", tag: "[S]", stats: "SOC, INT", spec: "—", scope: "Bargaining with Factors, calming thawed hwamul, Clan negotiations." },
+        { name: "Stealth", cat: "Social & Law", tag: "[A]", stats: "DEX", spec: "—", scope: "Moving silently through maintenance shafts, vents, and dark hulks." },
+        { name: "Steward", cat: "Social & Law", tag: "[S]", stats: "SOC, EDU", spec: "—", scope: "High-passage Spireborn etiquette, spin-hab hospitality, logistics." },
+        { name: "Streetwise", cat: "Social & Law", tag: "[S]", stats: "INT, SOC", spec: "—", scope: "Black-market VIN slicers, Raider havens, Traveler Hub underworlds." },
+        { name: "Survival", cat: "Social & Law", tag: "[A]", stats: "END, INT", spec: "—", scope: "Enduring harsh ATM/HYD/BIO surfaces, rationing, emergency shelter." }
+      ];
+
+      const DECK_LEXICON = [
+        { term: "hwamul (muls)", tier: "Korean (Operations)", meaning: "Sleeping medical-coma passengers / cargo", usage: "\"Check the hwamul in Bay 2—Pod 14 is drifting warm.\"" },
+        { term: "hwaro", tier: "Korean (Operations)", meaning: "Fusion torch reactor core (lit. brazier)", usage: "\"The hwaro's running hot—open the yolpan fins.\"" },
+        { term: "chujin", tier: "Korean (Operations)", meaning: "Main propulsion / thrust burn", usage: "\"Spin-habs locked. Light the chujin at half-G.\"" },
+        { term: "bulkot", tier: "Korean (Operations)", meaning: "Antimatter Kicker / Spark Cell", usage: "\"Better a slow crawl than a loose bulkot.\"" },
+        { term: "bunsa", tier: "Korean (Operations)", meaning: "Maneuvering RCS thrusters", usage: "\"Feather the port bunsa—we're drifting off the gantry.\"" },
+        { term: "gansun", tier: "Korean (Operations)", meaning: "Main power, coolant & data service bus", usage: "\"The gansun's throwing voltage spikes in Section 4.\"" },
+        { term: "begwan", tier: "Korean (Operations)", meaning: "Coolant & fluid piping conduits", usage: "\"Suit up and crawl the begwan—glycol weep aft.\"" },
+        { term: "jamtong", tier: "Korean (Operations)", meaning: "Medical-coma stasis pod (sleep-barrel)", usage: "\"One of the jamtongs lost power when the fin tripped.\"" },
+        { term: "gammun / sluss", tier: "Korean / Scandinavian", meaning: "Airlock / pressure lock gate", usage: "\"Cycle the outer sluss and check your tether.\"" },
+        { term: "yolpan / ving", tier: "Korean / Scandinavian", meaning: "Radiator fins / thermal heat plates", usage: "\"Retract the yolpan before we hit ring debris.\"" },
+        { term: "kyungbo", tier: "Korean (Operations)", meaning: "Analog hardware alarm / klaxon", usage: "\"The Heliopause kyungbo just tripped—wake the Astrogator.\"" },
+        { term: "temjil", tier: "Korean (Operations)", meaning: "Jury-rig / quick hull patch weld", usage: "\"Throw a temjil on that seam to hold until Anchorage.\"" },
+        { term: "dangjik", tier: "Korean (Operations)", meaning: "Watch duty / shift rotation", usage: "\"I've been pulling double dangjik since turnover.\"" },
+        { term: "busok", tier: "Korean (Operations)", meaning: "Spare hardware parts / fittings", usage: "\"Raid the busok locker for O-ring seals.\"" },
+        { term: "rygg / yonggol", tier: "Scandinavian / Korean", meaning: "Carrier structural spine / keel", usage: "\"Clamp the braking tanks straight to the rygg.\"" },
+        { term: "skrog / skott", tier: "Scandinavian (Structure)", meaning: "Outer hull plating / internal pressure bulkhead", usage: "\"Frangible rounds won't punch the skrog.\"" },
+        { term: "kist", tier: "Scandinavian (Structure)", meaning: "Stasis sarcophagus / armored cargo locker", usage: "\"Lock down the kist regulators before deceleration.\"" },
+        { term: "LIT / MAG / ATM / HYD / BIO", tier: "Greek (ASC Formal)", meaning: "5-'Sphere Cascade (pull, shield, air, wet, blight)", usage: "\"Tier 2 came back LIT 9, ATM 9—pack pressure rigs.\"" }
+      ];
+
+      // =======================================================================
+      // 3. STATE & HELPERS
+      // =======================================================================
+      let activeIndex = 0;
+      let skillCatFilter = "All";
+      let skillTagFilter = "All";
+      let skillQuery = "";
+      let lexiconQuery = "";
+
+      const d6 = () => Math.floor(Math.random() * 6) + 1;
+      const roll2d6 = () => d6() + d6();
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2600);
+      }
+
+      // =======================================================================
+      // 4. INTERACTIVE MODULE WIDGETS
+      // =======================================================================
+      function renderTransitWidget(container) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-gold/50 bg-panel/95 p-5 space-y-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+              <div>
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">// INTERACTIVE TABLE TOOL</div>
+                <h2 class="text-lg font-bold text-white">Sub-Light Transit &amp; Klaxon Roller</h2>
+              </div>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200">2D6 vs. 8+</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="tr-dm">Total Transit DM (Skill + Maint + Clan)</label>
+                <input id="tr-dm" type="number" value="1" min="-4" max="8" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-sm text-white focus:border-cyan focus:outline-none" />
+              </div>
+              <button type="button" id="btn-roll-transit" class="px-4 py-2 rounded-lg border border-gold/70 bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400 transition-colors">
+                Roll Transit Check (8+)
+              </button>
+              <button type="button" id="btn-force-klaxon" class="px-4 py-2 rounded-lg border border-crimson/60 bg-crimson/15 text-red-200 font-mono text-xs font-bold hover:bg-crimson/25 transition-colors">
+                Force Hardware Klaxon
+              </button>
+            </div>
+
+            <div id="transit-output" class="hidden rounded-lg border border-hair bg-inset p-4 font-mono text-xs space-y-2"></div>
+          </div>
+        `;
+
+        const out = document.getElementById("transit-output");
+        const phases = [
+          { r: [1, 2], name: "Boost Phase (Early Burn)", impact: "High-G acceleration; -1 DM physical from stasis/G-stress until stabilized." },
+          { r: [3, 4], name: "Turnover / Coast (Mid-Void)", impact: "Deepest point in Void Gap; zero external comms or rescue; onboard spares only." },
+          { r: [5, 6], name: "Deceleration Phase (Approach)", impact: "Unresolved issues risk overshooting destination orbit or arriving with hot drives." }
+        ];
+        const anomalies = {
+          2: { alert: "Transponder / Mass Boom", cause: "Unregistered hull on matching vector — Blackflag ambush or Nephilim derelict." },
+          3: { alert: "Reactor Thermal Spike", cause: "Coolant loop fouling or magnetic bottle drift — Engineering (Fusion Torch / Kicker)." },
+          4: { alert: "Reactor Thermal Spike", cause: "Coolant loop fouling or magnetic bottle drift — Engineering (Fusion Torch / Kicker)." },
+          5: { alert: "Hull Pressure Drop", cause: "Micrometeorite perforation or fatigued seam — EVA & Mechanic patch." },
+          6: { alert: "Hull Pressure Drop", cause: "Micrometeorite perforation or fatigued seam — EVA & Mechanic patch." },
+          7: { alert: "Life Support Scrubber", cause: "Algae/chemical saturation — O2 ticks down until Engineering (Life Support) clears it." },
+          8: { alert: "Thruster Gimbal Fault", cause: "Actuator seizure during course correction — drifting off Golden Path." },
+          9: { alert: "Thruster Gimbal Fault", cause: "Actuator seizure during course correction — drifting off Golden Path." },
+          10: { alert: "Radiation Dosimeter", cause: "Cosmic ray burst or flare — reinforce storm-shelter shielding." },
+          11: { alert: "Radiation Dosimeter", cause: "Cosmic ray burst or flare — reinforce storm-shelter shielding." },
+          12: { alert: "Manifest Bio-Sign", cause: "Failing jamtong stasis pod — triage a thawed hwamul passenger (Cryogenics / Medicine)." }
+        };
+        const severities = [
+          { r: [1, 3], name: "Minor Fault", target: "Routine (6+)", cost: "1 week destination downtime (or 1 Spare Part unit).", cls: "text-amber-300" },
+          { r: [4, 5], name: "Major Failure", target: "Difficult (8+)", cost: "2 weeks downtime; failure degrades ship system by 1 until drydocked.", cls: "text-orange-300" },
+          { r: [6, 6], name: "Critical Breach", target: "Formidable (10+)", cost: "4 weeks downtime; ticking 1d6-hour O2/radiation countdown.", cls: "text-red-300" }
+        ];
+
+        function showKlaxon(headerText) {
+          const pRoll = d6();
+          const aRoll = roll2d6();
+          const sRoll = d6();
+          const ph = phases.find((x) => pRoll >= x.r[0] && pRoll <= x.r[1]);
+          const an = anomalies[aRoll];
+          const sv = severities.find((x) => sRoll >= x.r[0] && sRoll <= x.r[1]);
+
+          out.className = "rounded-lg border border-crimson/60 bg-crimson/10 p-4 font-mono text-xs space-y-2";
+          out.innerHTML = `
+            <div class="text-red-300 font-bold uppercase tracking-wider">&#9888; KYUNGBO KLAXON TRIPPED — ${esc(headerText)}</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+              <div class="rounded border border-hair bg-inset p-2.5">
+                <div class="text-[9.5px] text-slate-400">WHEN (1d6 = ${pRoll})</div>
+                <div class="text-white font-bold mt-0.5">${esc(ph.name)}</div>
+                <div class="text-[11px] text-slate-300 font-sans mt-1">${esc(ph.impact)}</div>
+              </div>
+              <div class="rounded border border-hair bg-inset p-2.5">
+                <div class="text-[9.5px] text-slate-400">WHAT TRIPPED (2d6 = ${aRoll})</div>
+                <div class="text-cyan font-bold mt-0.5">${esc(an.alert)}</div>
+                <div class="text-[11px] text-slate-300 font-sans mt-1">SS Reveal: ${esc(an.cause)}</div>
+              </div>
+              <div class="rounded border border-hair bg-inset p-2.5">
+                <div class="text-[9.5px] text-slate-400">SEVERITY (1d6 = ${sRoll})</div>
+                <div class="${sv.cls} font-bold mt-0.5">${esc(sv.name)} &mdash; ${esc(sv.target)}</div>
+                <div class="text-[11px] text-slate-300 font-sans mt-1">${esc(sv.cost)}</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-amber-200 font-sans pt-1">
+              <strong>Rule One Reminder:</strong> Roll <code>Computer + INT/EDU 8+</code> to query the Ship SS for +1/+2 DM before making the manual repair check. Surviving grants +2 DM on your end-of-voyage Study check (max Lvl 3).
+            </div>
+          `;
+          out.classList.remove("hidden");
+        }
+
+        document.getElementById("btn-roll-transit").addEventListener("click", () => {
+          const dm = parseInt(document.getElementById("tr-dm").value, 10) || 0;
+          const r = roll2d6();
+          const tot = r + dm;
+          if (tot >= 8) {
+            out.className = "rounded-lg border border-emerald/60 bg-emerald/10 p-4 font-mono text-xs space-y-1.5";
+            out.innerHTML = `
+              <div class="text-emerald-300 font-bold uppercase tracking-wider">&#10003; NOMINAL BURN — Rolled ${r} ${dm >= 0 ? "+" + dm : dm} = ${tot} (Effect +${tot - 8})</div>
+              <div class="text-slate-200 font-sans text-xs">Zero unplanned wakes. The crew arrives with their full destination downtime intact and may attempt 1 Quiet Coast Study check (<code>EDU 10+</code>, capped at Level 2).</div>
+            `;
+            out.classList.remove("hidden");
+          } else {
+            showKlaxon(`Rolled ${r} ${dm >= 0 ? "+" + dm : dm} = ${tot} vs 8+`);
+          }
+        });
+
+        document.getElementById("btn-force-klaxon").addEventListener("click", () => {
+          showKlaxon("Manual GM Override");
+        });
+      }
+
+      function renderSkillsWidget(container) {
+        const cats = ["All", "Void & Ship", "Engineering", "Science & Med", "Combat", "Social & Law"];
+        const tags = ["All", "[C]", "[A]", "[S]"];
+
+        container.innerHTML = `
+          <div class="rounded-xl border border-cyan/40 bg-panel/95 p-5 space-y-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <input id="sk-search" type="text" value="${esc(skillQuery)}" placeholder="Filter 35 skills, specialties, or stats..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-xs text-white focus:border-cyan focus:outline-none" />
+              <div class="flex flex-wrap gap-1 font-mono text-[10px]" id="sk-tag-btns">
+                ${tags.map((t) => `<button type="button" data-sk-tag="${t}" class="filter-pill px-2.5 py-1.5 rounded border border-hair bg-inset text-slate-300 ${skillTagFilter === t ? "is-active" : ""}">${t === "All" ? "All Tags" : t}</button>`).join("")}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[10px]" id="sk-cat-btns">
+              ${cats.map((c) => `<button type="button" data-sk-cat="${c}" class="filter-pill px-2.5 py-1 rounded border border-hair bg-inset text-slate-300 ${skillCatFilter === c ? "is-active" : ""}">${c}</button>`).join("")}
+            </div>
+            <div id="sk-table-wrap" class="overflow-x-auto"></div>
+          </div>
+        `;
+
+        function paintSkillsTable() {
+          const q = skillQuery.trim().toLowerCase();
+          const filtered = SKILLS_35.filter((s) => {
+            if (skillCatFilter !== "All" && s.cat !== skillCatFilter) return false;
+            if (skillTagFilter !== "All" && !s.tag.includes(skillTagFilter.replace(/[\[\]]/g, ""))) return false;
+            if (q && !(s.name.toLowerCase().includes(q) || s.spec.toLowerCase().includes(q) || s.scope.toLowerCase().includes(q) || s.stats.toLowerCase().includes(q))) return false;
+            return true;
+          });
+
+          const wrap = document.getElementById("sk-table-wrap");
+          if (!filtered.length) {
+            wrap.innerHTML = `<div class="text-xs font-mono text-slate-500 py-4 text-center">No matching skills found.</div>`;
+            return;
+          }
+          wrap.innerHTML = `
+            <table class="w-full text-left border-collapse text-xs bg-inset border border-hair rounded-lg overflow-hidden">
+              <thead>
+                <tr class="bg-[#0f1b2e] font-mono text-[10px] uppercase text-gold border-b border-hair">
+                  <th class="px-3 py-2">Skill</th>
+                  <th class="px-2 py-2">Tag</th>
+                  <th class="px-3 py-2">Specialties</th>
+                  <th class="px-3 py-2">Stats</th>
+                  <th class="px-3 py-2">Asterism Rhapsody Scope</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hair/60">
+                ${filtered.map((s) => `
+                  <tr class="hover:bg-cyan/5">
+                    <td class="px-3 py-2 font-bold text-white whitespace-nowrap">${esc(s.name)}<div class="font-mono text-[9px] text-slate-500 font-normal">${esc(s.cat)}</div></td>
+                    <td class="px-2 py-2 font-mono text-[10px] text-cyan font-bold whitespace-nowrap">${esc(s.tag)}</td>
+                    <td class="px-3 py-2 text-amber-200/90 text-[11px]">${esc(s.spec)}</td>
+                    <td class="px-3 py-2 font-mono text-[10.5px] text-slate-300 whitespace-nowrap">${esc(s.stats)}</td>
+                    <td class="px-3 py-2 text-slate-300 text-[11.5px]">${esc(s.scope)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        }
+
+        document.getElementById("sk-search").addEventListener("input", (e) => { skillQuery = e.target.value; paintSkillsTable(); });
+        container.querySelectorAll("[data-sk-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            skillCatFilter = btn.dataset.skCat;
+            container.querySelectorAll("[data-sk-cat]").forEach((b) => b.classList.toggle("is-active", b.dataset.skCat === skillCatFilter));
+            paintSkillsTable();
+          });
+        });
+        container.querySelectorAll("[data-sk-tag]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            skillTagFilter = btn.dataset.skTag;
+            container.querySelectorAll("[data-sk-tag]").forEach((b) => b.classList.toggle("is-active", b.dataset.skTag === skillTagFilter));
+            paintSkillsTable();
+          });
+        });
+
+        paintSkillsTable();
+      }
+
+      function renderLexiconWidget(container) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-gold/40 bg-panel/95 p-5 space-y-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">// PARALLEL DECK LEXICON</div>
+                <h2 class="text-lg font-bold text-white">Scandinavian (Structure) &middot; Korean (Operations) &middot; Greek (ASC)</h2>
+              </div>
+              <input id="lex-search" type="text" value="${esc(lexiconQuery)}" placeholder="Search slang (e.g. hwamul, temjil)..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white focus:border-gold focus:outline-none" />
+            </div>
+            <div id="lex-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+        `;
+
+        function paintLexicon() {
+          const q = lexiconQuery.trim().toLowerCase();
+          const list = DECK_LEXICON.filter((l) => !q || l.term.toLowerCase().includes(q) || l.meaning.toLowerCase().includes(q) || l.tier.toLowerCase().includes(q));
+          const grid = document.getElementById("lex-grid");
+          if (!list.length) {
+            grid.innerHTML = `<div class="col-span-full text-xs font-mono text-slate-500 py-3 text-center">No matching deck terms.</div>`;
+            return;
+          }
+          grid.innerHTML = list.map((l) => `
+            <div class="rounded-lg border border-hair bg-inset p-3 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-sm font-bold text-amber-200">${esc(l.term)}</span>
+                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border border-hair bg-panel text-cyan">${esc(l.tier)}</span>
+              </div>
+              <div class="text-xs text-slate-200 font-medium">${esc(l.meaning)}</div>
+              <div class="text-[11px] text-slate-400 italic">${esc(l.usage)}</div>
+            </div>
+          `).join("");
+        }
+
+        document.getElementById("lex-search").addEventListener("input", (e) => { lexiconQuery = e.target.value; paintLexicon(); });
+        paintLexicon();
+      }
+
+      // =======================================================================
+      // 5. CHAPTER NAVIGATION & RENDERING
+      // =======================================================================
+      function renderSidebar() {
+        const nav = document.getElementById("chapter-nav");
+        nav.innerHTML = CHAPTERS.map((ch, idx) => `
+          <button type="button" data-chap-idx="${idx}" class="chap-btn w-full text-left px-3 py-2.5 rounded-lg border border-transparent hover:border-hair hover:bg-inset transition-all ${idx === activeIndex ? "is-active" : "text-slate-400"}">
+            <div class="font-mono text-[9.5px] ${idx === activeIndex ? "text-cyan" : "text-slate-500"}">MODULE ${ch.num}</div>
+            <div class="text-xs font-semibold ${idx === activeIndex ? "text-white" : "text-slate-300"} leading-snug mt-0.5">${esc(ch.title)}</div>
+          </button>
+        `).join("");
+
+        nav.querySelectorAll("[data-chap-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectChapter(parseInt(btn.dataset.chapIdx, 10));
+            if (window.innerWidth < 1024) {
+              document.getElementById("chapter-sidebar").classList.add("hidden");
+            }
+          });
+        });
+      }
+
+      function selectChapter(idx, updateHash = true) {
+        activeIndex = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+        const ch = CHAPTERS[activeIndex];
+
+        document.getElementById("chap-eyebrow").textContent = ch.eyebrow;
+        document.getElementById("chap-file-tag").textContent = `data/rules/${ch.file}`;
+        document.getElementById("chap-title").textContent = ch.title;
+        document.getElementById("chap-subtitle").textContent = ch.subtitle;
+        document.getElementById("chap-progress").textContent = `Chapter ${activeIndex + 1} of ${CHAPTERS.length}`;
+
+        document.getElementById("btn-prev-chap").disabled = activeIndex === 0;
+        document.getElementById("btn-next-chap").disabled = activeIndex === CHAPTERS.length - 1;
+
+        // Render Markdown content
+        const contentEl = document.getElementById("chapter-content");
+        if (typeof marked !== "undefined" && marked.parse) {
+          contentEl.innerHTML = marked.parse(ch.markdown);
+        } else {
+          contentEl.textContent = ch.markdown;
+        }
+
+        // Interactive Widget
+        const widgetEl = document.getElementById("interactive-widget");
+        if (ch.widget === "transit") {
+          widgetEl.classList.remove("hidden");
+          renderTransitWidget(widgetEl);
+        } else if (ch.widget === "skills") {
+          widgetEl.classList.remove("hidden");
+          renderSkillsWidget(widgetEl);
+        } else if (ch.widget === "lexicon") {
+          widgetEl.classList.remove("hidden");
+          renderLexiconWidget(widgetEl);
+        } else {
+          widgetEl.classList.add("hidden");
+          widgetEl.innerHTML = "";
+        }
+
+        if (updateHash) {
+          history.replaceState(null, "", `#${ch.id}`);
+        }
+        renderSidebar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // =======================================================================
+      // 6. GLOBAL SEARCH, MARKDOWN EXPORT & EXTERNAL MODULE LOADER
+      // =======================================================================
+      function wireEvents() {
+        document.getElementById("btn-prev-chap").addEventListener("click", () => selectChapter(activeIndex - 1));
+        document.getElementById("btn-next-chap").addEventListener("click", () => selectChapter(activeIndex + 1));
+
+        document.getElementById("btn-mobile-chapters").addEventListener("click", () => {
+          document.getElementById("chapter-sidebar").classList.toggle("hidden");
+        });
+
+        // Download Current Chapter as Markdown (.md) for GitHub data/rules/
+        document.getElementById("btn-download-md").addEventListener("click", () => {
+          const ch = CHAPTERS[activeIndex];
+          const blob = new Blob([ch.markdown], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = ch.file;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ${ch.file} — drop into data/rules/ on GitHub to customize.`);
+        });
+
+        // Global Cross-Chapter Search
+        const searchInp = document.getElementById("global-search");
+        const drop = document.getElementById("search-dropdown");
+
+        searchInp.addEventListener("input", () => {
+          const q = searchInp.value.trim().toLowerCase();
+          if (q.length < 2) {
+            drop.classList.add("hidden");
+            return;
+          }
+          const hits = [];
+          CHAPTERS.forEach((ch, idx) => {
+            const hay = (ch.title + " " + ch.subtitle + " " + ch.markdown).toLowerCase();
+            if (hay.includes(q)) {
+              const pos = ch.markdown.toLowerCase().indexOf(q);
+              const snippet = pos >= 0
+                ? ch.markdown.slice(Math.max(0, pos - 30), pos + 80).replace(/[#*`>\n|]/g, " ").trim()
+                : ch.subtitle;
+              hits.push({ idx, num: ch.num, title: ch.title, snippet });
+            }
+          });
+
+          if (!hits.length) {
+            drop.innerHTML = `<div class="px-3 py-2 font-mono text-[11px] text-slate-500">No matches in Field Manual.</div>`;
+          } else {
+            drop.innerHTML = hits.map((h) => `
+              <button type="button" data-hit-idx="${h.idx}" class="w-full text-left px-2.5 py-2 rounded hover:bg-cyan/15 transition-colors">
+                <div class="font-mono text-[10px] text-gold">MODULE ${h.num} &middot; ${esc(h.title)}</div>
+                <div class="text-[11px] text-slate-300 truncate mt-0.5">...${esc(h.snippet)}...</div>
+              </button>
+            `).join("");
+            drop.querySelectorAll("[data-hit-idx]").forEach((b) => {
+              b.addEventListener("click", () => {
+                selectChapter(parseInt(b.dataset.hitIdx, 10));
+                drop.classList.add("hidden");
+                searchInp.value = "";
+              });
+            });
+          }
+          drop.classList.remove("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#global-search") && !e.target.closest("#search-dropdown")) {
+            drop.classList.add("hidden");
+          }
+        });
+      }
+
+      // Attempt to load external Markdown overrides from ./data/rules/<file>
+      async function loadExternalMarkdownModules() {
+        let externalCount = 0;
+        await Promise.all(CHAPTERS.map(async (ch) => {
+          try {
+            const res = await fetch(`./data/rules/${ch.file}`);
+            if (res.ok) {
+              const text = await res.text();
+              if (text && text.trim().length > 20 && !text.trim().startsWith("<!DOCTYPE")) {
+                ch.markdown = text;
+                externalCount++;
+              }
+            }
+          } catch { /* fallback to embedded module */ }
+        }));
+
+        const pill = document.getElementById("manual-source-pill");
+        if (externalCount > 0) {
+          pill.textContent = `LIVE MD (${externalCount}/7)`;
+          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
+        } else {
+          pill.textContent = "EMBEDDED MODULES";
+          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+        }
+      }
+
+      window.onload = async function () {
+        wireEvents();
+        await loadExternalMarkdownModules();
+
+        // Deep-link via URL hash (#05-transit-minigame, etc.)
+        const hashId = (window.location.hash || "").replace(/^#/, "");
+        const hashIdx = CHAPTERS.findIndex((c) => c.id === hashId);
+        selectChapter(hashIdx >= 0 ? hashIdx : 0, false);
+      };
+    })();
+  </script>
+</body>
+</html>
