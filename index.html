@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Command Hub</title>
   <!-- Immediate Legacy Fog-of-War & GM Config Hash Redirect -->
   <script>
     (function () {
@@ -125,13 +126,13 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Character Creator
         </a>
-        <span title="In Development — Online Rules Reference" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
+        <a href="rules.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Field Manual
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-amber-300/80">NEXT</span>
-        </span>
+        </a>
         <span title="Planned — Hull Compendium & 0.5c Calculator" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
           Ships &amp; Transit
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-slate-400">SOON</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-slate-400">NEXT</span>
         </span>
       </nav>
 
@@ -142,6 +143,9 @@
         </a>
         <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[11px] font-semibold">
           Chargen
+        </a>
+        <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[11px] font-semibold">
+          Rules
         </a>
       </div>
     </div>
@@ -162,6 +166,16 @@
         <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase text-gold mb-4">
           <span class="w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#f5b041]"></span>
           <span>ASC SUBSTRATE TERMINAL // DJINN CLUSTER [0.0, 0.0, 0.0] // RULE ONE COMPLIANT</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.1] mb-4">
+          Hard Sci-Fi NASA-Punk Tabletop Sandbox
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-7 max-w-2xl">
+          Chart the 100-system <strong class="text-slate-100">Djinn Cluster</strong>, build blue-collar void crews across four human lineages, and run sub-light 0.5c crossings on the open <strong class="text-slate-100">Cepheus Engine 2d6</strong> chassis—where machines can think, but only humans can act.
+        </p>
+
         <!-- Primary CTAs + Local Campaign & Roster Detection Pills -->
         <div class="flex flex-wrap items-center gap-3">
           <a href="starmap.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg bg-gold text-void font-mono text-sm font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_24px_rgba(245,176,65,0.28)]">
@@ -171,6 +185,11 @@
 
           <a href="chargen.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-100 font-mono text-sm font-bold tracking-wide hover:bg-cyan/25 hover:text-white transition-all shadow-[0_0_20px_rgba(56,189,248,0.18)]">
             <span>Launch Character Creator</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="rules.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-emerald-400/50 bg-emerald-500/10 text-emerald-200 font-mono text-sm font-bold tracking-wide hover:bg-emerald-500/20 hover:text-white transition-all">
+            <span>Open Field Manual</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
@@ -250,6 +269,7 @@
             <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
         </a>
+
         <!-- CARD 2: ACTIVE / LIVE — Lifepath Character Creator -->
         <a href="chargen.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
           <div>
@@ -266,48 +286,49 @@
             </h3>
 
             <p class="text-sm text-slate-300 leading-relaxed mb-5">
-              Build crews across 4 Heritages (<strong class="text-slate-100">Spireborn, Colonist, Void Marine, Voidborn</strong>) with the Origin World Scanner, 0&ndash;3 ARK Index, 6 Careers, and Outfitting Store. Includes GM <code class="text-cyan">#cfg=</code> rule links, <strong class="text-slate-100">.json</strong> save/load, and foldable <strong class="text-slate-100">8.5&Prime; &times; 11&Prime; Landscape PDF</strong> booklets.
+              Build crews across <strong class="text-slate-100">4 Heritages</strong>, the 0&ndash;3 <strong class="text-slate-100">ARK Index</strong>, and 6 four-year careers with Origin World scanning, an Outfitting Store, local roster saves, GM invite links, and <strong class="text-slate-100">8.5&Prime; &times; 11&Prime; foldable booklet PDF</strong> export.
             </p>
           </div>
 
           <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
-            <span class="text-slate-400">Foldable 8.5&times;11 PDF &middot; JSON</span>
+            <span class="text-slate-400">Foldable PDF &middot; JSON Roster</span>
             <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
         </a>
 
-        <!-- CARD 3: NEXT UP — Online Field Manual -->
-        <div class="rounded-xl border border-hair bg-panel/75 p-6 flex flex-col justify-between opacity-95">
+        <!-- CARD 3: ACTIVE / LIVE — Online Field Manual -->
+        <a href="rules.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
-              <span class="font-mono text-xs text-slate-500">MODULE 03 // REFERENCE</span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/50 bg-gold/15 font-mono text-[11px] font-bold text-amber-200">
-                NEXT UP
+              <span class="font-mono text-xs text-slate-400">MODULE 03 // REFERENCE</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
               </span>
             </div>
 
-            <h3 class="text-xl font-bold text-slate-100 mb-2.5">
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
               Online Field Manual
             </h3>
 
-            <p class="text-sm text-slate-400 leading-relaxed mb-5">
-              Simplified table-side rules reference for <span class="text-slate-300">2d6 checks</span>, Rule One Simulated Sentience (SS) diagnostic loops, flexible combat &amp; helm stat-pairings, High-G &amp; vacuum hazards, and the searchable Scandinavian/Korean Deck Lexicon.
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Modular 7-chapter SRD-Lite covering <strong class="text-slate-100">2d6 checks</strong>, Rule One SS diagnostic loops, flexible combat &amp; High-G hazards, an interactive <strong class="text-slate-100">Sub-Light Transit Klaxon Roller</strong>, filterable 35-skill roster, and the Parallel Deck Lexicon.
             </p>
           </div>
 
-          <div class="pt-4 border-t border-hair/60 flex items-center justify-between font-mono text-xs text-slate-500">
-            <span>Markdown SRD-Lite</span>
-            <span>In Development</span>
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">7 Modules &middot; Live Roller</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
-        </div>
+        </a>
 
-        <!-- CARD 4: PLANNED — Ship Registry & Transit Calculator -->
-        <div class="rounded-xl border border-hair bg-panel/65 p-6 flex flex-col justify-between opacity-90">
+        <!-- CARD 4: NEXT UP — Ship Registry & Transit Calculator -->
+        <div class="rounded-xl border border-hair bg-panel/75 p-6 flex flex-col justify-between opacity-95">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
               <span class="font-mono text-xs text-slate-500">MODULE 04 // ASTROGATION</span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800/80 font-mono text-[11px] font-bold text-slate-400">
-                PLANNED
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/50 bg-gold/15 font-mono text-[11px] font-bold text-amber-200">
+                NEXT UP
               </span>
             </div>
 
@@ -369,7 +390,7 @@
         </p>
       </div>
       <div class="font-mono text-[11px] text-slate-500 shrink-0">
-        ARC-HUB // v1.1
+        ARC-HUB // v1.2
       </div>
     </div>
   </footer>
