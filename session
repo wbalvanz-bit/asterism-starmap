@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Live Session Tracker</title>
+
+  <!-- Fonts matching index.html, starmap.html, chargen.html, rules.html, ships.html & lore.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070b12',
+            panel: '#0d1522',
+            inset: '#080e18',
+            hair: '#1e2f4a',
+            gold: '#f59e0b',
+            cyan: '#38bdf8',
+            emerald: '#10b981',
+            crimson: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b12; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Broadcast / Screen-Share Mode (Zoom / Google Meet optimized) */
+    body.broadcast-mode .gm-secret {
+      display: none !important;
+    }
+    body.broadcast-mode .broadcast-hide {
+      display: none !important;
+    }
+    body.broadcast-mode #main-grid {
+      max-width: 1680px;
+    }
+    body.broadcast-mode .crew-card {
+      border-width: 1.5px;
+    }
+
+    /* Alert Condition Borders */
+    .cond-green { border-color: rgba(16, 185, 129, 0.55) !important; }
+    .cond-amber { border-color: rgba(245, 158, 11, 0.75) !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.15); }
+    .cond-red   { border-color: rgba(239, 68, 68, 0.85) !important; box-shadow: 0 0 30px rgba(239, 68, 68, 0.25); }
+
+    @keyframes pulse-alert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-alert { animation: pulse-alert 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & SESSION CONTROL BAR                                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
+          <div class="leading-tight">
+            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
+              ASTERISM RHAPSODY
+            </div>
+            <div class="font-mono text-[9px] tracking-[0.08em] text-cyan">
+              LIVE SESSION TRACKER // GM BRIDGE
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden xl:flex items-center gap-1 font-mono text-[11px] broadcast-hide" aria-label="Primary Navigation">
+          <a href="index.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
+          <a href="starmap.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Star Map</a>
+          <a href="chargen.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">CharGen</a>
+          <a href="rules.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Manual</a>
+          <a href="ships.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Ships</a>
+          <a href="lore.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Lore</a>
+          <a href="session.html" aria-current="page" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Session</a>
+        </nav>
+      </div>
+
+      <!-- Right Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+        <button type="button" id="btn-import-pcs" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors" title="Load one or more character .json files from chargen.html">
+          + Load PC (.json)
+        </button>
+        <input type="file" id="file-import-pcs" accept="application/json,.json" multiple class="hidden" />
+
+        <button type="button" id="btn-sync-roster" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Pull saved characters from local browser roster">
+          Sync Local Roster
+        </button>
+
+        <button type="button" id="btn-export-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-gold text-slate-300 hover:text-amber-200 transition-colors" title="Save entire session state to .json">
+          Save Session
+        </button>
+        <button type="button" id="btn-import-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors" title="Restore a saved session .json">
+          Load Session
+        </button>
+        <input type="file" id="file-import-session" accept="application/json,.json" class="hidden" />
+
+        <!-- Zoom / Google Meet Broadcast Toggle -->
+        <button type="button" id="btn-broadcast-toggle" class="px-3 py-1.5 rounded-md border border-gold/70 bg-gold text-void font-bold hover:bg-amber-400 transition-all shadow-[0_0_16px_rgba(245,158,11,0.28)] flex items-center gap-1.5">
+          <span id="broadcast-dot" class="w-2 h-2 rounded-full bg-void"></span>
+          <span id="broadcast-label">Zoom / Meet Share View</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SINGLE-SCREEN BRIDGE LAYOUT                                      -->
+  <!-- ===================================================================== -->
+  <main id="main-grid" class="max-w-[1520px] mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- 1. TOP TELEMETRY & SHIP STATUS BANNER (ALWAYS VISIBLE ON SHARE)     -->
+    <!-- =================================================================== -->
+    <section id="scene-banner" class="rounded-xl border border-hair bg-panel/95 p-3.5 sm:p-4 shadow-xl transition-all cond-green">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+
+        <!-- Left: Location, Scene & Alert Condition (5 cols) -->
+        <div class="lg:col-span-5 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sel-alert" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-emerald/60 bg-emerald/15 text-emerald-200 focus:outline-none cursor-pointer">
+              <option value="green">CONDITION GREEN // NOMINAL</option>
+              <option value="amber">CONDITION AMBER // CAUTION</option>
+              <option value="red">CONDITION RED // KLAXON</option>
+            </select>
+            <span class="font-mono text-[10px] text-slate-400">CALENDAR:</span>
+            <input id="inp-cal-date" type="text" value="2418.4 // Shift 02" class="w-36 px-2 py-0.5 rounded border border-hair bg-inset font-mono text-[11px] font-bold text-amber-200 focus:border-gold focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="inp-location" type="text" value="Shams (GP-01) — Blue Zone // Vane Line Approach" class="w-full px-2.5 py-1 rounded-lg border border-transparent hover:border-hair focus:border-cyan bg-transparent focus:bg-inset text-base sm:text-lg font-bold text-white focus:outline-none transition-colors" placeholder="Current Star System & Orbital Zone..." />
+          </div>
+        </div>
+
+        <!-- Middle: Active Vessel Telemetry (5 cols) -->
+        <div class="lg:col-span-5 rounded-lg border border-hair bg-inset/90 p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200 uppercase shrink-0">VESSEL</span>
+              <input id="inp-ship-name" type="text" value="Vane-Runner System Cutter" class="bg-transparent font-bold text-xs sm:text-sm text-white focus:outline-none border-b border-transparent focus:border-cyan truncate w-48 sm:w-56" />
+            </div>
+            <select id="sel-ship-preset" class="broadcast-hide px-2 py-0.5 rounded border border-hair bg-panel font-mono text-[9.5px] text-slate-300 focus:outline-none">
+              <option value="">Load Hull...</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 font-mono text-[10px]">
+            <!-- Hull Integrity -->
+            <div class="rounded border border-hair bg-panel px-2 py-1 text-center">
+              <div class="text-[8.5px] text-slate-500 uppercase">Hull</div>
+              <div class="flex items-center justify-center gap-1 mt-0.5">
+                <button type="button" data-ship-adj="hull|-1" class="text-slate-400 hover:text-red-300 font-bold px-1">-</button>
+                <span id="ship-hull-val" class="font-bold text-emerald-300">12/12</span>
+                <button type="button" data-ship-adj="hull|1" class="text-slate-400 hover:text-emerald-300 font-bold px-1">+</button>
+              </div>
+            </div>
+            <!-- Burn-Days -->
+            <div class="rounded border border-hair bg-panel px-2 py-1 text-center">
+              <div class="text-[8.5px] text-slate-500 uppercase">Burn-Days</div>
+              <div class="flex items-center justify-center gap-1 mt-0.5">
+                <button type="button" data-ship-adj="burn|-1" class="text-slate-400 hover:text-red-300 font-bold px-1">-</button>
+                <span id="ship-burn-val" class="font-bold text-cyan">15d</span>
+                <button type="button" data-ship-adj="burn|1" class="text-slate-400 hover:text-emerald-300 font-bold px-1">+</button>
+              </div>
+            </div>
+            <!-- Spark Cells -->
+            <div class="rounded border border-hair bg-panel px-2 py-1 text-center">
+              <div class="text-[8.5px] text-slate-500 uppercase">Bulkot</div>
+              <div class="flex items-center justify-center gap-1 mt-0.5">
+                <button type="button" data-ship-adj="spark|-1" class="text-slate-400 hover:text-red-300 font-bold px-1">-</button>
+                <span id="ship-spark-val" class="font-bold text-amber-200">2</span>
+                <button type="button" data-ship-adj="spark|1" class="text-slate-400 hover:text-emerald-300 font-bold px-1">+</button>
+              </div>
+            </div>
+            <!-- Downtime Weeks Owed -->
+            <div class="rounded border border-hair bg-panel px-2 py-1 text-center">
+              <div class="text-[8.5px] text-slate-500 uppercase">Downtime</div>
+              <div class="flex items-center justify-center gap-1 mt-0.5">
+                <button type="button" data-ship-adj="downtime|-1" class="text-slate-400 hover:text-emerald-300 font-bold px-1">-</button>
+                <span id="ship-dt-val" class="font-bold text-slate-200">0w</span>
+                <button type="button" data-ship-adj="downtime|1" class="text-slate-400 hover:text-red-300 font-bold px-1">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Table Dice Broadcast Readout (2 cols) -->
+        <div class="lg:col-span-2 rounded-lg border border-gold/40 bg-inset/90 p-2.5 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between font-mono text-[9.5px]">
+            <span class="text-gold font-bold uppercase">LIVE 2D6</span>
+            <button type="button" id="btn-quick-2d6" class="px-2 py-0.5 rounded bg-gold/20 border border-gold/60 text-amber-200 hover:bg-gold/35 font-bold">Roll 2d6</button>
+          </div>
+          <div id="live-roll-display" class="font-mono text-xs text-slate-300 leading-tight">
+            Ready — 8+ Target
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. MAIN WORKSPACE: CREW TELEMETRY GRID + SIDEBAR                    -->
+    <!-- =================================================================== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT/MAIN: CREW VITALS GRID (9 COLS, expands to 12 if no sidebar) -->
+      <section class="xl:col-span-9 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-cyan">// ACTIVE CREW TELEMETRY (<span id="crew-count">0</span>)</h1>
+            <span class="font-mono text-[10px] text-slate-500 hidden sm:inline">STR / DEX / END Wound Pool · Suit O₂ · Radiation · Conditions</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-[10px] broadcast-hide">
+            <button type="button" id="btn-add-sample-crew" class="px-2.5 py-1 rounded border border-hair bg-panel text-slate-300 hover:border-cyan hover:text-white">Load Demo Crew</button>
+            <button type="button" id="btn-tick-o2" class="px-2.5 py-1 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">-1h Suit O₂ (All Sealed)</button>
+            <button type="button" id="btn-heal-all" class="px-2.5 py-1 rounded border border-emerald/50 bg-emerald/10 text-emerald-200 hover:bg-emerald/20">Full Recovery (All)</button>
+          </div>
+        </div>
+
+        <!-- Crew Cards Grid -->
+        <div id="crew-grid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- RIGHT: TURN ORDER / HOSTILES & PRIVATE GM PANEL (3 COLS) -->
+      <aside class="xl:col-span-3 space-y-4">
+
+        <!-- Initiative / Combat & Hostiles Tracker (Visible on Zoom/Meet!) -->
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-hair pb-2">
+            <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// TURN ORDER &amp; CONTACTS</span>
+            <button type="button" id="btn-roll-init" class="font-mono text-[9.5px] px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 hover:bg-gold/25">Roll Init</button>
+          </div>
+
+          <div id="init-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+
+          <!-- Quick Add Hostile / NPC (GM Controls) -->
+          <div class="broadcast-hide pt-2 border-t border-hair space-y-2">
+            <div class="font-mono text-[9.5px] uppercase text-slate-400">Quick-Add Contact / Hostile</div>
+            <div class="grid grid-cols-2 gap-1.5 font-mono text-[9.5px]">
+              <button type="button" data-add-npc="blackflag" class="px-2 py-1.5 rounded border border-crimson/40 bg-crimson/10 text-red-200 hover:bg-crimson/20">+ Blackflag Raider</button>
+              <button type="button" data-add-npc="nephilim" class="px-2 py-1.5 rounded border border-violet-400/40 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20">+ Nephilim (0.01G)</button>
+              <button type="button" data-add-npc="marine" class="px-2 py-1.5 rounded border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20">+ ODF Marine</button>
+              <button type="button" data-add-npc="custom" class="px-2 py-1.5 rounded border border-hair bg-inset text-slate-300 hover:border-cyan">+ Custom NPC</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIVATE GM NOTES & QUICK TOOLS (AUTOMATICALLY HIDDEN IN ZOOM/MEET BROADCAST MODE) -->
+        <div class="gm-secret rounded-xl border border-crimson/40 bg-panel/95 p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-hair pb-2">
+            <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-red-300">// GM EYES ONLY</span>
+            <span class="font-mono text-[9px] text-slate-500">HIDDEN IN SHARE VIEW</span>
+          </div>
+
+          <!-- Quick 2d6 Check with DM -->
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            <span class="text-[10px] text-slate-400">DM:</span>
+            <input id="gm-roll-dm" type="number" value="0" min="-6" max="8" class="w-14 px-2 py-1 rounded border border-hair bg-inset text-white text-center" />
+            <button type="button" id="btn-gm-roll" class="flex-1 px-2.5 py-1 rounded border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25 font-bold">Roll 2d6 + DM</button>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[9.5px] uppercase text-slate-400 mb-1" for="gm-notes">Private Session Notes &amp; Secrets</label>
+            <textarea id="gm-notes" rows="6" placeholder="Hidden ambush timers, Blackflag transponder codes, secret NPC motives... (Auto-hidden when you toggle Zoom/Meet Share View!)" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-xs text-slate-200 focus:border-crimson focus:outline-none leading-relaxed"></textarea>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- APPLY DAMAGE MODAL (Cepheus Armor Mitigation + END -> STR/DEX)        -->
+  <!-- ===================================================================== -->
+  <div id="dmg-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-xl border border-crimson/60 bg-panel p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-hair pb-2">
+        <h3 class="font-mono text-xs font-bold uppercase text-red-300">// Apply Incoming Hit</h3>
+        <button type="button" id="btn-close-dmg" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="dmg-target-label" class="text-sm font-bold text-white">Target</div>
+      <div class="space-y-3 font-mono text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1" for="dmg-raw">Raw Damage</label>
+            <input id="dmg-raw" type="number" min="0" value="10" class="w-full px-3 py-1.5 rounded border border-hair bg-inset text-white text-base font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1" for="dmg-ap">Weapon AP</label>
+            <input id="dmg-ap" type="number" min="0" value="0" class="w-full px-3 py-1.5 rounded border border-hair bg-inset text-white text-base font-bold" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input type="checkbox" id="dmg-ignore-armor" class="accent-crimson" />
+          Bypass Armor (Radiation / Vacuum / G-Stress)
+        </label>
+        <div id="dmg-preview" class="rounded border border-hair bg-inset p-2.5 text-[11px] text-amber-200"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-hair font-mono text-xs">
+        <button type="button" id="btn-cancel-dmg" class="px-3 py-1.5 rounded border border-hair bg-inset text-slate-300">Cancel</button>
+        <button type="button" id="btn-confirm-dmg" class="px-4 py-1.5 rounded bg-crimson text-white font-bold hover:bg-red-500">Apply Damage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CHARACTER DETAILS INSPECTOR MODAL (Skills & Gear Quick-Look)          -->
+  <!-- ===================================================================== -->
+  <div id="inspect-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-xl border border-cyan/50 bg-panel p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-hair pb-2">
+        <h3 id="insp-title" class="font-mono text-sm font-bold uppercase text-cyan">Personnel Dossier</h3>
+        <button type="button" id="btn-close-insp" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="insp-body" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. CONSTANTS & STORAGE KEYS
+      // =======================================================================
+      const SESSION_KEY = "asterism_rhapsody_session_v1";
+      const ROSTER_KEY = "asterism_rhapsody_roster_v1";
+      const FLEET_KEY = "asterism_rhapsody_fleet_v1";
+
+      const HERITAGE_DEFAULTS = {
+        spireborn:   { name: "Spireborn",   mods: { SOC: 1, EDU: 1, END: -1 }, natArmor: 0 },
+        colonist:    { name: "Colonist",    mods: { END: 1, SOC: -1 },          natArmor: 0 },
+        void_marine: { name: "Void Marine", mods: { END: 1, STR: 1, DEX: -1 },  natArmor: 0 },
+        voidborn:    { name: "Voidborn",    mods: { DEX: 1, STR: -1, SOC: -1 }, natArmor: 2 }
+      };
+
+      const CANON_SHIPS = [
+        { name: "ASC-SKIM Utility Shuttle", hull: 6, burn: 6, spark: 0 },
+        { name: "Vane-Runner System Cutter", hull: 12, burn: 15, spark: 0 },
+        { name: "Outrider Escort Cutter", hull: 16, burn: 18, spark: 4 },
+        { name: "Logistics Clan Carrier Spine", hull: 40, burn: 22, spark: 12 },
+        { name: "Cairn-Class Pioneer Seed-Carrier", hull: 36, burn: 20, spark: 4 }
+      ];
+
+      const CONDITION_TAGS = [
+        { id: "sealed", label: "Suit Sealed" },
+        { id: "zero_g", label: "0G" },
+        { id: "high_g", label: "3G+ Burn" },
+        { id: "gelpod", label: "Gel-Pod" },
+        { id: "juice",  label: "Vasc-Juice" },
+        { id: "stasis", label: "Stasis" }
+      ];
+
+      // =======================================================================
+      // 2. SESSION STATE
+      // =======================================================================
+      let state = {
+        broadcastMode: false,
+        alert: "green",
+        calDate: "2418.4 // Shift 02",
+        location: "Shams (GP-01) — Blue Zone // Vane Line Approach",
+        ship: { name: "Vane-Runner System Cutter", hull: 12, maxHull: 12, burn: 15, spark: 2, downtime: 0 },
+        crew: [],
+        contacts: [], // Initiative / NPCs: { id, name, init, hp, maxHp, isPc, pcId, note }
+        gmNotes: ""
+      };
+
+      let dmgTargetId = null;
+
+      // =======================================================================
+      // 3. HELPERS & CEPHEUS MATH
+      // =======================================================================
+      const d6 = () => Math.floor(Math.random() * 6) + 1;
+      const roll2d6 = () => d6() + d6();
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      function statDM(val) {
+        if (val <= 0) return -3;
+        if (val <= 2) return -2;
+        if (val <= 5) return -1;
+        if (val <= 8) return 0;
+        if (val <= 11) return 1;
+        return 2;
+      }
+
+      function fmtDM(n) {
+        return n >= 0 ? `+${n}` : `${n}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2800);
+      }
+
+      function saveSession() {
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(state));
+        } catch { /* ignore */ }
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = Object.assign(state, parsed);
+            }
+          }
+        } catch { /* ignore */ }
+      }
+
+      // =======================================================================
+      // 4. CONVERT CHARGEN JSON -> LIVE CREW TRACKER ENTRY
+      // =======================================================================
+      function computeMaxStatsFromChargen(raw) {
+        const hInfo = HERITAGE_DEFAULTS[raw.heritageId] || HERITAGE_DEFAULTS.colonist;
+        const base = raw.baseStats || { STR: 7, DEX: 7, END: 7, INT: 7, EDU: 7, SOC: 7 };
+        const bonuses = raw.statBonuses || {};
+        const mods = Object.assign({}, hInfo.mods);
+
+        // Apply Colonist origin world gravity/MAG overrides if present
+        if (raw.heritageId === "colonist" && raw.originWorldObj && raw.originWorldObj.spheres) {
+          const sp = raw.originWorldObj.spheres;
+          const wMods = {};
+          let grav = false;
+          if (sp.LIT >= 9) { wMods.STR = 1; wMods.DEX = -1; grav = true; }
+          else if (sp.LIT <= 5) { wMods.DEX = 1; wMods.STR = -1; grav = true; }
+          if (sp.MAG <= 2) { wMods.END = 1; if (!grav) wMods.SOC = -1; }
+          if (Object.keys(wMods).length) {
+            Object.keys(mods).forEach((k) => delete mods[k]);
+            Object.assign(mods, wMods);
+          }
+        }
+
+        const out = {};
+        ["STR", "DEX", "END", "INT", "EDU", "SOC"].forEach((st) => {
+          const startVal = Math.max(3, Math.min(11, (Number(base[st]) || 7) + (mods[st] || 0)));
+          out[st] = Math.max(1, Math.min(15, startVal + (Number(bonuses[st]) || 0)));
+        });
+        return out;
+      }
+
+      function convertChargenToCrewMember(raw) {
+        const hInfo = HERITAGE_DEFAULTS[raw.heritageId] || { name: raw.heritageId || "Spacer", natArmor: 0 };
+        const maxStats = raw.maxStats ? Object.assign({}, raw.maxStats) : computeMaxStatsFromChargen(raw);
+
+        // Find best suit armor & O2 hours from gear
+        let suitArmor = 0;
+        let suitName = "None";
+        let maxO2 = 12;
+        const weapons = [];
+        const gearList = Array.isArray(raw.gear) ? raw.gear : [];
+
+        gearList.forEach((g) => {
+          if (g && g.armor && Number(g.armor) > suitArmor) {
+            suitArmor = Number(g.armor);
+            suitName = g.name || "Hard-Suit";
+            if (g.o2) {
+              const m = String(g.o2).match(/(\d+)/);
+              if (m) maxO2 = parseInt(m[1], 10);
+            }
+          }
+          if (g && g.dmg) {
+            weapons.push(`${g.name} (${g.dmg})`);
+          }
+        });
+
+        const ark = raw.ark || { A: 1, R: 1, K: 1 };
+        const skills = Object.assign({}, raw.skills || {});
+
+        return {
+          id: raw.id || ("pc_" + Math.random().toString(36).slice(2, 8)),
+          name: raw.name || "Unnamed Crew",
+          callsign: raw.callsign || "",
+          heritageId: raw.heritageId || "colonist",
+          heritageName: hInfo.name,
+          homeworld: raw.homeworld || "Unknown",
+          arkStamp: `A.${ark.A}/R.${ark.R}/K.${ark.K}`,
+          maxStats,
+          curStats: { STR: maxStats.STR, DEX: maxStats.DEX, END: maxStats.END },
+          natArmor: hInfo.natArmor || 0,
+          suitArmor,
+          suitName,
+          o2: maxO2,
+          maxO2,
+          rads: 0,
+          conditions: suitArmor > 0 ? ["sealed"] : [],
+          skills,
+          weapons,
+          gear: gearList,
+          credits: raw.credits || 0,
+          notes: raw.notes || ""
+        };
+      }
+
+      function getEffectiveArmor(pc) {
+        return Math.max(pc.natArmor || 0, pc.suitArmor || 0);
+      }
+
+      function getWoundStatus(pc) {
+        const s = pc.curStats.STR;
+        const d = pc.curStats.DEX;
+        const e = pc.curStats.END;
+        const zeroCount = (s <= 0 ? 1 : 0) + (d <= 0 ? 1 : 0) + (e <= 0 ? 1 : 0);
+        const dmgCount = (s < pc.maxStats.STR ? 1 : 0) + (d < pc.maxStats.DEX ? 1 : 0) + (e < pc.maxStats.END ? 1 : 0);
+
+        if (zeroCount >= 3) return { label: "FLATLINE", cls: "border-crimson bg-crimson/25 text-red-200 pulse-alert" };
+        if (zeroCount >= 2) return { label: "UNCONSCIOUS", cls: "border-crimson/70 bg-crimson/20 text-red-200" };
+        if (dmgCount === 3 || zeroCount === 1) return { label: "SERIOUSLY WOUNDED", cls: "border-gold bg-gold/20 text-amber-200" };
+        if (dmgCount > 0) return { label: "WOUNDED", cls: "border-amber-400/50 bg-amber-500/10 text-amber-200" };
+        return { label: "NOMINAL", cls: "border-emerald/50 bg-emerald/15 text-emerald-300" };
+      }
+
+      // =======================================================================
+      // 5. RENDERING
+      // =======================================================================
+      function renderSceneBanner() {
+        const banner = document.getElementById("scene-banner");
+        banner.classList.remove("cond-green", "cond-amber", "cond-red");
+        banner.classList.add(`cond-${state.alert}`);
+
+        const selAlert = document.getElementById("sel-alert");
+        selAlert.value = state.alert;
+        selAlert.className = state.alert === "red"
+          ? "px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-crimson bg-crimson/20 text-red-200 focus:outline-none cursor-pointer pulse-alert"
+          : state.alert === "amber"
+            ? "px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-gold bg-gold/20 text-amber-200 focus:outline-none cursor-pointer"
+            : "px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-emerald/60 bg-emerald/15 text-emerald-200 focus:outline-none cursor-pointer";
+
+        document.getElementById("inp-cal-date").value = state.calDate;
+        document.getElementById("inp-location").value = state.location;
+        document.getElementById("inp-ship-name").value = state.ship.name;
+
+        const hullEl = document.getElementById("ship-hull-val");
+        hullEl.textContent = `${state.ship.hull}/${state.ship.maxHull}`;
+        hullEl.className = state.ship.hull <= state.ship.maxHull * 0.35 ? "font-bold text-red-400" : state.ship.hull < state.ship.maxHull ? "font-bold text-amber-300" : "font-bold text-emerald-300";
+
+        document.getElementById("ship-burn-val").textContent = `${state.ship.burn}d`;
+        document.getElementById("ship-spark-val").textContent = String(state.ship.spark);
+        const dtEl = document.getElementById("ship-dt-val");
+        dtEl.textContent = `${state.ship.downtime}w`;
+        dtEl.className = state.ship.downtime > 0 ? "font-bold text-red-300" : "font-bold text-slate-200";
+      }
+
+      function renderCrewGrid() {
+        document.getElementById("crew-count").textContent = String(state.crew.length);
+        const grid = document.getElementById("crew-grid");
+
+        if (!state.crew.length) {
+          grid.innerHTML = `
+            <div class="col-span-full rounded-xl border border-dashed border-hair bg-panel/70 p-10 text-center space-y-3">
+              <div class="font-mono text-sm font-bold text-cyan">NO CREW LOADED ON BRIDGE</div>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">
+                Click <strong>+ Load PC (.json)</strong> to drop in your players' exported character sheets from <code>chargen.html</code>, click <strong>Sync Local Roster</strong>, or load a sample crew to test the layout.
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 font-mono text-xs pt-1">
+                <button type="button" id="btn-empty-import" class="px-4 py-2 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">+ Load PC JSON Files</button>
+                <button type="button" id="btn-empty-demo" class="px-4 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25">Load 3-Person Demo Crew</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("btn-empty-import").addEventListener("click", () => document.getElementById("file-import-pcs").click());
+          document.getElementById("btn-empty-demo").addEventListener("click", loadDemoCrew);
+          return;
+        }
+
+        grid.innerHTML = state.crew.map((pc) => {
+          const status = getWoundStatus(pc);
+          const effArmor = getEffectiveArmor(pc);
+          const o2Pct = Math.max(0, Math.min(100, (pc.o2 / Math.max(1, pc.maxO2)) * 100));
+          const o2Color = o2Pct <= 25 ? "bg-crimson" : o2Pct <= 50 ? "bg-gold" : "bg-cyan";
+
+          const topSkills = Object.entries(pc.skills || {})
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([k, v]) => `<span class="px-1.5 py-0.5 rounded bg-inset border border-hair text-slate-300">${esc(k)} <strong class="text-cyan">${v}</strong></span>`)
+            .join("");
+
+          const statBar = (st) => {
+            const cur = pc.curStats[st];
+            const max = pc.maxStats[st];
+            const pct = Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100));
+            const dm = statDM(cur);
+            const barCol = cur <= 0 ? "bg-crimson" : pct <= 45 ? "bg-crimson" : pct < 100 ? "bg-gold" : "bg-emerald";
+            return `
+              <div class="rounded-lg border border-hair bg-inset p-2 space-y-1">
+                <div class="flex items-center justify-between font-mono">
+                  <span class="text-[10px] font-bold text-slate-400">${st}</span>
+                  <span class="text-[10px] font-bold ${dm > 0 ? "text-emerald-300" : dm < 0 ? "text-red-300" : "text-slate-400"}">DM ${fmtDM(dm)}</span>
+                </div>
+                <div class="flex items-center justify-between font-mono">
+                  <button type="button" data-stat-adj="${esc(pc.id)}|${st}|-1" class="w-5 h-5 rounded border border-hair bg-panel text-slate-300 hover:border-crimson hover:text-red-300 leading-none">-</button>
+                  <span class="text-base font-bold ${cur <= 0 ? "text-red-400" : "text-white"}">${cur}<span class="text-[10px] text-slate-500">/${max}</span></span>
+                  <button type="button" data-stat-adj="${esc(pc.id)}|${st}|1" class="w-5 h-5 rounded border border-hair bg-panel text-slate-300 hover:border-emerald hover:text-emerald-300 leading-none">+</button>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-panel overflow-hidden">
+                  <div class="h-full ${barCol} transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          };
+
+          const radPips = [1, 2, 3, 4, 5, 6].map((n) => `
+            <span class="w-2.5 h-2.5 rounded-sm border ${pc.rads >= n ? "bg-amber-400 border-amber-300 shadow-[0_0_6px_#f59e0b]" : "bg-panel border-hair"}"></span>
+          `).join("");
+
+          return `
+            <div class="crew-card rounded-xl border border-hair bg-panel/95 p-4 space-y-3 shadow-xl flex flex-col justify-between">
+              <!-- Card Header -->
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-base sm:text-lg font-bold text-white truncate">${esc(pc.name)}</h2>
+                      ${pc.callsign ? `<span class="font-mono text-[10px] text-amber-200/90 shrink-0">"${esc(pc.callsign)}"</span>` : ""}
+                    </div>
+                    <div class="font-mono text-[10px] text-slate-400 truncate">
+                      ${esc(pc.heritageName)} &middot; <span class="text-cyan">${esc(pc.arkStamp)}</span> &middot; Armor <strong class="text-emerald-300">${effArmor}</strong>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded border shrink-0 ${status.cls}">${status.label}</span>
+                </div>
+
+                <!-- Physical Wound Pool (STR / DEX / END) -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                  ${statBar("STR")}
+                  ${statBar("DEX")}
+                  ${statBar("END")}
+                </div>
+
+                <!-- Mental Stats Mini-Row + Hit Button -->
+                <div class="flex items-center justify-between gap-2 pt-0.5 font-mono text-[10px]">
+                  <div class="flex items-center gap-2 text-slate-400">
+                    <span>INT <strong class="text-slate-200">${pc.maxStats.INT}</strong>(${fmtDM(statDM(pc.maxStats.INT))})</span>
+                    <span>EDU <strong class="text-slate-200">${pc.maxStats.EDU}</strong>(${fmtDM(statDM(pc.maxStats.EDU))})</span>
+                    <span>SOC <strong class="text-slate-200">${pc.maxStats.SOC}</strong>(${fmtDM(statDM(pc.maxStats.SOC))})</span>
+                  </div>
+                  <button type="button" data-open-dmg="${esc(pc.id)}" class="px-2.5 py-1 rounded border border-crimson/60 bg-crimson/15 text-red-200 hover:bg-crimson/30 font-bold transition-colors">
+                    Hit / Dmg
+                  </button>
+                </div>
+
+                <!-- Suit O2 & Radiation Gauges -->
+                <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
+                  <div class="rounded-lg border border-hair bg-inset p-2 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-slate-400">SUIT O₂</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-o2-adj="${esc(pc.id)}|-1" class="text-slate-400 hover:text-red-300 px-1">-</button>
+                        <strong class="text-cyan">${pc.o2}/${pc.maxO2}h</strong>
+                        <button type="button" data-o2-adj="${esc(pc.id)}|1" class="text-slate-400 hover:text-emerald-300 px-1">+</button>
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-panel overflow-hidden">
+                      <div class="h-full ${o2Color} transition-all" style="width:${o2Pct}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-lg border border-hair bg-inset p-2 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-slate-400">RAD TICKS</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-rad-adj="${esc(pc.id)}|-1" class="text-slate-400 hover:text-emerald-300 px-1">-</button>
+                        <strong class="${pc.rads >= 3 ? "text-red-300" : "text-amber-200"}">${pc.rads}/6</strong>
+                        <button type="button" data-rad-adj="${esc(pc.id)}|1" class="text-slate-400 hover:text-red-300 px-1">+</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 pt-0.5">${radPips}</div>
+                  </div>
+                </div>
+
+                <!-- Condition Toggle Chips -->
+                <div class="flex flex-wrap gap-1 pt-1 font-mono text-[9.5px]">
+                  ${CONDITION_TAGS.map((t) => {
+                    const on = (pc.conditions || []).includes(t.id);
+                    return `<button type="button" data-cond-toggle="${esc(pc.id)}|${t.id}" class="px-2 py-0.5 rounded border transition-colors ${on ? "border-cyan bg-cyan/20 text-sky-100 font-bold" : "border-hair bg-inset text-slate-500 hover:text-slate-300"}">${esc(t.label)}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+
+              <!-- Footer: Top Skills, Weapon & Actions -->
+              <div class="pt-2.5 border-t border-hair/80 space-y-1.5">
+                ${topSkills ? `<div class="flex flex-wrap gap-1 font-mono text-[9.5px]">${topSkills}</div>` : ""}
+                <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                  <span class="text-slate-400 truncate">${pc.weapons && pc.weapons.length ? esc(pc.weapons[0]) : "Unarmed"}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-inspect-pc="${esc(pc.id)}" class="px-2 py-0.5 rounded border border-hair bg-inset text-cyan hover:border-cyan">Dossier</button>
+                    <button type="button" data-remove-pc="${esc(pc.id)}" class="broadcast-hide px-1.5 py-0.5 rounded border border-hair bg-inset text-slate-500 hover:border-crimson hover:text-red-300">&times;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        wireCrewCardEvents();
+      }
+
+      function renderInitiativeList() {
+        const wrap = document.getElementById("init-list");
+        const sorted = state.contacts.slice().sort((a, b) => (b.init || 0) - (a.init || 0));
+
+        if (!sorted.length) {
+          wrap.innerHTML = `<div class="text-center font-mono text-[10.5px] text-slate-500 py-3">Click <strong>Roll Init</strong> or add hostiles below.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = sorted.map((c) => `
+          <div class="rounded-lg border ${c.isPc ? "border-cyan/40 bg-inset" : "border-crimson/40 bg-crimson/5"} px-2.5 py-1.5 flex items-center justify-between gap-2 font-mono text-xs">
+            <div class="min-w-0">
+              <div class="font-bold ${c.isPc ? "text-white" : "text-red-200"} truncate">${esc(c.name)}</div>
+              ${!c.isPc ? `
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                  <span>HP:</span>
+                  <button type="button" data-npc-hp="${esc(c.id)}|-1" class="px-1 rounded bg-panel text-red-300">-</button>
+                  <strong class="${c.hp <= 0 ? "text-red-400" : "text-amber-200"}">${c.hp}/${c.maxHp}</strong>
+                  <button type="button" data-npc-hp="${esc(c.id)}|1" class="px-1 rounded bg-panel text-emerald-300">+</button>
+                  ${c.note ? `<span class="text-[9px] text-slate-500 truncate">· ${esc(c.note)}</span>` : ""}
+                </div>
+              ` : `<div class="text-[9.5px] text-cyan">Active Crew</div>`}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded bg-panel border border-hair text-gold font-bold">${c.init}</span>
+              <button type="button" data-del-contact="${esc(c.id)}" class="broadcast-hide text-slate-500 hover:text-red-300">&times;</button>
+            </div>
+          </div>
+        `).join("");
+
+        wrap.querySelectorAll("[data-npc-hp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, d] = btn.dataset.npcHp.split("|");
+            const c = state.contacts.find((x) => x.id === id);
+            if (c) {
+              c.hp = Math.max(0, Math.min(c.maxHp, c.hp + parseInt(d, 10)));
+              saveSession();
+              renderInitiativeList();
+            }
+          });
+        });
+
+        wrap.querySelectorAll("[data-del-contact]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.contacts = state.contacts.filter((x) => x.id !== btn.dataset.delContact);
+            saveSession();
+            renderInitiativeList();
+          });
+        });
+      }
+
+      function syncBroadcastUI() {
+        document.body.classList.toggle("broadcast-mode", state.broadcastMode);
+        const btn = document.getElementById("btn-broadcast-toggle");
+        const lbl = document.getElementById("broadcast-label");
+        const dot = document.getElementById("broadcast-dot");
+        if (state.broadcastMode) {
+          lbl.textContent = "Exit Share View (GM Mode)";
+          btn.className = "px-3 py-1.5 rounded-md border border-crimson bg-crimson/20 text-red-200 font-bold hover:bg-crimson/35 transition-all flex items-center gap-1.5";
+          dot.className = "w-2 h-2 rounded-full bg-red-400 pulse-alert";
+        } else {
+          lbl.textContent = "Zoom / Meet Share View";
+          btn.className = "px-3 py-1.5 rounded-md border border-gold/70 bg-gold text-void font-bold hover:bg-amber-400 transition-all shadow-[0_0_16px_rgba(245,158,11,0.28)] flex items-center gap-1.5";
+          dot.className = "w-2 h-2 rounded-full bg-void";
+        }
+      }
+
+      function renderAll() {
+        syncBroadcastUI();
+        renderSceneBanner();
+        renderCrewGrid();
+        renderInitiativeList();
+        document.getElementById("gm-notes").value = state.gmNotes || "";
+      }
+
+      // =======================================================================
+      // 6. INTERACTION HANDLERS & DAMAGE ENGINE
+      // =======================================================================
+      function wireCrewCardEvents() {
+        document.querySelectorAll("[data-stat-adj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, st, d] = btn.dataset.statAdj.split("|");
+            const pc = state.crew.find((x) => x.id === id);
+            if (!pc) return;
+            pc.curStats[st] = Math.max(0, Math.min(pc.maxStats[st], pc.curStats[st] + parseInt(d, 10)));
+            saveSession();
+            renderCrewGrid();
+          });
+        });
+
+        document.querySelectorAll("[data-o2-adj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, d] = btn.dataset.o2Adj.split("|");
+            const pc = state.crew.find((x) => x.id === id);
+            if (!pc) return;
+            pc.o2 = Math.max(0, Math.min(pc.maxO2, pc.o2 + parseInt(d, 10)));
+            saveSession();
+            renderCrewGrid();
+          });
+        });
+
+        document.querySelectorAll("[data-rad-adj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, d] = btn.dataset.radAdj.split("|");
+            const pc = state.crew.find((x) => x.id === id);
+            if (!pc) return;
+            pc.rads = Math.max(0, Math.min(6, pc.rads + parseInt(d, 10)));
+            saveSession();
+            renderCrewGrid();
+          });
+        });
+
+        document.querySelectorAll("[data-cond-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, tag] = btn.dataset.condToggle.split("|");
+            const pc = state.crew.find((x) => x.id === id);
+            if (!pc) return;
+            if (!Array.isArray(pc.conditions)) pc.conditions = [];
+            const idx = pc.conditions.indexOf(tag);
+            if (idx >= 0) pc.conditions.splice(idx, 1);
+            else pc.conditions.push(tag);
+            saveSession();
+            renderCrewGrid();
+          });
+        });
+
+        document.querySelectorAll("[data-open-dmg]").forEach((btn) => {
+          btn.addEventListener("click", () => openDamageModal(btn.dataset.openDmg));
+        });
+
+        document.querySelectorAll("[data-inspect-pc]").forEach((btn) => {
+          btn.addEventListener("click", () => openInspectModal(btn.dataset.inspectPc));
+        });
+
+        document.querySelectorAll("[data-remove-pc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.removePc;
+            state.crew = state.crew.filter((x) => x.id !== id);
+            state.contacts = state.contacts.filter((x) => x.pcId !== id);
+            saveSession();
+            renderAll();
+            showToast("Removed character from active bridge.");
+          });
+        });
+      }
+
+      function openDamageModal(pcId) {
+        const pc = state.crew.find((x) => x.id === pcId);
+        if (!pc) return;
+        dmgTargetId = pcId;
+        document.getElementById("dmg-target-label").textContent = `${pc.name} (Armor ${getEffectiveArmor(pc)} · END ${pc.curStats.END} / STR ${pc.curStats.STR} / DEX ${pc.curStats.DEX})`;
+        document.getElementById("dmg-raw").value = 10;
+        document.getElementById("dmg-ap").value = 0;
+        document.getElementById("dmg-ignore-armor").checked = false;
+        updateDamagePreview();
+        document.getElementById("dmg-modal").classList.remove("hidden");
+      }
+
+      function updateDamagePreview() {
+        const pc = state.crew.find((x) => x.id === dmgTargetId);
+        if (!pc) return;
+        const raw = Math.max(0, parseInt(document.getElementById("dmg-raw").value, 10) || 0);
+        const ap = Math.max(0, parseInt(document.getElementById("dmg-ap").value, 10) || 0);
+        const bypass = document.getElementById("dmg-ignore-armor").checked;
+        const effArmor = bypass ? 0 : Math.max(0, getEffectiveArmor(pc) - ap);
+        const net = Math.max(0, raw - effArmor);
+        document.getElementById("dmg-preview").textContent = `Effective Armor: ${effArmor} -> Net Wound Pool Damage: ${net} pts (applies to END first, then STR/DEX).`;
+      }
+
+      function applyModalDamage() {
+        const pc = state.crew.find((x) => x.id === dmgTargetId);
+        if (!pc) return;
+        const raw = Math.max(0, parseInt(document.getElementById("dmg-raw").value, 10) || 0);
+        const ap = Math.max(0, parseInt(document.getElementById("dmg-ap").value, 10) || 0);
+        const bypass = document.getElementById("dmg-ignore-armor").checked;
+        const effArmor = bypass ? 0 : Math.max(0, getEffectiveArmor(pc) - ap);
+        let rem = Math.max(0, raw - effArmor);
+
+        // Cepheus wound order: END first, then overflow to STR, then DEX
+        const toEnd = Math.min(pc.curStats.END, rem);
+        pc.curStats.END -= toEnd;
+        rem -= toEnd;
+
+        if (rem > 0) {
+          const toStr = Math.min(pc.curStats.STR, rem);
+          pc.curStats.STR -= toStr;
+          rem -= toStr;
+        }
+        if (rem > 0) {
+          const toDex = Math.min(pc.curStats.DEX, rem);
+          pc.curStats.DEX -= toDex;
+          rem -= toDex;
+        }
+
+        document.getElementById("dmg-modal").classList.add("hidden");
+        saveSession();
+        renderCrewGrid();
+        showToast(`Applied ${Math.max(0, raw - effArmor)} net damage to ${pc.name}.`);
+      }
+
+      function openInspectModal(pcId) {
+        const pc = state.crew.find((x) => x.id === pcId);
+        if (!pc) return;
+        document.getElementById("insp-title").textContent = `${pc.name} // ${pc.heritageName} (${pc.arkStamp})`;
+        const skList = Object.entries(pc.skills || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        document.getElementById("insp-body").innerHTML = `
+          <div class="font-mono text-[11px] text-slate-400">Origin: <strong class="text-slate-200">${esc(pc.homeworld)}</strong> &middot; Suit: <strong class="text-emerald-300">${esc(pc.suitName)} (Armor ${getEffectiveArmor(pc)})</strong></div>
+          <div>
+            <div class="font-mono text-[10px] uppercase text-cyan font-bold mb-1">Full Skill Roster</div>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+              ${skList.length ? skList.map(([k, v]) => `<span class="px-2 py-0.5 rounded bg-inset border border-hair text-slate-200">${esc(k)} <strong class="text-cyan">${v}</strong></span>`).join("") : "<span class='text-slate-500'>None recorded</span>"}
+            </div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase text-gold font-bold mb-1">Equipped Gear &amp; Weapons</div>
+            <div class="space-y-1">
+              ${(pc.gear || []).length ? pc.gear.map((g) => `<div class="rounded border border-hair bg-inset px-2.5 py-1.5 text-slate-200"><strong>${esc(g.name)}</strong> ${g.dmg ? `<span class="font-mono text-amber-200">(${esc(g.dmg)})</span>` : ""} <span class="text-slate-400">${esc(g.notes || "")}</span></div>`).join("") : "<div class='text-slate-500'>No gear recorded.</div>"}
+            </div>
+          </div>
+        `;
+        document.getElementById("inspect-modal").classList.remove("hidden");
+      }
+
+      function loadDemoCrew() {
+        const demos = [
+          {
+            id: "demo_1", name: "Kira Al-Mansoor", callsign: "Silt-Runner", heritageId: "colonist",
+            homeworld: "Quzah II (GP-18)", ark: { A: 1, R: 1, K: 1 },
+            baseStats: { STR: 8, DEX: 9, END: 10, INT: 7, EDU: 6, SOC: 5 }, statBonuses: {},
+            skills: { "Pilot (Small Craft)": 2, "EVA": 1, "Mechanic": 2, "Gun Combat (Zero-G Recoilless)": 1, "Survival": 1 },
+            gear: [
+              { name: "Custom Clan / Surveyor Suit", armor: 8, o2: "18 hrs", notes: "Zero DEX penalty" },
+              { name: "Recoilless Boarding Carbine", dmg: "3d6", notes: "Zero-G" }
+            ]
+          },
+          {
+            id: "demo_2", name: "Soren Lindqvist", callsign: "Shell-4", heritageId: "voidborn",
+            homeworld: "Dushara Blue Zone", ark: { A: 1, R: 3, K: 1 },
+            baseStats: { STR: 6, DEX: 10, END: 8, INT: 9, EDU: 7, SOC: 5 }, statBonuses: {},
+            skills: { "EVA": 3, "Engineering (Antimatter Kicker)": 2, "Computer": 2, "Telemetry & Comms": 2, "Cryogenics / Stasis": 1 },
+            gear: [
+              { name: "Commercial EVA Hard-Suit", armor: 6, o2: "12 hrs", notes: "Mag-boots & tether" },
+              { name: "Thermal Tack-Gun", dmg: "1d6+2", notes: "Slush-welder" }
+            ]
+          },
+          {
+            id: "demo_3", name: "Sgt. Jin-Soo Park", callsign: "Brick", heritageId: "void_marine",
+            homeworld: "Al-Qaum I (GP-15)", ark: { A: 1, R: 2, K: 1 },
+            baseStats: { STR: 10, DEX: 8, END: 9, INT: 7, EDU: 6, SOC: 5 }, statBonuses: {},
+            skills: { "Athletics (High-G/Strength)": 2, "Gun Combat (Zero-G Recoilless)": 2, "Battle Dress": 1, "Tactics (Boarding/Infantry)": 1, "Medicine": 1 },
+            gear: [
+              { name: "Surplus Vacuum Combat Suit", armor: 10, o2: "12 hrs", notes: "+1 DM High-G" },
+              { name: "Caseless Assault Rifle", dmg: "3d6+1", notes: "Vacuum-sealed" }
+            ]
+          }
+        ];
+        state.crew = demos.map(convertChargenToCrewMember);
+        saveSession();
+        renderAll();
+        showToast("Loaded 3-person demo crew onto the bridge!");
+      }
+
+      function populateShipPresets() {
+        const sel = document.getElementById("sel-ship-preset");
+        let list = CANON_SHIPS.slice();
+        try {
+          const rawFleet = localStorage.getItem(FLEET_KEY);
+          if (rawFleet) {
+            const arr = JSON.parse(rawFleet);
+            if (Array.isArray(arr)) {
+              arr.forEach((h) => {
+                list.push({
+                  name: h.name,
+                  hull: Math.max(6, Math.round((h.dTons || 200) / 18)),
+                  burn: h.burnDays || 11,
+                  spark: h.sparkCells || 0
+                });
+              });
+            }
+          }
+        } catch { /* ignore */ }
+
+        sel.innerHTML = `<option value="">Load Hull...</option>` + list.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+        sel.addEventListener("change", () => {
+          const s = list[parseInt(sel.value, 10)];
+          if (!s) return;
+          state.ship = { name: s.name, hull: s.hull, maxHull: s.hull, burn: s.burn, spark: s.spark, downtime: 0 };
+          saveSession();
+          renderSceneBanner();
+          showToast(`Loaded vessel profile: ${s.name}`);
+          sel.value = "";
+        });
+      }
+
+      function wireEvents() {
+        // Broadcast / Zoom-Meet Mode Toggle
+        document.getElementById("btn-broadcast-toggle").addEventListener("click", () => {
+          state.broadcastMode = !state.broadcastMode;
+          saveSession();
+          syncBroadcastUI();
+          showToast(state.broadcastMode ? "Broadcast View ON — GM secrets hidden for Zoom/Meet!" : "Returned to GM Cockpit Mode.");
+        });
+
+        // Banner Inputs
+        document.getElementById("sel-alert").addEventListener("change", (e) => {
+          state.alert = e.target.value;
+          saveSession();
+          renderSceneBanner();
+        });
+        document.getElementById("inp-cal-date").addEventListener("input", (e) => { state.calDate = e.target.value; saveSession(); });
+        document.getElementById("inp-location").addEventListener("input", (e) => { state.location = e.target.value; saveSession(); });
+        document.getElementById("inp-ship-name").addEventListener("input", (e) => { state.ship.name = e.target.value; saveSession(); });
+        document.getElementById("gm-notes").addEventListener("input", (e) => { state.gmNotes = e.target.value; saveSession(); });
+
+        // Ship Telemetry Steppers
+        document.querySelectorAll("[data-ship-adj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [key, d] = btn.dataset.shipAdj.split("|");
+            const delta = parseInt(d, 10);
+            if (key === "hull") state.ship.hull = Math.max(0, Math.min(state.ship.maxHull, state.ship.hull + delta));
+            if (key === "burn") state.ship.burn = Math.max(0, state.ship.burn + delta);
+            if (key === "spark") state.ship.spark = Math.max(0, state.ship.spark + delta);
+            if (key === "downtime") state.ship.downtime = Math.max(0, state.ship.downtime + delta);
+            saveSession();
+            renderSceneBanner();
+          });
+        });
+
+        // Quick 2d6 Rollers
+        const runRoll = (dm) => {
+          const a = d6(), b = d6();
+          const tot = a + b + dm;
+          const eff = tot - 8;
+          const cls = eff >= 6 ? "text-emerald-300" : eff >= 0 ? "text-cyan" : "text-red-300";
+          document.getElementById("live-roll-display").innerHTML =
+            `[${a}+${b}]${dm !== 0 ? fmtDM(dm) : ""} = <strong class="${cls} text-sm">${tot}</strong> <span class="text-[10px] text-slate-400">(Eff ${fmtDM(eff)})</span>`;
+        };
+        document.getElementById("btn-quick-2d6").addEventListener("click", () => runRoll(0));
+        document.getElementById("btn-gm-roll").addEventListener("click", () => {
+          runRoll(parseInt(document.getElementById("gm-roll-dm").value, 10) || 0);
+        });
+
+        // Crew Bulk Actions
+        document.getElementById("btn-add-sample-crew").addEventListener("click", loadDemoCrew);
+        document.getElementById("btn-tick-o2").addEventListener("click", () => {
+          let ticked = 0;
+          state.crew.forEach((pc) => {
+            if ((pc.conditions || []).includes("sealed") && pc.o2 > 0) {
+              pc.o2 -= 1;
+              ticked++;
+            }
+          });
+          saveSession();
+          renderCrewGrid();
+          showToast(`Ticked -1h Suit O₂ for ${ticked} sealed crew member(s).`);
+        });
+        document.getElementById("btn-heal-all").addEventListener("click", () => {
+          state.crew.forEach((pc) => {
+            pc.curStats.STR = pc.maxStats.STR;
+            pc.curStats.DEX = pc.maxStats.DEX;
+            pc.curStats.END = pc.maxStats.END;
+            pc.o2 = pc.maxO2;
+            pc.rads = 0;
+          });
+          saveSession();
+          renderCrewGrid();
+          showToast("Restored all crew wound pools, Suit O₂, and rad ticks.");
+        });
+
+        // Initiative & Quick Hostiles
+        document.getElementById("btn-roll-init").addEventListener("click", () => {
+          const existingNpcs = state.contacts.filter((c) => !c.isPc);
+          existingNpcs.forEach((n) => { n.init = roll2d6(); });
+          const pcInits = state.crew.map((pc) => ({
+            id: "init_" + pc.id,
+            pcId: pc.id,
+            name: pc.name,
+            isPc: true,
+            init: roll2d6() + statDM(pc.curStats.DEX)
+          }));
+          state.contacts = pcInits.concat(existingNpcs);
+          saveSession();
+          renderInitiativeList();
+          showToast("Rolled 2d6 + DEX DM Initiative for all crew & contacts!");
+        });
+
+        document.querySelectorAll("[data-add-npc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const kind = btn.dataset.addNpc;
+            const presets = {
+              blackflag: { name: "Blackflag Boarder", hp: 18, note: "Armor 5 · Recoilless" },
+              nephilim:  { name: "Nephilim Ambush", hp: 14, note: "0.01G Fatal · +2 0G" },
+              marine:    { name: "ODF Void Marine", hp: 24, note: "Armor 10 · 4G Vet" },
+              custom:    { name: "Contact / NPC", hp: 18, note: "Standard" }
+            };
+            const p = presets[kind] || presets.custom;
+            const num = state.contacts.filter((c) => c.name.startsWith(p.name)).length + 1;
+            state.contacts.push({
+              id: "npc_" + Math.random().toString(36).slice(2, 7),
+              name: `${p.name} #${num}`,
+              isPc: false,
+              init: roll2d6(),
+              hp: p.hp,
+              maxHp: p.hp,
+              note: p.note
+            });
+            saveSession();
+            renderInitiativeList();
+          });
+        });
+
+        // Import PC JSON(s) (Multi-file!)
+        const filePcs = document.getElementById("file-import-pcs");
+        document.getElementById("btn-import-pcs").addEventListener("click", () => filePcs.click());
+        filePcs.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let added = 0;
+          for (const f of files) {
+            try {
+              const text = await f.text();
+              const parsed = JSON.parse(text);
+              const list = Array.isArray(parsed) ? parsed : [parsed];
+              list.forEach((raw) => {
+                if (raw && (raw.baseStats || raw.maxStats)) {
+                  const member = convertChargenToCrewMember(raw);
+                  const idx = state.crew.findIndex((c) => c.id === member.id);
+                  if (idx >= 0) state.crew[idx] = member;
+                  else state.crew.push(member);
+                  added++;
+                }
+              });
+            } catch { /* skip invalid file */ }
+          }
+          filePcs.value = "";
+          if (added > 0) {
+            saveSession();
+            renderAll();
+            showToast(`Loaded ${added} character dossier${added === 1 ? "" : "s"} onto the bridge!`);
+          } else {
+            showToast("No valid character JSON files found.");
+          }
+        });
+
+        // Sync from Local Roster (chargen.html localStorage)
+        document.getElementById("btn-sync-roster").addEventListener("click", () => {
+          try {
+            const raw = localStorage.getItem(ROSTER_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr) || !arr.length) {
+              showToast("No characters found in local chargen.html roster.");
+              return;
+            }
+            let added = 0;
+            arr.forEach((c) => {
+              const member = convertChargenToCrewMember(c);
+              if (!state.crew.some((x) => x.id === member.id)) {
+                state.crew.push(member);
+                added++;
+              }
+            });
+            saveSession();
+            renderAll();
+            showToast(added > 0 ? `Synced ${added} character(s) from local roster!` : "All local roster characters are already on the bridge.");
+          } catch {
+            showToast("Could not read local roster.");
+          }
+        });
+
+        // Export / Import Full Session (.json)
+        document.getElementById("btn-export-session").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `asterism_session_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Saved full session state (.json).");
+        });
+
+        const fileSess = document.getElementById("file-import-session");
+        document.getElementById("btn-import-session").addEventListener("click", () => fileSess.click());
+        fileSess.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result));
+              if (!parsed || !Array.isArray(parsed.crew)) throw new Error("Invalid");
+              state = Object.assign(state, parsed);
+              saveSession();
+              renderAll();
+              showToast("Restored saved session!");
+            } catch {
+              showToast("Invalid session JSON file.");
+            }
+          };
+          r.readAsText(f);
+          fileSess.value = "";
+        });
+
+        // Modals
+        document.getElementById("dmg-raw").addEventListener("input", updateDamagePreview);
+        document.getElementById("dmg-ap").addEventListener("input", updateDamagePreview);
+        document.getElementById("dmg-ignore-armor").addEventListener("change", updateDamagePreview);
+        document.getElementById("btn-confirm-dmg").addEventListener("click", applyModalDamage);
+        const closeDmg = () => document.getElementById("dmg-modal").classList.add("hidden");
+        document.getElementById("btn-close-dmg").addEventListener("click", closeDmg);
+        document.getElementById("btn-cancel-dmg").addEventListener("click", closeDmg);
+        document.getElementById("btn-close-insp").addEventListener("click", () => document.getElementById("inspect-modal").classList.add("hidden"));
+      }
+
+      window.onload = function () {
+        loadSession();
+        populateShipPresets();
+        wireEvents();
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
