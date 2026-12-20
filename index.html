@@ -138,6 +138,10 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Lore Archive
         </a>
+        <a href="session.html" class="px-3 py-2 rounded-md border border-gold/50 bg-gold/10 text-amber-200 hover:bg-gold/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Session Tracker
+        </a>
       </nav>
 
       <!-- Mobile Quick Launch Buttons -->
@@ -156,6 +160,9 @@
         </a>
         <a href="lore.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
           Lore
+        </a>
+        <a href="session.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
+          Live
         </a>
       </div>
     </div>
@@ -212,6 +219,11 @@
             <span>Lore Archive</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
+
+          <a href="session.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 font-mono text-sm font-bold tracking-wide hover:bg-emerald-500/25 hover:text-white transition-all">
+            <span>Live Session Tracker</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
 
         <!-- Dynamically populated local browser storage pills -->
@@ -234,6 +246,11 @@
           <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
             <span id="local-lore-text">Local Lore Detected</span>
+          </a>
+
+          <a id="local-session-pill" href="session.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
+            <span id="local-session-text">Active Session Detected</span>
           </a>
         </div>
       </div>
@@ -359,7 +376,7 @@
         </a>
 
         <!-- CARD 5: ACTIVE / LIVE — Lore Archive & Setting Codex -->
-        <a href="lore.html" class="md:col-span-2 group rounded-xl border border-gold/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-gold hover:shadow-[0_0_30px_rgba(245,176,65,0.16)] hover:-translate-y-0.5">
+        <a href="lore.html" class="group rounded-xl border border-gold/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-gold hover:shadow-[0_0_30px_rgba(245,176,65,0.16)] hover:-translate-y-0.5">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
               <span class="font-mono text-xs text-slate-400">MODULE 05 // SETTING CODEX</span>
@@ -373,14 +390,40 @@
               Lore Archive &amp; Modular Codex
             </h3>
 
-            <p class="text-sm text-slate-300 leading-relaxed mb-5 max-w-3xl">
-              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, the Blue Zone Ice/Helio-3 economy, and the 3-tier linguistic hierarchy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.json</code> lore modules in <code class="font-mono text-amber-200">data/lore/</code> plus in-browser authoring.
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, and the Blue Zone economy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.json</code> modules in <code class="font-mono text-amber-200">data/lore/</code>.
             </p>
           </div>
 
           <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
-            <span class="text-slate-400">Markdown &amp; JSON Modules &middot; .ZIP Exporter</span>
+            <span class="text-slate-400">Markdown &amp; JSON &middot; .ZIP Exporter</span>
             <span class="text-gold font-bold group-hover:translate-x-1 transition-transform">Open Archive &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 6: ACTIVE / LIVE — Live Session Tracker & GM Bridge -->
+        <a href="session.html" class="group rounded-xl border border-emerald-400/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-emerald-400 hover:shadow-[0_0_30px_rgba(16,185,129,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 06 // LIVE TABLE</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2.5">
+              Live Session Tracker &amp; GM Bridge
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Load player <code class="font-mono text-cyan">.json</code> dossiers onto a single screen-shareable cockpit for <strong class="text-slate-100">Zoom &amp; Google Meet</strong>. Track <strong class="text-slate-100">STR/DEX/END</strong> wound pools with automatic armor mitigation, Suit O₂, radiation, ship Burn-Days, and initiative—with one-click <strong class="text-slate-100">Broadcast View</strong> to hide private GM notes.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Zoom/Meet Share Mode &middot; Auto-Save</span>
+            <span class="text-emerald-300 font-bold group-hover:translate-x-1 transition-transform">Open Bridge &rarr;</span>
           </div>
         </a>
 
@@ -491,6 +534,24 @@
             const txt = document.getElementById('local-lore-text');
             if (pill && txt) {
               txt.textContent = `Custom Lore: ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 5. Detect Active Live Session Tracker
+      try {
+        const rawSession = localStorage.getItem('asterism_rhapsody_session_v1');
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed && Array.isArray(parsed.crew) && parsed.crew.length > 0) {
+            const pill = document.getElementById('local-session-pill');
+            const txt = document.getElementById('local-session-text');
+            if (pill && txt) {
+              txt.textContent = `Live Session: ${parsed.crew.length} crew on bridge`;
               pill.classList.remove('hidden');
             }
           }
