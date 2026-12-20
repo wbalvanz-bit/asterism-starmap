@@ -451,7 +451,7 @@ Standard interstellar Carrier Spines and Escorts accelerate to **0.5c** using an
 1. **Departure & Vector Check:** Roll **2d6 + Astrogation or Pilot + INT/EDU + Somnambulist Transit Bonus vs. 8+**.
    * **Success (8+):** Clean crossing. Watch-keepers get their 1 Transit Study check and arrive with zero extra downtime.
    * **Failure (<8):** An **Analog Klaxon (*Kyungbo*)** wakes the watch mid-voyage! Roll **When (1d6)**, **What Tripped (2d6)**, and **Severity (1d6)** below.
-2. **Resolve the Crisis:** Run the **Rule One SS Diagnostic Loop** (`Computer 8+`), then roll the required human repair skill.
+2. **Resolve the Crisis:** Run the **Rule One SS Diagnostic Loop** (\`Computer 8+\`), then roll the required human repair skill.
 3. **Log Port Downtime:** Unresolved damage converts directly into **Dynamic Downtime** weeks upon reaching the destination Anchorage.
 `
         },
@@ -1044,16 +1044,24 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
           pill.textContent = "EMBEDDED MODULES";
           pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
         }
+        return loadedFiles;
       }
 
       window.onload = async function () {
         wireEvents();
-        await loadExternalModules();
 
-        // Deep-link via URL hash (#05-transit-minigame, etc.)
-        const hashId = (window.location.hash || "").replace(/^#/, "");
-        const hashIdx = CHAPTERS.findIndex((c) => c.id === hashId);
-        selectChapter(hashIdx >= 0 ? hashIdx : 0, false);
+        // Render embedded chapters immediately so the UI is instant
+        const initialHash = (window.location.hash || "").replace(/^#/, "");
+        const initialIdx = CHAPTERS.findIndex((c) => c.id === initialHash);
+        selectChapter(initialIdx >= 0 ? initialIdx : 0, false);
+
+        // Check for live external modules in ./data/rules/ and refresh if found
+        const loaded = await loadExternalModules();
+        if (loaded > 0) {
+          const hashId = (window.location.hash || "").replace(/^#/, "");
+          const hashIdx = CHAPTERS.findIndex((c) => c.id === hashId);
+          selectChapter(hashIdx >= 0 ? hashIdx : activeIndex, false);
+        }
       };
     })();
   </script>
