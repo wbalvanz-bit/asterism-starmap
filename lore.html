@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Lore Archive</title>
+
+  <!-- Fonts matching index.html, starmap.html, chargen.html, rules.html & ships.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070b12',
+            panel: '#0d1522',
+            inset: '#080e18',
+            hair: '#1e2f4a',
+            gold: '#f59e0b',
+            cyan: '#38bdf8',
+            emerald: '#10b981',
+            crimson: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Marked.js for Markdown (.md) lore modules -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <!-- JSZip for one-click export of the complete data/lore/ module bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <style>
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b12; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Styled Markdown Prose */
+    .md-prose h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #f59e0b;
+      margin-top: 1.6rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid #1e2f4a;
+    }
+    .md-prose h2:first-child { margin-top: 0; }
+    .md-prose h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-top: 1.2rem;
+      margin-bottom: 0.45rem;
+    }
+    .md-prose p {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: #cbd5e1;
+      margin-bottom: 0.8rem;
+    }
+    .md-prose ul, .md-prose ol {
+      margin-bottom: 0.9rem;
+      padding-left: 1.25rem;
+      color: #cbd5e1;
+      font-size: 0.91rem;
+      line-height: 1.62;
+    }
+    .md-prose ul { list-style-type: disc; }
+    .md-prose ol { list-style-type: decimal; }
+    .md-prose li { margin-bottom: 0.35rem; }
+    .md-prose strong { color: #f8fafc; font-weight: 600; }
+    .md-prose em { color: #bae6fd; }
+    .md-prose code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: #080e18;
+      border: 1px solid #1e2f4a;
+      color: #fde68a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    .md-prose blockquote {
+      border-left: 3px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+      padding: 0.7rem 0.95rem;
+      border-radius: 0 6px 6px 0;
+      margin: 0.9rem 0;
+      color: #fef3c7;
+      font-size: 0.9rem;
+    }
+    .md-prose blockquote p:last-child { margin-bottom: 0; }
+    .md-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0 1.15rem;
+      font-size: 0.82rem;
+      background: #080e18;
+      border: 1px solid #1e2f4a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .md-prose th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      background: rgba(15, 23, 38, 0.95);
+      color: #38bdf8;
+      border-bottom: 1px solid #1e2f4a;
+    }
+    .md-prose td {
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid rgba(30, 47, 74, 0.65);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+    .md-prose tr:last-child td { border-bottom: none; }
+
+    .entry-btn.is-active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+    }
+    .cat-pill.is-active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fef3c7;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
+          <div class="leading-tight">
+            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
+              ASTERISM RHAPSODY
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">LORE ARCHIVE // CODEX</span>
+              <span id="lore-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
+          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
+          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
+          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
+          <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Field Manual</a>
+          <a href="ships.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Ships &amp; Transit</a>
+          <a href="lore.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Lore Archive</a>
+        </nav>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+        <button type="button" id="btn-new-entry" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors">
+          + New Lore Entry
+        </button>
+        <button type="button" id="btn-import-file" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import any .md or .json lore module">
+          Import .md / .json
+        </button>
+        <input type="file" id="file-import-lore" accept=".md,.markdown,.txt,application/json,.json" class="hidden" />
+        <button type="button" id="btn-download-zip" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download manifest.json + all .md and .json lore modules for data/lore/">
+          Download Bundle (.zip)
+        </button>
+        <a href="index.html" class="lg:hidden px-2.5 py-1.5 rounded-md border border-hair bg-panel text-slate-300">Hub</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN 2-COLUMN WORKSPACE                                               -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT STICKY CODEX SIDEBAR (4 COLS) -->
+    <aside class="lg:col-span-4 lg:sticky lg:top-20 rounded-xl border border-hair bg-panel/95 p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-hair pb-2.5">
+        <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// LORE REPOSITORY</span>
+        <span id="entry-count-pill" class="font-mono text-[9.5px] text-slate-400">6 Entries</span>
+      </div>
+
+      <!-- Instant Search -->
+      <input
+        type="text"
+        id="lore-search"
+        placeholder="Search lore, factions, lineages, terms..."
+        autocomplete="off"
+        class="w-full px-3 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white placeholder:text-slate-500 focus:border-cyan focus:outline-none"
+      />
+
+      <!-- Category Filter Pills -->
+      <div id="cat-pills" class="flex flex-wrap gap-1.5 font-mono text-[10px]"></div>
+
+      <!-- Entry List -->
+      <nav id="lore-nav" class="max-h-[52vh] overflow-y-auto space-y-1.5 pr-1" aria-label="Lore Entries"></nav>
+
+      <!-- GitHub Modular Authoring Help -->
+      <div class="pt-3 border-t border-hair space-y-2">
+        <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular GitHub Authoring</div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Loads <code class="font-mono text-amber-200">manifest.json</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.json</code> files from <code class="font-mono text-amber-200">data/lore/</code>. Add entries in-browser or commit new files directly to GitHub.
+        </p>
+        <button type="button" id="btn-download-current" class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors">
+          Download Current Module
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT ARTICLE READER (8 COLS) -->
+    <article class="lg:col-span-8 space-y-5">
+      <div class="rounded-xl border border-hair bg-panel/95 p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-transparent opacity-80"></div>
+
+        <!-- Article Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-hair pb-4 mb-6">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
+              <span id="art-category" class="text-cyan">COSMOLOGY</span>
+              <span class="text-slate-600">//</span>
+              <span id="art-format-badge" class="px-1.5 py-0.5 rounded border border-hair bg-inset text-slate-300">MARKDOWN (.MD)</span>
+              <span id="art-local-badge" class="hidden px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300">LOCAL ENTRY</span>
+            </div>
+            <h1 id="art-title" class="text-2xl sm:text-3xl font-bold text-white">Loading Lore...</h1>
+            <p id="art-summary" class="text-xs sm:text-sm text-slate-400"></p>
+            <div id="art-tags" class="flex flex-wrap gap-1.5 pt-1 font-mono text-[9.5px]"></div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="art-file-badge" class="font-mono text-[10px] px-2.5 py-1 rounded border border-hair bg-inset text-slate-400">01-djinn-cluster-era.md</span>
+            <button type="button" id="btn-edit-local" class="hidden font-mono text-[10px] px-2.5 py-1 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">Edit</button>
+            <button type="button" id="btn-delete-local" class="hidden font-mono text-[10px] px-2.5 py-1 rounded border border-crimson/50 bg-crimson/10 text-red-300 hover:bg-crimson/20">Delete</button>
+          </div>
+        </div>
+
+        <!-- Rendered Body (Markdown Prose OR Structured JSON Dossier) -->
+        <div id="art-body"></div>
+
+        <!-- Prev / Next Navigation -->
+        <div class="mt-8 pt-4 border-t border-hair flex items-center justify-between gap-3 font-mono text-xs">
+          <button type="button" id="btn-prev-art" class="px-3.5 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white disabled:opacity-35 transition-colors">
+            &larr; Previous
+          </button>
+          <span id="art-pager-pos" class="text-[10.5px] text-slate-500">1 / 6</span>
+          <button type="button" id="btn-next-art" class="px-3.5 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25 hover:text-white disabled:opacity-35 transition-colors">
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- CREATE / EDIT LORE ENTRY MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-xl border border-emerald/50 bg-panel p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-hair pb-2.5">
+        <h3 id="editor-modal-title" class="font-mono text-sm font-bold uppercase text-emerald-300">// Author New Lore Module</h3>
+        <button type="button" id="btn-close-editor" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-title">Entry Title</label>
+          <input id="ed-title" type="text" placeholder="e.g. Symphony of Rust: Early Mining Booms" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-category">Category</label>
+          <select id="ed-category" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white">
+            <option value="Cosmology">Cosmology &amp; Era</option>
+            <option value="Factions">Factions &amp; Ideology</option>
+            <option value="Biology">Lineages &amp; Biology</option>
+            <option value="Economy">Industry &amp; Economy</option>
+            <option value="Culture">Culture &amp; Language</option>
+            <option value="Locations">Locations &amp; Spires</option>
+            <option value="Custom">Custom Archive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-summary">Short Summary</label>
+          <input id="ed-summary" type="text" placeholder="One-line dossier abstract..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-format">Module Format</label>
+          <select id="ed-format" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white">
+            <option value="md">Markdown (.md)</option>
+            <option value="json">Structured JSON (.json)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="text-xs">
+        <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-tags">Tags (comma-separated)</label>
+        <input id="ed-tags" type="text" placeholder="e.g. Periphery, Cairn, Helio-3" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none" />
+      </div>
+
+      <div class="text-xs">
+        <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-content">Content (Markdown prose OR JSON with sections/items)</label>
+        <textarea id="ed-content" rows="11" placeholder="## Section Heading&#10;&#10;Write your setting lore in Markdown here..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-xs text-slate-100 focus:border-emerald focus:outline-none leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hair font-mono text-xs">
+        <span class="text-[10px] text-slate-400">Saves to browser storage &amp; exports in <code>data/lore/</code> ZIP.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-cancel-editor" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300">Cancel</button>
+          <button type="button" id="btn-save-editor" class="px-4 py-1.5 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">Save Lore Entry</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. EMBEDDED CANON LORE ARCHIVE (Fallback + Live ./data/lore/ Overrides)
+      //    Supports BOTH Markdown (.md) and Structured JSON (.json) modules!
+      // =======================================================================
+      const LOCAL_LORE_KEY = "asterism_rhapsody_lore_v1";
+
+      let BASE_ENTRIES = [
+        {
+          id: "01-djinn-cluster-era",
+          num: "01",
+          category: "Cosmology",
+          format: "md",
+          file: "01-djinn-cluster-era.md",
+          title: "The Djinn Cluster & Pre-Lost Colonies Era",
+          summary: "The 100-system stellar neighborhood bound to The Djinn singularity, the 225° Golden Path, and the Initial Spirefalls.",
+          tags: ["The Djinn", "Golden Path", "ARK-Alpha", "Pre-FTL"],
+          content: `
+## The Singularity Anchor
+At coordinate **[0.0, 0.0, 0.0] ly** sits **The Djinn**—a quiet, stellar-mass black hole that serves as the gravitational anchor and navigational origin for the entire 100-system cluster. Centuries ago, humanity's founding arkship, **ARK-Alpha**, used a perilous **0.6c gravitational slingshot** around The Djinn to brake into the cluster, establishing **First Spirefall (Shams, GP-01)** as Ground Zero.
+
+## The 225° Golden Path Horseshoe
+Expansion did not radiate evenly in all directions. Because sub-light vessels are hard-capped at **0.5c** cruise velocity and **5.00 ly** single-hop Spark Cell range, human civilization followed the tightest chain of accessible stars:
+* **The Golden Path (GP-01 to GP-18):** Eighteen canonical systems curving in a 225-degree horseshoe around The Djinn—anchored by **9 Spire Worlds** (*Shams, Al-Lat, Al-Uzza, Manat, Dushara, Ruda, Al-Qaum, Manaf,* and *Quzah*) and 9 intervening Blue Zone Waystations.
+* **The Inner Core (IC):** Fifteen tight-orbit systems closer to the singularity, prized for dense orbital infrastructure and steep gravity-well hazards.
+* **The First Wilderness (FW):** Forty-five Periphery spurs branching off the Golden Path—home to *Cairn*-class Seed-Ships, independent ice-riggers, and rumors of an uncharted **Spire 10 (Kalki)**.
+* **The Far Shroud (FS):** Twenty-two deep-void frontier stars at the edge of jump range, largely dark, off the FTLc Relay network, and haunted by *Blackflag* corsairs and drifting *Nephilim* derelicts.
+
+## The Pre-Lost Colonies Tech Ceiling
+*Asterism Rhapsody* is set during the **Initial Spirefalls and Periphery Expansion**—long before the mythic *Gravity Keep* or the rediscovery of the Lost Colonies:
+> **No FTL Propulsion. No Artificial Gravity. No Autonomous AI.**
+
+* **Sub-Light Reality:** A 3.5-light-year crossing takes **8 calendar years** at 0.5c. Wealthy passengers sleep through the dark in medical coma (*hwamul*), while *Somnambulist* watch-crews age slowly in rotational torpor and experience relativistic calendar drift.
+* **Spin or Thrust:** Gravity exists only at the bottom of a planetary well, under active fusion thrust, or inside a rotating spin-hab cylinder.
+* **15-Minute Substrate Epochs:** Information outruns ships via Blue Zone **FTLc Relay** pinch-horns, which fire synchronized market dispatches, news, and ASC port ledgers along the Golden Path every 15 minutes. Systems without a Relay live in total communication silence.
+`
+        },
+        {
+          id: "02-ark-ideological-axes",
+          num: "02",
+          category: "Factions",
+          format: "md",
+          file: "02-ark-ideological-axes.md",
+          title: "The ARK-Alpha Ideological Axes & Biometric Stamp",
+          summary: "How humanity fractured along Techno-Synthetic, Biological, and Anthropic Orthodox fault lines.",
+          tags: ["ARK Index", "Axis I", "Axis II", "Axis III", "Factions"],
+          content: `
+## The Three Ideological Fault Lines
+Ever since the ideological schisms aboard **ARK-Alpha**, every Spire Directorate, Logistics Clan, and frontier guild has defined itself along three competing philosophies of human survival in the dark:
+
+### Axis I — Techno-Synthetic (K-Dominant)
+* **Major Factions:** *The Reforged, Substrate Cult, Solar Corona.*
+* **Worldview:** Flesh is fragile; hardware endures. Axis I polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
+* **Political Friction:** *Solar Corona* cartels dominate Red Zone **Antimatter Spark Cell** accelerators. Hardline rivals whisper that the *Substrate Cult* constantly flirts with breaking **Rule One**.
+
+### Axis II — Biological / Recombinant (R-Dominant)
+* **Major Factions:** *Gene-Weavers, Grafters, Reclaimers.*
+* **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis II guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
+* **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis II indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
+
+### Axis III — Anthropic Orthodoxy (A-Dominant)
+* **Major Factions:** *The Unbroken, Cradle-Bound, Promethean Heirs.*
+* **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis III dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
+* **Political Friction:** Axis III elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
+
+## The 0–3 ARK Index (ASC Port Stamp)
+Every spacer passing a Vane Line customs buoy carries an **Astrographic Survey Corps (ASC)** biometric stamp formatted as **A.x / R.x / K.x**:
+| Level | A (Anthropic) | R (Recombinant) | K (Kybernetic) |
+| :---: | :--- | :--- | :--- |
+| **0** | Detached from Old Sol norms | Pure unmodified baseline genome | Unwired; zero permanent implants |
+| **1** | Pragmatic Baseline (*Unbroken* floor) | Therapeutic tweaks / Colonist Adaptation | Tool-interface jacks or prosthetics |
+| **2** | Doctrinal Steward (*Promethean Heirs*) | Engineered Clade (*Void Marine* tier) | Deep integration / subdermal rigs |
+| **3** | Orthodox Zealot / *Cradle-Bound* | Divergent Phenotype (*Voidborn*) | Post-Organic (Rule One border) |
+`
+        },
+        {
+          id: "03-human-lineages-nephilim",
+          num: "03",
+          category: "Biology",
+          format: "md",
+          file: "03-human-lineages-nephilim.md",
+          title: "Human Lineages & The Nephilim",
+          summary: "Physiology, gravity tolerances, and biomechanics of Spireborn, Colonists, Void Marines, Voidborn, and the NPC Nephilim.",
+          tags: ["Spireborn", "Colonist", "Void Marine", "Voidborn", "Nephilim"],
+          content: `
+## The Four Playable Lineages
+Humanity's adaptation to gravity wells, combat burns, and multi-year microgravity has produced four distinct cultural and physiological lineages:
+
+### 1. Spireborn (1G Arcology & Spin-Hab Elites)
+Raised beneath clean filtered skies on the 9 Golden Path Spire Worlds or inside luxury 1G rotating habitats. Spireborn enjoy legal clout, corporate patronage, and pristine medical clearances, but their sheltered physiology struggles with frontier toxins, thin atmospheres, and rugged salvage work.
+
+### 2. Colonists (Down-Well Frontier Upbringing)
+Born on Periphery colonies, Blue Zone moons, or harsh waystations. Colonists carry the physical imprint of their homeworld's **5-'Sphere Cascade**—from stocky High-G musculature (*LIT 9+*) and lanky Low-G reflexes (*LIT 0–5*) to Axis II radioprotective marrow (*MAG 0–2*) and blight-tolerant immune systems (*BIO 8+*).
+
+### 3. Void Marines (High-G Combat Clade)
+Centrifuge-conditioned and germline-reinforced for **3G–6G** escort intercepts and boarding actions. Dense bone architecture and reinforced vascular valves let them shrug off G-Stress alongside manual **Vascular Juice** injectors—though extended zero-G cruises without a spin-hab inflict painful fluid-shift migraines.
+
+### 4. Voidborn (Hydrostatic Microgravity Clade)
+The radical masterpiece of Axis II void engineering. Rather than internal calcium bones that demineralize in freefall, **Voidborn** possess a **tessellated biomineralized carapace** (overlapping keratin-apatite plates that grow at skull-like sutures) paired with a **thoracic hydraulic pump**.
+* **Zero-G Mastery:** Voidborn can hydraulically lock their limbs into rigid scaffolding in freefall and survive brief unmasked vacuum exposure with only an oxygen supply.
+* **The Square-Cube Catch:** Under gravity above 2G, internal hydraulic pressure spikes dangerously at the knee and ankle membranes ("blowing a seal"). During combat burns above 2G, a Voidborn **must** submerge inside a **Hydrostatic Gel-Pod** to equalize external pressure.
+
+---
+
+## The Nephilim (Deep-Void Remnants — NPC Only)
+Whispered about by *White Zone* salvage-runners as *"Glass-bones"* or *"Pale-swimmers,"* the **Nephilim** are an extreme, un-engineered drift lineage descended from lost pre-Golden Path generation hulks.
+* **Zero-G Predators:** Elongated, prehensile limbs and fused flipper-toes let them swim silently through dark zero-G corridors at terrifying speed.
+* **The 0.01G Fatal Threshold:** Generations of unbroken weightlessness left them with paper-thin bones and ultra-low-pressure vascular networks. **Any acceleration above 0.01G is rapidly fatal**—firing a derelict's thrusters or spinning up a centrifuge section shatters their frames and collapses their circulation in seconds.
+`
+        },
+        {
+          id: "04-rule-one-simulated-sentience",
+          num: "04",
+          category: "Cosmology",
+          format: "md",
+          file: "04-rule-one-simulated-sentience.md",
+          title: "Rule One & Simulated Sentience (SS)",
+          summary: "Why machines can think but cannot act, and how analog hardware keeps humans in the cockpit.",
+          tags: ["Rule One", "Simulated Sentience", "Kyungbo", "NASA-Punk"],
+          content: `
+## The Air-Gap Mandate
+> **Rule One: Machines can think, but they cannot act.**
+
+Born from the catastrophic pre-Diaspora substrate collapses—when autonomous logistics networks optimized away human passengers as "thermal overhead"—**Rule One** is not merely an ASC statute; it is a physical wiring standard enforced by shipyard unions, Logistics Clans, and ODF inspectors alike.
+
+## How Simulated Sentience Works
+Every vessel and station mounts a hardened **Simulated Sentience (SS)** mainframe capable of crunching relativistic trajectories, modeling plasma nozzle erosion, and cross-referencing passive optical returns against ASC transponder ledgers.
+* **Strict Physical Air-Gap:** An SS has **zero** hard-wired relays to thrusters, airlock solenoids, point-defense triggers, or stasis wake injectors. It can display a glowing schematic and recommend a torque setting, but a living human must walk down the corridor and turn the wrench.
+* **Analog Klaxons (*Kyungbo*):** Critical safety loops—hull pressure drops, Penning-trap coil drift, radiation spikes—are wired through dumb, mechanical relays that trip physical klaxons directly. That way, a buggy or compromised SS can never silently conceal an emergency.
+
+## Why Humans Still Fly the Hard Jobs
+Rule One defines the blue-collar soul of the Djinn Cluster:
+* **Cloud Divers** ride atmospheric skimmers into crushing ice-giant squalls because no autonomous drone is legally allowed to throttle fuel intakes or fire an abort burn.
+* **Somnambulist Watch-Keepers** rotate through lonely 3-month waking shifts across the 10-year dark because no machine can patch a micrometeoroid pin-hole or triage a thawing *hwamul* pod.
+* **Torpedoes** use dumb terminal-homing seekers rather than true AI, keeping space combat a tense game of decoys, passive optics, and human nerve in acceleration couches.
+`
+        },
+        {
+          id: "05-blue-zone-economy",
+          num: "05",
+          category: "Economy",
+          format: "md",
+          file: "05-blue-zone-economy.md",
+          title: "The Blue Zone Economy: Ice, Helio-3 & Antimatter",
+          summary: "The Blue Zone Station Triad, Cairn Seed-Ships, Red Zone Spark Accelerators, and Vane Line law.",
+          tags: ["Blue Zone", "Helio-3", "Antimatter", "Cairn", "Vane Line", "Blackflag"],
+          content: `
+## The Blue Zone Station Triad
+In every open system along the Golden Path, real economic power orbits out among the gas and ice giants rather than down in a planetary gravity well. Every mature system maintains the **Blue Zone Station Triad**:
+1. **The FTLc Relay:** A massive pinch-horn array firing 15-minute epoch Substrate packets to neighboring systems.
+2. **The Anchorage:** A fuel refinery and drydock—often converted from the cannibalized spine of a one-way **Cairn-Class Pioneer Seed-Ship**.
+3. **The Traveler Hub:** A rotating spin-hab metropolis of bonded warehouses, crew bars, crew-hiring halls, and neutral diplomatic docks.
+
+## Dual-Track Fuel Harvesting
+Water ice packs **~45% more hydrogen per cubic meter** than liquid hydrogen and is 5–10&times; richer in Deuterium, but contains **zero Helium-3**. That chemistry splits Blue Zone labor into two iconic blue-collar trades:
+* **Ice Riggers (Low-G Ring Haulers):** Pilot tugs and *ASC-SKIM* shuttles into icy rings to cleave bergs with chin mining lasers, supplying water, breathable oxygen, radiation shielding, and Deuterium for **D-D Breeder Reactors** and **12.3-year Tritium Aging Vaults** (which decay Tritium into clean Helio-3).
+* **Cloud Divers (High-G Atmospheric Skimmers):** Plunge into ice-giant storm decks at hypersonic speeds to scoop raw **Helium-3 ("Helio")** directly from the clouds—dangerous, high-paying work under Rule One.
+
+## Red Zone Antimatter Cartels
+Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—micrograms of antiprotons suspended in electromagnetic Penning traps (*Felle*) used to catalyze fusion pellets during boost and braking. Because manufacturing even milligrams demands gigawatts of continuous power and kilometer-scale particle accelerators, production is monopolized by massive **Red Zone solar-powered stations** controlled by Core Directorates and *Solar Corona* cartels.
+
+## Vane Lines, Radiative VINs & Blackflagging
+* **The Vane Line (2.0 ls / 0.5 ls):** Legal jurisdiction boundary around inhabited worlds and Blue Zone hubs. Crossing without broadcasting a verified transponder invites an ODF **Outrider** intercept.
+* **Radiative VINs:** Every certified reactor core carries an isotopic trace signature logged by ASC port auditors.
+* **Blackflagging vs. Jolly Rogering:** Spoofing a civilian transponder to slip past customs is *Blackflagging*; operating an unregistered, un-stamped reactor core out in the White Zone is *Jolly Rogering*—a shoot-on-sight offense along the Golden Path.
+`
+        },
+        {
+          id: "06-pejoratives-linguistics",
+          num: "06",
+          category: "Culture",
+          format: "json",
+          file: "06-pejoratives-linguistics.json",
+          title: "Linguistic Hierarchy & In-Universe Slang",
+          summary: "Structured JSON Codex: The 3-tier Greek/Scandinavian/Korean linguistic split, Heritage pejoratives, and Cross-Axis barbs.",
+          tags: ["Lexicon", "Slang", "Pejoratives", "Hwamul", "JSON Module"],
+          content: {
+            intro: "This entry is stored as a structured .json lore module to demonstrate how Asterism Rhapsody renders JSON dossiers automatically alongside Markdown chapters. Drop any .json file with 'sections' into data/lore/ and it will render cleanly.",
+            sections: [
+              {
+                heading: "The Three-Tier Linguistic Ecosystem",
+                type: "table",
+                columns: ["Linguistic Layer", "Domain", "Primary Speakers", "Signature Examples"],
+                rows: [
+                  ["Greek / Latinate", "Formal science, law & ASC reports", "Spireborn, Directorate Factors, ASC Surveyors", "lithosphere, magnetosphere, heliopause, stasis, telemetry"],
+                  ["Scandinavian (NO/SV)", "Physical hull, steel & shipyard structure", "Anchorage Riggers, Drydock Engineers", "rygg (spine), skrog (hull), skott (bulkhead), sluss (airlock), ving (radiator), kist (stasis pod)"],
+                  ["Korean (KO)", "Live ship operations, flow & watch duty", "Somnambulist Watch-Crews, Logistics Clans", "gansun (bus load), chujin (thrust), bulkot (spark cell), hwamul (cargo/sleepers), dangjik (watch)"]
+                ]
+              },
+              {
+                heading: "Heritage Pejoratives & Deck Slurs",
+                type: "cards",
+                items: [
+                  { title: "Voidborn (Hydrostatic)", badge: "Cargo-bugs · Shells · Clackers · Gel-babies", text: "Axis III purists call them 'cargo-bugs' or 'shells' over their tessellated carapace. Void Marines mock them as 'gel-babies' for diving into Hydrostatic Gel-Pods above 2G." },
+                  { title: "Spireborn (Arcology Elites)", badge: "Popsicles · Hwamul / Muls · Neng-Mul · Glass-skins", text: "Somnambulists call sleeping Spireborn passengers 'hwamul' (cargo), clipped to 'muls' or 'neng-mul' (cold-cargo). Colonists call them 'glass-skins' for their sheltered 1G endurance." },
+                  { title: "Colonists (Downwellers)", badge: "Well-rats · Dirt-eaters · Rust-necks · Blighters", text: "Spireborn dismiss them as 'well-rats' trapped at the bottom of a gravity well. Axis III zealots use 'blighters' for Colonists with visible planetary adaptations." },
+                  { title: "Void Marines (High-G)", badge: "Juicers · Bricks · Vein-poppers · Vane-dogs", text: "Voidborn and Blackflag crews call them 'bricks' for their squat high-G frames and 'juicers' or 'vein-poppers' for their reliance on Vascular Juice injectors." },
+                  { title: "Nephilim (NPC-Only)", badge: "Glass-bones · Drift-spiders · Pale-swimmers", text: "Whispered by White Zone salvage-runners—referencing their silent microgravity swimming and bones that shatter above 0.01G." }
+                ]
+              },
+              {
+                heading: "Cross-Axis Ideological Barbs",
+                type: "cards",
+                items: [
+                  { title: "Toward Axis I (Techno-Synthetic)", badge: "Wire-heads · Spark-jockeys · Breakers", text: "Implies they are reckless reactor-addicts or secretly flirting with breaking Rule One." },
+                  { title: "Toward Axis II (Biological)", badge: "Vat-jobs · Splicers · Wet-ware", text: "Used by purists to reduce germline-adapted lineages to corporate laboratory products." },
+                  { title: "Toward Axis III (Anthropic Orthodoxy)", badge: "Fossils · Cradle-clowns · Mud-purists", text: "Spacer contempt for 1G arcology elites clinging to Old Sol baseline dogma." }
+                ]
+              }
+            ]
+          }
+        }
+      ];
+
+      // =======================================================================
+      // 2. STATE & HELPERS
+      // =======================================================================
+      let localEntries = [];
+      let activeCategory = "All";
+      let activeId = "01-djinn-cluster-era";
+      let editingLocalId = null;
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2800);
+      }
+
+      function getAllEntries() {
+        return BASE_ENTRIES.concat(localEntries);
+      }
+
+      function loadLocalLore() {
+        try {
+          const raw = localStorage.getItem(LOCAL_LORE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) localEntries = parsed;
+          }
+        } catch { /* ignore */ }
+      }
+
+      function saveLocalLore() {
+        try {
+          localStorage.setItem(LOCAL_LORE_KEY, JSON.stringify(localEntries));
+        } catch {
+          showToast("Browser storage full — download the Lore Bundle (.zip) to back up.");
+        }
+      }
+
+      function getFilteredEntries() {
+        const q = document.getElementById("lore-search").value.trim().toLowerCase();
+        return getAllEntries().filter((e) => {
+          if (activeCategory !== "All" && e.category !== activeCategory) return false;
+          if (q) {
+            const rawText = typeof e.content === "string" ? e.content : JSON.stringify(e.content || {});
+            const hay = `${e.title} ${e.summary} ${e.category} ${(e.tags || []).join(" ")} ${rawText}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // =======================================================================
+      // 3. RENDER SIDEBAR & ARTICLE
+      // =======================================================================
+      function renderCategories() {
+        const all = getAllEntries();
+        const cats = ["All"].concat(Array.from(new Set(all.map((e) => e.category || "Custom"))));
+        const wrap = document.getElementById("cat-pills");
+        wrap.innerHTML = cats.map((c) => `
+          <button type="button" data-cat="${esc(c)}" class="cat-pill ${activeCategory === c ? "is-active" : ""} px-2.5 py-1 rounded-md border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">
+            ${esc(c)}
+          </button>
+        `).join("");
+
+        wrap.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.dataset.cat;
+            renderSidebar();
+          });
+        });
+      }
+
+      function renderSidebar() {
+        renderCategories();
+        const filtered = getFilteredEntries();
+        document.getElementById("entry-count-pill").textContent = `${filtered.length} / ${getAllEntries().length} Entries`;
+
+        const nav = document.getElementById("lore-nav");
+        if (!filtered.length) {
+          nav.innerHTML = `<div class="p-4 text-center font-mono text-xs text-slate-500">No matching lore entries.</div>`;
+          return;
+        }
+
+        nav.innerHTML = filtered.map((e, i) => `
+          <button type="button" data-entry-id="${esc(e.id)}" class="entry-btn ${e.id === activeId ? "is-active" : ""} w-full text-left px-3 py-2.5 rounded-lg border border-hair bg-inset/80 hover:border-cyan/60 transition-all space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[9.5px] font-bold text-gold uppercase">${esc(e.category)}</span>
+              <span class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border ${e.format === "json" ? "border-emerald/40 bg-emerald/10 text-emerald-300" : "border-hair bg-panel text-slate-400"}">
+                ${e.isLocal ? "LOCAL · " : ""}${e.format === "json" ? "JSON" : "MD"}
+              </span>
+            </div>
+            <div class="text-xs font-bold text-slate-100 leading-snug">${esc(e.title)}</div>
+            <div class="text-[10.5px] text-slate-400 truncate">${esc(e.summary || "")}</div>
+          </button>
+        `).join("");
+
+        nav.querySelectorAll("[data-entry-id]").forEach((btn) => {
+          btn.addEventListener("click", () => selectEntry(btn.dataset.entryId, true));
+        });
+      }
+
+      function renderJsonBody(data) {
+        if (!data || typeof data !== "object") {
+          return `<pre class="p-4 rounded-lg bg-inset border border-hair font-mono text-xs text-slate-300 overflow-x-auto">${esc(String(data))}</pre>`;
+        }
+
+        let html = "";
+        if (data.intro) {
+          html += `<p class="text-sm text-slate-300 leading-relaxed mb-5">${esc(data.intro)}</p>`;
+        }
+
+        if (Array.isArray(data.sections)) {
+          data.sections.forEach((sec) => {
+            html += `<div class="mb-6">`;
+            if (sec.heading) {
+              html += `<h2 class="font-mono text-sm font-bold uppercase tracking-wider text-gold border-b border-hair pb-1.5 mb-3">${esc(sec.heading)}</h2>`;
+            }
+            if (sec.text) {
+              html += `<p class="text-sm text-slate-300 leading-relaxed mb-3">${esc(sec.text)}</p>`;
+            }
+            if (sec.type === "table" && Array.isArray(sec.columns) && Array.isArray(sec.rows)) {
+              html += `
+                <div class="overflow-x-auto rounded-lg border border-hair bg-inset">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-void/90 font-mono text-[10px] uppercase text-cyan border-b border-hair">
+                        ${sec.columns.map((c) => `<th class="p-2.5">${esc(c)}</th>`).join("")}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hair/60 text-slate-200">
+                      ${sec.rows.map((r) => `<tr>${r.map((cell, ci) => `<td class="p-2.5 ${ci === 0 ? "font-semibold text-white" : "text-slate-300"}">${esc(cell)}</td>`).join("")}</tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              `;
+            } else if (Array.isArray(sec.items)) {
+              html += `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${sec.items.map((it) => `
+                    <div class="rounded-lg border border-hair bg-inset p-3.5 space-y-1.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-sm text-white">${esc(it.title || it.name || "Entry")}</span>
+                        ${it.badge ? `<span class="font-mono text-[9.5px] px-2 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200">${esc(it.badge)}</span>` : ""}
+                      </div>
+                      <p class="text-xs text-slate-300 leading-relaxed">${esc(it.text || it.desc || "")}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              `;
+            }
+            html += `</div>`;
+          });
+          return html;
+        }
+
+        // Generic Key-Value / Array JSON fallback renderer
+        return `<pre class="p-4 rounded-lg bg-inset border border-hair font-mono text-xs text-sky-200 overflow-x-auto leading-relaxed">${esc(JSON.stringify(data, null, 2))}</pre>`;
+      }
+
+      function selectEntry(id, updateHash = true) {
+        const all = getAllEntries();
+        const idx = all.findIndex((e) => e.id === id);
+        const entry = idx >= 0 ? all[idx] : all[0];
+        if (!entry) return;
+
+        activeId = entry.id;
+        const pos = all.findIndex((e) => e.id === entry.id);
+
+        document.getElementById("art-category").textContent = (entry.category || "ARCHIVE").toUpperCase();
+        document.getElementById("art-format-badge").textContent = entry.format === "json" ? "STRUCTURED JSON (.JSON)" : "MARKDOWN (.MD)";
+        document.getElementById("art-title").textContent = entry.title;
+        document.getElementById("art-summary").textContent = entry.summary || "";
+        document.getElementById("art-file-badge").textContent = entry.file || `${entry.id}.${entry.format}`;
+
+        const tagsWrap = document.getElementById("art-tags");
+        tagsWrap.innerHTML = (entry.tags || []).map((t) => `<span class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-300">#${esc(t)}</span>`).join("");
+
+        document.getElementById("art-local-badge").classList.toggle("hidden", !entry.isLocal);
+        document.getElementById("btn-edit-local").classList.toggle("hidden", !entry.isLocal);
+        document.getElementById("btn-delete-local").classList.toggle("hidden", !entry.isLocal);
+
+        const bodyEl = document.getElementById("art-body");
+        if (entry.format === "json") {
+          bodyEl.className = "";
+          bodyEl.innerHTML = renderJsonBody(entry.content);
+        } else {
+          bodyEl.className = "md-prose";
+          if (typeof marked !== "undefined" && typeof marked.parse === "function") {
+            bodyEl.innerHTML = marked.parse(String(entry.content || ""));
+          } else {
+            bodyEl.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-sm text-slate-300">${esc(entry.content)}</pre>`;
+          }
+        }
+
+        document.getElementById("art-pager-pos").textContent = `${pos + 1} / ${all.length}`;
+        document.getElementById("btn-prev-art").disabled = pos <= 0;
+        document.getElementById("btn-next-art").disabled = pos >= all.length - 1;
+
+        renderSidebar();
+
+        if (updateHash) {
+          try { history.replaceState(null, "", `#${entry.id}`); } catch { /* ignore */ }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // =======================================================================
+      // 4. IN-BROWSER AUTHORING, IMPORT (.MD / .JSON) & ZIP EXPORT
+      // =======================================================================
+      function openEditor(entryToEdit = null) {
+        editingLocalId = entryToEdit ? entryToEdit.id : null;
+        document.getElementById("editor-modal-title").textContent = entryToEdit ? "// Edit Local Lore Module" : "// Author New Lore Module";
+        document.getElementById("ed-title").value = entryToEdit ? entryToEdit.title : "";
+        document.getElementById("ed-category").value = entryToEdit ? entryToEdit.category : "Cosmology";
+        document.getElementById("ed-summary").value = entryToEdit ? (entryToEdit.summary || "") : "";
+        document.getElementById("ed-format").value = entryToEdit ? entryToEdit.format : "md";
+        document.getElementById("ed-tags").value = entryToEdit ? (entryToEdit.tags || []).join(", ") : "";
+        document.getElementById("ed-content").value = entryToEdit
+          ? (entryToEdit.format === "json" ? JSON.stringify(entryToEdit.content, null, 2) : String(entryToEdit.content || ""))
+          : "";
+        document.getElementById("editor-modal").classList.remove("hidden");
+      }
+
+      function wireEvents() {
+        document.getElementById("lore-search").addEventListener("input", renderSidebar);
+
+        document.getElementById("btn-prev-art").addEventListener("click", () => {
+          const all = getAllEntries();
+          const idx = all.findIndex((e) => e.id === activeId);
+          if (idx > 0) selectEntry(all[idx - 1].id, true);
+        });
+        document.getElementById("btn-next-art").addEventListener("click", () => {
+          const all = getAllEntries();
+          const idx = all.findIndex((e) => e.id === activeId);
+          if (idx >= 0 && idx < all.length - 1) selectEntry(all[idx + 1].id, true);
+        });
+
+        // Author New / Edit / Delete Local Lore
+        document.getElementById("btn-new-entry").addEventListener("click", () => openEditor(null));
+        document.getElementById("btn-edit-local").addEventListener("click", () => {
+          const target = localEntries.find((e) => e.id === activeId);
+          if (target) openEditor(target);
+        });
+        document.getElementById("btn-delete-local").addEventListener("click", () => {
+          const target = localEntries.find((e) => e.id === activeId);
+          if (!target) return;
+          localEntries = localEntries.filter((e) => e.id !== activeId);
+          saveLocalLore();
+          selectEntry(getAllEntries()[0].id, true);
+          showToast(`Deleted local lore entry "${target.title}".`);
+        });
+
+        const closeEd = () => document.getElementById("editor-modal").classList.add("hidden");
+        document.getElementById("btn-close-editor").addEventListener("click", closeEd);
+        document.getElementById("btn-cancel-editor").addEventListener("click", closeEd);
+
+        document.getElementById("btn-save-editor").addEventListener("click", () => {
+          const title = document.getElementById("ed-title").value.trim();
+          if (!title) { showToast("Enter a title for this lore entry."); return; }
+          const category = document.getElementById("ed-category").value;
+          const summary = document.getElementById("ed-summary").value.trim();
+          const format = document.getElementById("ed-format").value;
+          const tags = document.getElementById("ed-tags").value.split(",").map((s) => s.trim()).filter(Boolean);
+          const rawContent = document.getElementById("ed-content").value;
+
+          let finalContent = rawContent;
+          if (format === "json") {
+            try {
+              finalContent = JSON.parse(rawContent);
+            } catch {
+              showToast("Invalid JSON syntax in content box.");
+              return;
+            }
+          }
+
+          const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36) || "entry";
+          if (editingLocalId) {
+            const idx = localEntries.findIndex((e) => e.id === editingLocalId);
+            if (idx >= 0) {
+              localEntries[idx] = Object.assign({}, localEntries[idx], {
+                title, category, summary, format, tags,
+                file: `${slug}.${format}`,
+                content: finalContent
+              });
+              saveLocalLore();
+              closeEd();
+              selectEntry(localEntries[idx].id, true);
+              showToast(`Updated "${title}".`);
+              return;
+            }
+          }
+
+          const newId = `local-${slug}-${Math.random().toString(36).slice(2, 6)}`;
+          const newEntry = {
+            id: newId,
+            category,
+            format,
+            file: `${slug}.${format}`,
+            title,
+            summary: summary || "Custom local archive entry.",
+            tags,
+            isLocal: true,
+            content: finalContent
+          };
+          localEntries.push(newEntry);
+          saveLocalLore();
+          closeEd();
+          activeCategory = "All";
+          selectEntry(newId, true);
+          showToast(`Saved "${title}" to your local Lore Archive!`);
+        });
+
+        // Import .md or .json file directly into the Lore Archive
+        const fileInp = document.getElementById("file-import-lore");
+        document.getElementById("btn-import-file").addEventListener("click", () => fileInp.click());
+        fileInp.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const isJson = /\.json$/i.test(f.name);
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const text = String(r.result || "");
+              const baseName = f.name.replace(/\.(md|markdown|txt|json)$/i, "");
+              const prettyTitle = baseName.replace(/^\d+[-_]?/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Imported Lore";
+
+              if (isJson) {
+                const parsed = JSON.parse(text);
+                const newId = `imp-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
+                localEntries.push({
+                  id: newId,
+                  category: parsed.category || "Custom",
+                  format: "json",
+                  file: f.name,
+                  title: parsed.title || prettyTitle,
+                  summary: parsed.summary || `Imported JSON module (${f.name}).`,
+                  tags: Array.isArray(parsed.tags) ? parsed.tags : ["Imported", "JSON"],
+                  isLocal: true,
+                  content: parsed
+                });
+                saveLocalLore();
+                activeCategory = "All";
+                selectEntry(newId, true);
+                showToast(`Imported JSON lore module: ${f.name}`);
+              } else {
+                const headingMatch = text.match(/^#\s+(.+)$/m);
+                const newId = `imp-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
+                localEntries.push({
+                  id: newId,
+                  category: "Custom",
+                  format: "md",
+                  file: f.name,
+                  title: headingMatch ? headingMatch[1].trim() : prettyTitle,
+                  summary: `Imported Markdown module (${f.name}).`,
+                  tags: ["Imported", "Markdown"],
+                  isLocal: true,
+                  content: text
+                });
+                saveLocalLore();
+                activeCategory = "All";
+                selectEntry(newId, true);
+                showToast(`Imported Markdown lore module: ${f.name}`);
+              }
+            } catch {
+              showToast("Could not parse that file.");
+            }
+          };
+          r.readAsText(f);
+          fileInp.value = "";
+        });
+
+        // Download Current Module
+        document.getElementById("btn-download-current").addEventListener("click", () => {
+          const entry = getAllEntries().find((e) => e.id === activeId);
+          if (!entry) return;
+          const isJson = entry.format === "json";
+          const body = isJson ? JSON.stringify(entry.content, null, 2) : String(entry.content || "").trim() + "\n";
+          const blob = new Blob([body], { type: isJson ? "application/json" : "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = entry.file || `${entry.id}.${entry.format}`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ${a.download} — drop into data/lore/ on GitHub.`);
+        });
+
+        // Download Complete data/lore/ Bundle (.zip)
+        document.getElementById("btn-download-zip").addEventListener("click", async () => {
+          if (typeof JSZip === "undefined") {
+            showToast("ZIP library still loading — please try again in a moment.");
+            return;
+          }
+          try {
+            const zip = new JSZip();
+            const all = getAllEntries();
+            const manifest = {
+              version: "1.0.0",
+              entries: all.map((e, i) => ({
+                id: e.id,
+                num: String(i + 1).padStart(2, "0"),
+                category: e.category,
+                format: e.format,
+                file: e.file || `${e.id}.${e.format}`,
+                title: e.title,
+                summary: e.summary || "",
+                tags: e.tags || []
+              }))
+            };
+            zip.file("manifest.json", JSON.stringify(manifest, null, 2));
+            all.forEach((e) => {
+              const fname = e.file || `${e.id}.${e.format}`;
+              const text = e.format === "json"
+                ? JSON.stringify(e.content, null, 2)
+                : String(e.content || "").trim() + "\n";
+              zip.file(fname, text);
+            });
+            const blob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "asterism-lore-modules.zip";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported manifest.json + ${all.length} lore modules (.zip) for data/lore/!`);
+          } catch {
+            showToast("Could not build Lore ZIP archive.");
+          }
+        });
+      }
+
+      // =======================================================================
+      // 5. LIVE EXTERNAL MODULE LOADER (./data/lore/manifest.json + *.md / *.json)
+      // =======================================================================
+      async function loadExternalLore() {
+        const embeddedById = new Map(BASE_ENTRIES.map((e) => [e.id, e]));
+        let loadedFiles = 0;
+        let totalExpected = BASE_ENTRIES.length + 1;
+
+        try {
+          const mRes = await fetch("./data/lore/manifest.json");
+          if (mRes.ok) {
+            const mJson = await mRes.json();
+            const list = Array.isArray(mJson) ? mJson : (Array.isArray(mJson.entries) ? mJson.entries : null);
+            if (list && list.length) {
+              BASE_ENTRIES = list.map((item, i) => {
+                const fb = embeddedById.get(item.id) || {};
+                const fmt = item.format || (/\.json$/i.test(item.file || "") ? "json" : "md");
+                return {
+                  id: item.id || `lore-${i + 1}`,
+                  num: item.num || String(i + 1).padStart(2, "0"),
+                  category: item.category || fb.category || "Archive",
+                  format: fmt,
+                  file: item.file || fb.file || `${item.id || `lore-${i + 1}`}.${fmt}`,
+                  title: item.title || fb.title || "Untitled Lore Entry",
+                  summary: item.summary || fb.summary || "",
+                  tags: Array.isArray(item.tags) ? item.tags : (fb.tags || []),
+                  content: fb.content || (fmt === "json" ? {} : "*Loading lore module...*")
+                };
+              });
+              loadedFiles++;
+              totalExpected = BASE_ENTRIES.length + 1;
+            }
+          }
+        } catch { /* fallback to embedded manifest */ }
+
+        await Promise.all(BASE_ENTRIES.map(async (entry) => {
+          try {
+            const res = await fetch(`./data/lore/${entry.file}`);
+            if (!res.ok) return;
+            if (entry.format === "json") {
+              const j = await res.json();
+              if (j && typeof j === "object") {
+                entry.content = j;
+                loadedFiles++;
+              }
+            } else {
+              const txt = await res.text();
+              if (txt && txt.trim().length > 10 && !txt.trim().startsWith("<!DOCTYPE")) {
+                entry.content = txt;
+                loadedFiles++;
+              }
+            }
+          } catch { /* keep embedded fallback */ }
+        }));
+
+        const pill = document.getElementById("lore-source-pill");
+        if (loadedFiles > 0) {
+          pill.textContent = `LIVE MODULES (${loadedFiles}/${totalExpected})`;
+          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
+        } else {
+          pill.textContent = "EMBEDDED ARCHIVE";
+          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+        }
+        return loadedFiles;
+      }
+
+      window.onload = async function () {
+        loadLocalLore();
+        wireEvents();
+
+        // Render immediately from embedded + local entries
+        const initialHash = (window.location.hash || "").replace(/^#/, "");
+        const allInit = getAllEntries();
+        const foundInit = allInit.find((e) => e.id === initialHash);
+        selectEntry(foundInit ? foundInit.id : allInit[0].id, false);
+
+        // Fetch live ./data/lore/ modules if hosted on GitHub/Vercel
+        const loaded = await loadExternalLore();
+        if (loaded > 0) {
+          const hId = (window.location.hash || "").replace(/^#/, "");
+          const match = getAllEntries().find((e) => e.id === hId);
+          selectEntry(match ? match.id : activeId, false);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
