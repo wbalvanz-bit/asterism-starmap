@@ -134,21 +134,28 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Ships &amp; Transit
         </a>
+        <a href="lore.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Lore Archive
+        </a>
       </nav>
 
       <!-- Mobile Quick Launch Buttons -->
       <div class="flex md:hidden items-center gap-1.5">
-        <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[11px] font-semibold">
+        <a href="starmap.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
           Map
         </a>
-        <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[11px] font-semibold">
-          Chargen
+        <a href="chargen.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
+          Char
         </a>
-        <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[11px] font-semibold">
+        <a href="rules.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
           Rules
         </a>
-        <a href="ships.html" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[11px] font-semibold">
+        <a href="ships.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
           Ships
+        </a>
+        <a href="lore.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
+          Lore
         </a>
       </div>
     </div>
@@ -200,6 +207,11 @@
             <span>Ships &amp; Transit</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
+
+          <a href="lore.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-cyan/50 bg-panel/90 text-slate-100 font-mono text-sm font-bold tracking-wide hover:border-gold hover:text-amber-200 transition-all">
+            <span>Lore Archive</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
 
         <!-- Dynamically populated local browser storage pills -->
@@ -217,6 +229,11 @@
           <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
             <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
             <span id="local-fleet-text">Custom Fleet Detected</span>
+          </a>
+
+          <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="local-lore-text">Local Lore Detected</span>
           </a>
         </div>
       </div>
@@ -341,30 +358,32 @@
           </div>
         </a>
 
-      </div>
-    </section>
+        <!-- CARD 5: ACTIVE / LIVE — Lore Archive & Setting Codex -->
+        <a href="lore.html" class="md:col-span-2 group rounded-xl border border-gold/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-gold hover:shadow-[0_0_30px_rgba(245,176,65,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 05 // SETTING CODEX</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
 
-    <!-- =================================================================== -->
-    <!-- PRINT EDITIONS CALLOUT STRIP (LULU.COM)                             -->
-    <!-- =================================================================== -->
-    <section class="rounded-xl border border-gold/40 bg-gradient-to-r from-gold/10 via-panel/90 to-panel/90 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div class="max-w-2xl">
-        <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-gold font-bold mb-1.5">
-          PHYSICAL EDITIONS // COLLECTIBLE PRINT
-        </div>
-        <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">
-          Print Rulebooks &amp; 5.5&Prime; &times; 8.5&Prime; Digest Zines
-        </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Core digital tools stay free right here. Deluxe print editions featuring full NASA-punk artwork, ship cutaways, deep GM gazetteers for the Golden Path Spires, and ready-to-run frontier scenarios will be published via <span class="text-slate-100 font-medium">Lulu.com</span>.
-        </p>
-      </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-gold transition-colors mb-2.5">
+              Lore Archive &amp; Modular Codex
+            </h3>
 
-      <!-- PLACEHOLDER: Replace this disabled button with your live Lulu.com storefront <a> link when published -->
-      <div class="shrink-0 w-full md:w-auto">
-        <button type="button" disabled class="w-full md:w-auto px-5 py-3 rounded-lg border border-gold/40 bg-void/70 text-amber-200/75 font-mono text-xs font-semibold tracking-wide cursor-not-allowed">
-          Lulu.com Storefront &mdash; Coming Soon
-        </button>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5 max-w-3xl">
+              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, the Blue Zone Ice/Helio-3 economy, and the 3-tier linguistic hierarchy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.json</code> lore modules in <code class="font-mono text-amber-200">data/lore/</code> plus in-browser authoring.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Markdown &amp; JSON Modules &middot; .ZIP Exporter</span>
+            <span class="text-gold font-bold group-hover:translate-x-1 transition-transform">Open Archive &rarr;</span>
+          </div>
+        </a>
+
       </div>
     </section>
 
@@ -454,6 +473,24 @@
             const txt = document.getElementById('local-fleet-text');
             if (pill && txt) {
               txt.textContent = `Custom Fleet: ${arr.length} hull${arr.length === 1 ? '' : 's'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 4. Detect Local Custom Lore Modules
+      try {
+        const rawLore = localStorage.getItem('asterism_rhapsody_lore_v1');
+        if (rawLore) {
+          const arr = JSON.parse(rawLore);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-lore-pill');
+            const txt = document.getElementById('local-lore-text');
+            if (pill && txt) {
+              txt.textContent = `Custom Lore: ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'} saved`;
               pill.classList.remove('hidden');
             }
           }
