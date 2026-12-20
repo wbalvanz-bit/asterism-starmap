@@ -130,10 +130,10 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Field Manual
         </a>
-        <span title="Planned — Hull Compendium & 0.5c Calculator" class="px-3 py-2 rounded-md border border-transparent text-slate-500 cursor-not-allowed flex items-center gap-1.5 select-none">
+        <a href="ships.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
           Ships &amp; Transit
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-slate-400">NEXT</span>
-        </span>
+        </a>
       </nav>
 
       <!-- Mobile Quick Launch Buttons -->
@@ -146,6 +146,9 @@
         </a>
         <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[11px] font-semibold">
           Rules
+        </a>
+        <a href="ships.html" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[11px] font-semibold">
+          Ships
         </a>
       </div>
     </div>
@@ -192,6 +195,11 @@
             <span>Open Field Manual</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
+
+          <a href="ships.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-gold/50 bg-gold/10 text-amber-200 font-mono text-sm font-bold tracking-wide hover:bg-gold/20 hover:text-white transition-all">
+            <span>Ships &amp; Transit</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
 
         <!-- Dynamically populated local browser storage pills -->
@@ -205,27 +213,39 @@
             <span class="w-2 h-2 rounded-full bg-cyan pulse-dot"></span>
             <span id="local-roster-text">Crew Roster Detected</span>
           </a>
+
+          <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
+            <span id="local-fleet-text">Custom Fleet Detected</span>
+          </a>
         </div>
       </div>
+        <!-- CARD 4: ACTIVE / LIVE — Ship Registry & Transit Calculator -->
+        <a href="ships.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 04 // ASTROGATION</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
 
-      <!-- Compact 4-Item Telemetry Stats Bar -->
-      <div class="mt-8 pt-6 border-t border-hair grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-mono">
-        <div class="rounded-lg border border-hair/80 bg-inset/90 px-4 py-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500">Catalog</div>
-          <div class="text-sm sm:text-base font-bold text-slate-100 mt-0.5">100 Star Systems</div>
-        </div>
-        <div class="rounded-lg border border-hair/80 bg-inset/90 px-4 py-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500">Sub-Light Network</div>
-          <div class="text-sm sm:text-base font-bold text-cyan mt-0.5">223 Jump Links (&le; 5.00 ly)</div>
-        </div>
-        <div class="rounded-lg border border-hair/80 bg-inset/90 px-4 py-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500">Cluster Sectors</div>
-          <div class="text-sm sm:text-base font-bold text-gold mt-0.5">4 Astrodynamic Regions</div>
-        </div>
-        <div class="rounded-lg border border-hair/80 bg-inset/90 px-4 py-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500">Surface Survey</div>
-          <div class="text-sm sm:text-base font-bold text-emerald-300 mt-0.5">World-Level 5-'Sphere Cascade</div>
-        </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
+              Ship Registry &amp; Transit Calculator
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Browse signature hulls (<strong class="text-slate-100">ASC-SKIM, Vane-Runner, Outrider, Clan Carrier, Cairn Seed-Ship</strong>), plot multi-hop <strong class="text-slate-100">0.5c relativistic routes</strong> across the 100-system cluster, and forge custom hulls &amp; modular payloads.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">0.5c Router &middot; Ship Builder</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
+          </div>
+        </a>
+
       </div>
     </section>
 
@@ -442,6 +462,24 @@
             const txt = document.getElementById('local-roster-text');
             if (pill && txt) {
               txt.textContent = `Crew Roster: ${arr.length} character${arr.length === 1 ? '' : 's'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 3. Detect Local Custom Fleet Hulls
+      try {
+        const rawFleet = localStorage.getItem('asterism_rhapsody_fleet_v1');
+        if (rawFleet) {
+          const arr = JSON.parse(rawFleet);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-fleet-pill');
+            const txt = document.getElementById('local-fleet-text');
+            if (pill && txt) {
+              txt.textContent = `Custom Fleet: ${arr.length} hull${arr.length === 1 ? '' : 's'} saved`;
               pill.classList.remove('hidden');
             }
           }
