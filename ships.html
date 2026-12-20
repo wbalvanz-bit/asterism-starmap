@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Ship Registry &amp; Transit Calculator</title>
+
+  <!-- Fonts matching index.html, starmap.html, chargen.html & rules.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070b12',
+            panel: '#0d1522',
+            inset: '#080e18',
+            hair: '#1e2f4a',
+            gold: '#f59e0b',
+            cyan: '#38bdf8',
+            emerald: '#10b981',
+            crimson: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b12; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    .mode-tab.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+    }
+
+    .hull-card.is-selected {
+      border-color: rgba(245, 158, 11, 0.75);
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
+          <div class="leading-tight">
+            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
+              ASTERISM RHAPSODY
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">SHIP REGISTRY // 0.5C ASTROGATION</span>
+              <span id="ships-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
+          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
+          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
+          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
+          <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Field Manual</a>
+          <a href="ships.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Ships &amp; Transit</a>
+        </nav>
+      </div>
+
+      <!-- Data Pack Import / Export Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+        <button type="button" id="btn-import-pack" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Load a single hull, custom modules, or a full ships-data.json pack">
+          Import Hull / Pack (.json)
+        </button>
+        <input type="file" id="file-import-pack" accept="application/json,.json" class="hidden" />
+        <button type="button" id="btn-export-pack" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download merged Compendium + Builder Modules as data/ships-data.json for GitHub">
+          Download ships-data.json
+        </button>
+        <a href="index.html" class="lg:hidden px-2.5 py-1.5 rounded-md border border-hair bg-panel text-slate-300">Hub</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+    <!-- 3 PRIMARY MODULE TABS -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-xs" role="tablist">
+      <button type="button" class="mode-tab is-active px-4 py-3 rounded-xl border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-mode="compendium">
+        <div class="text-[9.5px] text-gold uppercase tracking-wider">Deck 01 // Registry</div>
+        <div class="text-sm mt-0.5">Hull Compendium (<span id="tab-hull-count">5</span>)</div>
+      </button>
+      <button type="button" class="mode-tab px-4 py-3 rounded-xl border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-mode="transit">
+        <div class="text-[9.5px] text-cyan uppercase tracking-wider">Deck 02 // Astrogation</div>
+        <div class="text-sm mt-0.5">0.5c &amp; In-System Transit Calculator</div>
+      </button>
+      <button type="button" class="mode-tab px-4 py-3 rounded-xl border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-mode="builder">
+        <div class="text-[9.5px] text-emerald uppercase tracking-wider">Deck 03 // Drydock</div>
+        <div class="text-sm mt-0.5">Ship Builder &amp; Module Forge</div>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 1: SIGNATURE & CUSTOM HULL COMPENDIUM                         -->
+    <!-- =================================================================== -->
+    <section id="panel-compendium" class="mode-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Filterable Hull List (5 cols) -->
+      <div class="lg:col-span-5 space-y-3">
+        <div class="rounded-xl border border-hair bg-panel p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.1em] text-gold">// REGISTERED HULLS</h2>
+            <button type="button" id="btn-quick-new-hull" class="font-mono text-[10px] px-2.5 py-1 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 hover:bg-emerald/25">+ New Hull in Builder</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+            <input id="comp-search" type="text" placeholder="Search hull name or role..." class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-white focus:border-cyan focus:outline-none" />
+            <select id="comp-filter" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-white">
+              <option value="all">Filter: All Hulls</option>
+              <option value="canon">Canon Registry Only</option>
+              <option value="custom">Custom / Imported Only</option>
+              <option value="system">System Ships (In-System)</option>
+              <option value="interstellar">Interstellar (0.5c Kicker)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="comp-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Right: Full Ship Dossier Inspector (7 cols) -->
+      <div class="lg:col-span-7 lg:sticky lg:top-20">
+        <div id="comp-dossier" class="rounded-xl border border-gold/45 bg-panel/95 p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-transparent opacity-80"></div>
+          <div id="comp-dossier-inner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 2: 0.5C INTERSTELLAR & IN-SYSTEM TRANSIT CALCULATOR           -->
+    <!-- =================================================================== -->
+    <section id="panel-transit" class="mode-panel hidden space-y-5">
+      <!-- Active Ship Selector Strip -->
+      <div class="rounded-xl border border-hair bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">ACTIVE VESSEL PROFILE</div>
+          <div class="text-xs text-slate-400">Select any Compendium hull to bind its Burn-Days, Max Thrust, and Antimatter Kicker status.</div>
+        </div>
+        <select id="tr-ship-sel" class="w-full sm:w-80 px-3 py-2 rounded-lg border border-gold/50 bg-inset font-mono text-xs text-amber-100 focus:border-gold focus:outline-none"></select>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Interstellar 0.5c Route Planner (7 cols) -->
+        <div class="lg:col-span-7 rounded-xl border border-cyan/45 bg-panel p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
+            <div>
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-cyan">INTERSTELLAR // 0.5C RELATIVISTIC ROUTER</div>
+              <h2 class="text-lg font-bold text-white mt-0.5">Djinn Cluster Multi-Hop Planner</h2>
+            </div>
+            <span id="tr-cluster-badge" class="font-mono text-[9.5px] px-2 py-0.5 rounded border border-hair bg-inset text-slate-400">100 Systems</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="tr-origin">Origin Star System</label>
+              <select id="tr-origin" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-cyan focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="tr-dest">Destination Star System</label>
+              <select id="tr-dest" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-cyan focus:outline-none"></select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 font-mono text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="tr-oneway" class="accent-gold" />
+              One-Way Pioneer Run (no return Spark Cell reserve)
+            </label>
+            <button type="button" id="btn-swap-route" class="font-mono text-[10px] px-2.5 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white">&harr; Swap Systems</button>
+          </div>
+
+          <!-- Warning if non-kicker hull selected -->
+          <div id="tr-kicker-warn" class="hidden rounded-lg border border-crimson/50 bg-crimson/10 px-3.5 py-2.5 text-xs text-red-200"></div>
+
+          <!-- KPI Output Cards -->
+          <div id="tr-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono"></div>
+
+          <!-- Leg-by-Leg Hop Table -->
+          <div class="overflow-x-auto rounded-lg border border-hair bg-inset">
+            <table class="w-full text-left border-collapse font-mono text-[11px]">
+              <thead>
+                <tr class="bg-void/90 text-[9.5px] uppercase text-cyan border-b border-hair">
+                  <th class="p-2.5">Hop Leg</th>
+                  <th class="p-2.5">Dist</th>
+                  <th class="p-2.5">Tabletop</th>
+                  <th class="p-2.5">Ship / Cal</th>
+                  <th class="p-2.5">Bulkot</th>
+                </tr>
+              </thead>
+              <tbody id="tr-legs-body" class="divide-y divide-hair/60 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- In-System Brachistochrone Zone Burn Planner (5 cols) -->
+        <div class="lg:col-span-5 rounded-xl border border-gold/40 bg-panel p-5 space-y-4">
+          <div class="border-b border-hair pb-3">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">IN-SYSTEM // FLIP-AND-BURN</div>
+            <h2 class="text-lg font-bold text-white mt-0.5">Astrodynamic Zone Burn Planner</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="zn-from">From Zone</label>
+              <select id="zn-from" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="0.3">Red Zone (0.3 AU)</option>
+                <option value="1.0" selected>Green Zone (1.0 AU)</option>
+                <option value="6.0">Blue Zone (6.0 AU)</option>
+                <option value="32.0">White Zone (32 AU)</option>
+                <option value="120.0">Heliopause (120 AU)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="zn-to">To Zone</label>
+              <select id="zn-to" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="0.3">Red Zone (0.3 AU)</option>
+                <option value="1.0">Green Zone (1.0 AU)</option>
+                <option value="6.0" selected>Blue Zone (6.0 AU)</option>
+                <option value="32.0">White Zone (32 AU)</option>
+                <option value="120.0">Heliopause (120 AU)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="zn-au">Custom Distance (AU)</label>
+              <input id="zn-au" type="number" step="0.1" min="0.1" max="500" value="5.0" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase mb-1" for="zn-accel">Burn Thrust (G)</label>
+              <select id="zn-accel" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="0.25">0.25G (Ice-Haul Crawl)</option>
+                <option value="0.5">0.5G (Economy Burn)</option>
+                <option value="1.0" selected>1.0G (Standard Torch)</option>
+                <option value="2.0">2.0G (Fast Intercept)</option>
+                <option value="3.0">3.0G (High-G Combat)</option>
+                <option value="4.0">4.0G (Outrider Overburn)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="zn-results" class="rounded-lg border border-hair bg-inset p-4 space-y-2.5 font-mono text-xs"></div>
+
+          <div class="text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Note:</strong> Flip-and-burn accelerates to midpoint and decelerates symmetrically. Higher-G combat burns consume equivalent 1G Burn-Days faster and trigger <strong>Athletics (High-G) + END 8+</strong> G-Stress checks at 3G+.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 3: CUSTOM SHIP BUILDER & MODULE FORGE                         -->
+    <!-- =================================================================== -->
+    <section id="panel-builder" class="mode-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Hull Specs & Modular Component Picker (8 cols) -->
+      <div class="lg:col-span-8 space-y-4">
+
+        <!-- 3A. Hull Chassis & Drive Core -->
+        <div class="rounded-xl border border-hair bg-panel p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-emerald">// 3A. Hull Frame, Fusion Torch &amp; Reaction Mass</h2>
+            <button type="button" id="btn-builder-reset" class="font-mono text-[10px] px-2.5 py-1 rounded border border-hair bg-inset text-slate-400 hover:border-crimson hover:text-red-200">Reset Draft</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="bld-name">Hull Class / Name</label>
+              <input id="bld-name" type="text" placeholder="e.g. Rust-Skiff Salvage Tug" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-sm text-white focus:border-emerald focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="bld-role">Operational Role</label>
+              <input id="bld-role" type="text" placeholder="e.g. Frontier Salvage Cutter" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-sm text-white focus:border-emerald focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="bld-dtons">Displacement Tonnage (dTons)</label>
+              <input id="bld-dtons" type="number" min="20" max="20000" step="10" value="200" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-sm text-white focus:border-emerald focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1" for="bld-torch">Fusion Torch (Ovn/Dyse)</label>
+              <select id="bld-torch" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="0.5|5|0.12">0.5G Economy Torch (5% hull)</option>
+                <option value="1|6|0.18" selected>1.0G Standard Torch (6% hull)</option>
+                <option value="2|8|0.28">2.0G Fast Courier Torch (8% hull)</option>
+                <option value="3|10|0.40">3.0G Escort Torch (10% hull)</option>
+                <option value="4|12|0.55">4.0G Overburn Naval Torch (12% hull)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1" for="bld-rad">Radiator Wings (Vings)</label>
+              <select id="bld-rad" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="2">2% Hull (Minimal — Light Burns)</option>
+                <option value="3" selected>3% Hull (Standard Bangyol Array)</option>
+                <option value="4">4% Hull (Heavy Combat Louvers)</option>
+                <option value="5">5% Hull (High-Flux / Kicker Rated)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1" for="bld-fuel">Reaction Mass Tankage</label>
+              <select id="bld-fuel" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white">
+                <option value="10">10% Hull — 6 Burn-Days (Orbital)</option>
+                <option value="20" selected>20% Hull — 11 Burn-Days (System)</option>
+                <option value="30">30% Hull — 15 Burn-Days (Survey)</option>
+                <option value="40">40% Hull — 18 Burn-Days (Raider)</option>
+                <option value="50">50% Hull — 20 Burn-Days (Drop-Tanks)</option>
+                <option value="60">60% Hull — 22 Burn-Days (Carrier Spine)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center pt-1 font-mono text-xs">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gold/40 bg-gold/5 cursor-pointer">
+              <input type="checkbox" id="bld-kicker" class="accent-gold w-4 h-4" />
+              <span class="text-amber-200">Install Antimatter Kicker (5% hull, min 5 dT)</span>
+            </label>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1" for="bld-casks">Spark Cell Casks (1 dT = 4 Cells)</label>
+              <input id="bld-casks" type="number" min="0" max="20" value="0" class="w-full px-3 py-1.5 rounded-lg border border-hair bg-inset text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1" for="bld-crew">Crew / Stasis Berths Note</label>
+              <input id="bld-crew" type="text" placeholder="e.g. 4 Crew / 6 Stasis Kists" class="w-full px-3 py-1.5 rounded-lg border border-hair bg-inset text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="bld-notes">Tactical &amp; Setting Notes</label>
+            <textarea id="bld-notes" rows="2" placeholder="Describe hull silhouette, Vane Line doctrine, or special cannibalization gear..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-xs text-white focus:border-emerald focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 3B. Modular Component Catalog -->
+        <div class="rounded-xl border border-hair bg-panel p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
+            <div>
+              <h2 class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-cyan">// 3B. Modular Components &amp; Payloads</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Add Rule One bridges, spin-habs, weapons, stasis kists, and sensor booms to your hull.</p>
+            </div>
+            <select id="mod-cat-filter" class="px-2.5 py-1.5 rounded border border-hair bg-inset font-mono text-[11px] text-white">
+              <option value="All">Category: All</option>
+              <option value="Command & Sensors">Command &amp; Sensors</option>
+              <option value="Habitat & Stasis">Habitat &amp; Stasis</option>
+              <option value="Armament & Defense">Armament &amp; Defense</option>
+              <option value="Industrial & Hangar">Industrial &amp; Hangar</option>
+              <option value="Custom">Custom Modules</option>
+            </select>
+          </div>
+
+          <div id="builder-modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+
+          <!-- 3C. Module Forge (Create New Builder Component) -->
+          <div class="rounded-lg border border-dashed border-cyan/50 bg-inset p-4 space-y-3">
+            <div class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-cyan">+ Forge New Ship Builder Module</div>
+            <p class="text-[11px] text-slate-400">Create custom components (e.g. Blackflag ECM Pod, Exo-Gantry, Tritium Vault). Saved locally and included in <code>ships-data.json</code> exports.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 font-mono text-xs">
+              <input id="new-mod-name" type="text" placeholder="Module name..." class="sm:col-span-4 px-2.5 py-1.5 rounded border border-hair bg-panel text-white" />
+              <select id="new-mod-cat" class="sm:col-span-3 px-2.5 py-1.5 rounded border border-hair bg-panel text-white">
+                <option value="Custom">Custom</option>
+                <option value="Command & Sensors">Command &amp; Sensors</option>
+                <option value="Habitat & Stasis">Habitat &amp; Stasis</option>
+                <option value="Armament & Defense">Armament &amp; Defense</option>
+                <option value="Industrial & Hangar">Industrial &amp; Hangar</option>
+              </select>
+              <input id="new-mod-dt" type="number" step="1" min="1" value="10" placeholder="dTons" class="sm:col-span-2 px-2.5 py-1.5 rounded border border-hair bg-panel text-white" title="Displacement Tonnage (dTons)" />
+              <input id="new-mod-mcr" type="number" step="0.1" min="0" value="1.5" placeholder="MCr" class="sm:col-span-2 px-2.5 py-1.5 rounded border border-hair bg-panel text-white" title="Cost in MCr" />
+              <button type="button" id="btn-forge-module" class="sm:col-span-1 px-2 py-1.5 rounded border border-cyan/60 bg-cyan/15 text-sky-200 font-bold hover:bg-cyan/25">Add</button>
+            </div>
+            <input id="new-mod-notes" type="text" placeholder="Rule One / mechanical notes (e.g. +1 DM Deception on Vane Line VIN spoof)..." class="w-full px-2.5 py-1.5 rounded border border-hair bg-panel text-xs text-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Drydock Tonnage & Cost Sheet (4 cols) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 rounded-xl border border-emerald/45 bg-panel/95 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-2 border-b border-hair pb-3">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-emerald-300">LIVE DRYDOCK MANIFEST</div>
+            <h3 id="sum-name" class="text-xl font-bold text-white mt-0.5">Unnamed Hull</h3>
+            <div id="sum-role" class="font-mono text-[11px] text-slate-400">Custom Sub-Light Vessel</div>
+          </div>
+          <span id="sum-class-badge" class="font-mono text-[10px] px-2 py-0.5 rounded border border-cyan/50 bg-cyan/10 text-sky-200">SYSTEM</span>
+        </div>
+
+        <!-- Tonnage Allocation Meter -->
+        <div class="space-y-1.5 font-mono text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Hull Allocation</span>
+            <span id="sum-tonnage-label" class="font-bold text-white">0 / 200 dT</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-inset border border-hair overflow-hidden flex">
+            <div id="bar-drives" class="h-full bg-gold transition-all" style="width:10%"></div>
+            <div id="bar-fuel" class="h-full bg-cyan transition-all" style="width:20%"></div>
+            <div id="bar-mods" class="h-full bg-emerald transition-all" style="width:20%"></div>
+          </div>
+          <div class="flex justify-between text-[9.5px] text-slate-400">
+            <span><span class="inline-block w-2 h-2 rounded-full bg-gold mr-1"></span>Drives</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-cyan mr-1"></span>Fuel</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-emerald mr-1"></span>Modules</span>
+            <span id="sum-cargo-label" class="text-emerald-300 font-bold">Cargo: 0 dT</span>
+          </div>
+        </div>
+
+        <!-- Key Stats Grid -->
+        <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Max Thrust</div>
+            <div id="sum-thrust" class="text-sm font-bold text-white">1.0G</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">1G Burn-Days</div>
+            <div id="sum-burndays" class="text-sm font-bold text-cyan">11 Days</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Spark Cells</div>
+            <div id="sum-sparks" class="text-sm font-bold text-amber-200">0 (No Kicker)</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Est. Hull Cost</div>
+            <div id="sum-cost" class="text-sm font-bold text-emerald-300">MCr 0.0</div>
+          </div>
+        </div>
+
+        <!-- Installed Components Summary -->
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Installed Tonnage Breakdown</div>
+          <div id="sum-breakdown" class="max-h-48 overflow-y-auto space-y-1 font-mono text-[10.5px]"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="space-y-2 pt-2 border-t border-hair font-mono text-xs">
+          <button type="button" id="btn-save-hull" class="w-full py-2.5 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400 transition-colors">
+            Save Hull to Compendium
+          </button>
+          <button type="button" id="btn-export-single-hull" class="w-full py-2 rounded-lg border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20 transition-colors">
+            Export This Hull (.json)
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. EMBEDDED CANON HULLS, BUILDER MODULES & FALLBACK CLUSTER DATA
+      // =======================================================================
+      const FLEET_STORAGE_KEY = "asterism_rhapsody_fleet_v1";
+      const MODULES_STORAGE_KEY = "asterism_rhapsody_ship_modules_v1";
+
+      const FUEL_BURN_DAYS = { 10: 6, 20: 11, 30: 15, 40: 18, 50: 20, 60: 22 };
+
+      const FALLBACK_HULLS = [
+        {
+          id: "hull_asc_skim",
+          name: "ASC-SKIM Utility Shuttle",
+          role: "Ice-Giant Skimmer & Ring-Ice Hauler",
+          category: "system",
+          canon: true,
+          dTons: 50,
+          maxG: 2.0,
+          burnDays: 6,
+          kicker: false,
+          sparkCells: 0,
+          costMCr: 14.5,
+          crew: "2 (Pilot + Flight Engineer/Rigger)",
+          ssModel: "Model/1 Advisory SS (+1 DM)",
+          deckCallouts: "Skrog (armored scoop intakes), Ovn/Dyse (4 rear thrusters), Bale-Cage (ring-ice hopper), Chin Mining Laser.",
+          tacticalNotes: "Built for Blue Zone 'Cloud Diving' and ring-ice recovery. Under Rule One, a human pilot must manually throttle intakes and match berg spin. Slow (0.25G) when hauling a loaded ice Bale — prime Blackflag target.",
+          components: [
+            { name: "2.0G Fusion Torch (Ovn/Dyse)", dTons: 5, notes: "High-thrust atmospheric climb-out" },
+            { name: "Armored Radiator Louvers (Vings)", dTons: 2, notes: "Retractable during upper-cloud dip" },
+            { name: "Reaction Mass Tankage (10%)", dTons: 5, notes: "6 Burn-Days (burns scooped H2 on ascent)" },
+            { name: "Pressurized Cockpit & SS Core", dTons: 6, notes: "2 acceleration couches, analog klaxon board" },
+            { name: "Chin Mining Laser & Bale Winch", dTons: 4, notes: "Gunnery (Mining Lasers) to cleave ring-ice" },
+            { name: "Interchangeable Skimmer / Bale Bay", dTons: 28, notes: "Cryo-compressor tanks OR open ring-ice Bale cage" }
+          ]
+        },
+        {
+          id: "hull_vane_runner",
+          name: "Vane-Runner System Cutter",
+          role: "PC Workhorse / Periphery Freighter",
+          category: "system",
+          canon: true,
+          dTons: 200,
+          maxG: 1.0,
+          burnDays: 15,
+          kicker: false,
+          sparkCells: 0,
+          costMCr: 42.0,
+          crew: "4–6 Crew + 4 Emergency Stasis Kists",
+          ssModel: "Model/2 Advisory SS (+1 DM)",
+          deckCallouts: "Rygg (central truss), Ving (3% radiator array), Sluss (dual EVA locks), Bom (2-km tethered gradiometer).",
+          tacticalNotes: "The backbone of in-system commerce from Red Zone smelters to White Zone salvage. Carries 30% reaction mass (15 Burn-Days) to reach outer rings without Anchorage support. Retractable spin-arms optional.",
+          components: [
+            { name: "1.0G Fusion Torch (Ovn/Dyse)", dTons: 12, notes: "6% hull; clean D-He3 cruise" },
+            { name: "Radiator Wings (Vings)", dTons: 6, notes: "3% hull; standard Bangyol dump" },
+            { name: "Reaction Mass Tankage (30%)", dTons: 60, notes: "15 Burn-Days (Red to White Zone capable)" },
+            { name: "Bridge, SS Mainframe & 2-km Bom", dTons: 16, notes: "Passive optics, LIDAR, tethered mass boom" },
+            { name: "Watch Quarters (Koys) & Life Support", dTons: 24, notes: "Closed-loop algae/O2 scrubbers, 6 berths" },
+            { name: "Dual EVA Sluss & Workshop", dTons: 12, notes: "Manual Temjil welding rig & 2 salvage exosuits" },
+            { name: "Point-Defense Turret (PDC)", dTons: 4, notes: "Rotary autocannon for debris & raiders" },
+            { name: "Modular Cargo / Bale Hold", dTons: 66, notes: "External clamp racks + pressurized bay" }
+          ]
+        },
+        {
+          id: "hull_outrider",
+          name: "Outrider Escort Cutter",
+          role: "ODF High-G Picket & Boarding Escort",
+          category: "system",
+          canon: true,
+          dTons: 300,
+          maxG: 4.0,
+          burnDays: 18,
+          kicker: true,
+          sparkCells: 4,
+          costMCr: 118.0,
+          crew: "8 (4 Flight Crew + 4 Void Marines)",
+          ssModel: "Model/4 Tactical SS (+2 DM)",
+          deckCallouts: "Compact rigid Rygg (no spin-arms), Armored Ving louvers, Felle (4 overburn Spark Cells), Hydrostatic Gel-Pods.",
+          tacticalNotes: "Stays buttoned-up on Cold Drift watching Vane Lines on passive Tamji. Depressurizes prior to combat; crew fights in sealed suits or Gel-Pods during 4G–6G intercepts. Can spend 1 Spark Cell for +2G tactical overburn.",
+          components: [
+            { name: "4.0G Naval Fusion Torch (Ovn/Dyse)", dTons: 36, notes: "12% hull; high-G intercept drive" },
+            { name: "Antimatter Kicker Manifold (Felle)", dTons: 15, notes: "5% hull; +2G overburn or emergency hop" },
+            { name: "Spark Cell Cask (4 Cells)", dTons: 1, notes: "Penning-trap tactical reserve" },
+            { name: "Armored Radiator Louvers (Vings)", dTons: 15, notes: "5% hull; recessed against PDC fire" },
+            { name: "Reaction Mass Tankage (40%)", dTons: 120, notes: "18 Burn-Days at 1G (4.5 days at 4G)" },
+            { name: "Combat Bridge, Gel-Pods & SS Core", dTons: 28, notes: "8 gimbaled hydrostatic couches + 2-km Bom" },
+            { name: "Spinal Tungsten Railgun", dTons: 25, notes: "Unguided hypervelocity slug; Short–Medium" },
+            { name: "Torpedo Rack (12 High-G Seekers)", dTons: 18, notes: "15G terminal-homing Rule One warheads" },
+            { name: "Twin Point-Defense Cannons (PDC)", dTons: 8, notes: "Anti-torpedo & close-range hull rake" },
+            { name: "Marine Breaching Airlock & Armory", dTons: 18, notes: "Battle Dress lockers & plasma lances" },
+            { name: "Stores & Consumables", dTons: 16, notes: "90-day patrol endurance" }
+          ]
+        },
+        {
+          id: "hull_clan_carrier",
+          name: "Logistics Clan Carrier Spine",
+          role: "Interstellar 0.5c Workhorse",
+          category: "interstellar",
+          canon: true,
+          dTons: 4000,
+          maxG: 1.0,
+          burnDays: 22,
+          kicker: true,
+          sparkCells: 12,
+          costMCr: 680.0,
+          crew: "16 Awake Somnambulists + 120 Stasis Hwamul",
+          ssModel: "Model/5 Dual-Redundant SS (+2 DM)",
+          deckCallouts: "Massive Rygg spine, 0.4G Spin-Hab sphere, Kist stasis racks, Felle Penning bank, 2,000-dT external drop-tanks.",
+          tacticalNotes: "Runs the 6–10 year Golden Path crossings at 0.5c using Boost -> Zero-G Coast -> Flip & Brake. Clamps modular corporate cargo drums and rotating Spireborn passenger spheres directly onto its spine.",
+          components: [
+            { name: "1.0G Interstellar Fusion Torch", dTons: 240, notes: "6% hull; long-endurance magnetic nozzle" },
+            { name: "Antimatter Kicker Bank (Felle)", dTons: 200, notes: "5% hull; dual-redundant Penning manifold" },
+            { name: "Spark Cell Vaults (12 Cells)", dTons: 3, notes: "6 one-way hops (3 round-trips) at 0.5c" },
+            { name: "Radiator Wing Spine (Vings)", dTons: 200, notes: "5% hull; massive Bangyol heat bleed" },
+            { name: "Modular Drop-Tank Frame (50%)", dTons: 2000, notes: "External clamped tanks; jettisoned post-boost" },
+            { name: "0.4G Rotating Watch Sphere", dTons: 220, notes: "16 Somnambulist quarters, medbay, algae farm" },
+            { name: "Medical Coma Bay (120 Kists)", dTons: 150, notes: "1.25 dT per Hwamul stasis berth" },
+            { name: "Bridge, Dual SS Core & 2-km Bom", dTons: 100, notes: "Full passive optics, analog klaxon board" },
+            { name: "PDC Micrometeorite Grid", dTons: 32, notes: "Forward Whipple shield + 4 laser/PDC nests" },
+            { name: "External Modular Payload Clamps", dTons: 855, notes: "Corporate cargo drums & passenger spheres" }
+          ]
+        },
+        {
+          id: "hull_cairn_seed",
+          name: "Cairn-Class Pioneer Seed-Carrier",
+          role: "One-Way Frontier Anchorage Builder",
+          category: "interstellar",
+          canon: true,
+          dTons: 4000,
+          maxG: 1.0,
+          burnDays: 20,
+          kicker: true,
+          sparkCells: 4,
+          costMCr: 820.0,
+          crew: "12 Somnambulist Watch + 80 Frozen Builders",
+          ssModel: "Model/5 Dual-Redundant SS (+2 DM)",
+          deckCallouts: "Cannibalizable Rygg, 800-dT Brake Tanks -> Helio-3 Silos, Tritium Aging Vaults, FTLc Blind Needle.",
+          tacticalNotes: "Built to die as a ship so a star system can be born. Crosses 5–6 ly one-way at 0.5c, brakes into an uncharted Blue Zone, and converts its core into a D-D Breeder Anchorage + FTLc Relay.",
+          components: [
+            { name: "Fusion Torch + Kicker Core", dTons: 200, notes: "Converts into permanent D-D Breeder Reactor" },
+            { name: "Radiator Fins & Cryo-Sinks", dTons: 120, notes: "Becomes station thermal dissipation array" },
+            { name: "Antimatter Spark Casks (4 Cells)", dTons: 10, notes: "2 Boost/Brake + 2 abort reserve" },
+            { name: "Boost & Brake Drop-Tanks (50%)", dTons: 2000, notes: "800 dT Brake tanks convert to Helio-3 Silos" },
+            { name: "0.4G Watch Sphere + 80 Builder Kists", dTons: 260, notes: "Permanent station 0.4G spin-hab" },
+            { name: "Bridge, SS Core & 2-km Bom", dTons: 80, notes: "Becomes Vane Line traffic monitoring array" },
+            { name: "Skimmer & Aerostat Hangar", dTons: 400, notes: "4 atmospheric skimmers + 2 fuel tugs" },
+            { name: "Cryo-Distillation & Tritium Vaults", dTons: 600, notes: "12.3-yr Tritium aging casks + VIN stamp rig" },
+            { name: "FTLc 'Blind Needle' Relay Kit", dTons: 120, notes: "15-min epoch pinch-horn to ping ASC" },
+            { name: "Fab Bay, Exosuits & 2-Yr Reserves", dTons: 210, notes: "6 welding exosuits + construction stores" }
+          ]
+        }
+      ];
+
+      const FALLBACK_MODULES = [
+        { id: "mod_bridge_sm", name: "Standard Bridge & Model/2 SS", cat: "Command & Sensors", dTons: 12, costMCr: 2.5, notes: "Rule One advisory SS (+1 DM Computer queries), analog klaxon board." },
+        { id: "mod_bridge_lg", name: "Fleet Bridge & Dual Model/5 SS", cat: "Command & Sensors", dTons: 40, costMCr: 14.0, notes: "Dual-redundant SS (+2 DM diagnostics), command CIC." },
+        { id: "mod_bom", name: "2-km Tethered Gradiometer Boom (Bom)", cat: "Command & Sensors", dTons: 4, costMCr: 1.8, notes: "+2 DM Telemetry (Gradiometry); must guillotine before 3G+ combat burn." },
+        { id: "mod_ftlc_kit", name: "FTLc 'Blind Needle' Relay Kit", cat: "Command & Sensors", dTons: 120, costMCr: 45.0, notes: "Deployable 15-min epoch pinch-horn for opening frontier systems." },
+        { id: "mod_koy_4", name: "Watch Quarters (4 Koys) & Life Support", cat: "Habitat & Stasis", dTons: 16, costMCr: 2.0, notes: "Closed-loop algae/O2 scrubbers and bunks for 4 awake crew." },
+        { id: "mod_spinhab", name: "Retractable 0.4G Spin-Hab Ring", cat: "Habitat & Stasis", dTons: 60, costMCr: 12.0, notes: "Prevents zero-G atrophy during multi-year coasts; folds flush for burns." },
+        { id: "mod_kist_10", name: "Medical Coma Rack (10 Stasis Kists)", cat: "Habitat & Stasis", dTons: 13, costMCr: 3.5, notes: "1.25 dT/berth with manual Cryogenics monitoring gauges." },
+        { id: "mod_gelpods", name: "Hydrostatic Gel-Pod Suite (4 Couches)", cat: "Habitat & Stasis", dTons: 8, costMCr: 3.2, notes: "Required for Voidborn >2G and any crew pulling 5G–6G overburns." },
+        { id: "mod_pdc", name: "Point-Defense Turret (PDC)", cat: "Armament & Defense", dTons: 4, costMCr: 1.5, notes: "Rotary autocannon; intercepts torpedoes & micrometeorites." },
+        { id: "mod_railgun", name: "Spinal Tungsten Railgun", cat: "Armament & Defense", dTons: 25, costMCr: 16.0, notes: "Unguided hypervelocity slug; devastating Short–Medium range." },
+        { id: "mod_torp", name: "High-G Torpedo Rack (12 Seekers)", cat: "Armament & Defense", dTons: 18, costMCr: 9.5, notes: "15G terminal-homing warheads; dumb Rule One seekers." },
+        { id: "mod_mining_laser", name: "Chin Mining Laser & Bale Winch", cat: "Industrial & Hangar", dTons: 4, costMCr: 1.2, notes: "Cleaves ring-ice bergs; Gunnery (Mining Lasers)." },
+        { id: "mod_eva_shop", name: "Dual EVA Sluss & Temjil Workshop", cat: "Industrial & Hangar", dTons: 12, costMCr: 2.2, notes: "Hull-welding shop + 2 Industrial Salvage Exoskeleton bays." },
+        { id: "mod_skimmer_bay", name: "Skimmer Shuttle Hangar (50 dT Craft)", cat: "Industrial & Hangar", dTons: 60, costMCr: 8.0, notes: "Pressurized gantry & refuel umbilical for 1 ASC-SKIM." },
+        { id: "mod_breeder", name: "Cryo-Distillation & Tritium Vaults", cat: "Industrial & Hangar", dTons: 250, costMCr: 65.0, notes: "Refines Certified Helio-3 & ages Tritium over 12.3-year cycle." }
+      ];
+
+      // Compact Golden Path fallback in case ./data/cluster-data.json is unavailable offline
+      const FALLBACK_CLUSTER = [
+        { id: "GP-01", name: "Shams", coords: [-5.7, 6.2, -13.9], group: "GP", role: "Spire 01" },
+        { id: "GP-02", name: "Hubal", coords: [-2.3, 6.5, -14.2], group: "GP", role: "Waystation" },
+        { id: "GP-03", name: "Al-Lat", coords: [0.9, 5.9, -13.0], group: "GP", role: "Spire 02" },
+        { id: "GP-04", name: "Wadd", coords: [3.6, 4.9, -11.5], group: "GP", role: "Waystation" },
+        { id: "GP-05", name: "Athtar", coords: [6.1, 4.3, -10.4], group: "GP", role: "Waystation" },
+        { id: "GP-06", name: "Al-Uzza", coords: [8.1, 4.0, -8.4], group: "GP", role: "Spire 03" },
+        { id: "GP-07", name: "Manat", coords: [9.0, 3.1, -5.8], group: "GP", role: "Spire 04" },
+        { id: "GP-08", name: "Isaf-Na'ila", coords: [9.9, 1.5, -3.6], group: "GP", role: "Waystation" },
+        { id: "GP-09", name: "Suwa", coords: [10.9, 0.1, -1.3], group: "GP", role: "Waystation" },
+        { id: "GP-10", name: "Dushara", coords: [10.7, -0.6, 1.2], group: "GP", role: "Spire 05" },
+        { id: "GP-11", name: "Almaqah", coords: [9.7, -1.3, 3.5], group: "GP", role: "Waystation" },
+        { id: "GP-12", name: "Yaghuth", coords: [9.1, -2.6, 6.0], group: "GP", role: "Waystation" },
+        { id: "GP-13", name: "Ruda", coords: [8.1, -4.1, 8.5], group: "GP", role: "Spire 06" },
+        { id: "GP-14", name: "Ya'uq", coords: [6.0, -4.9, 10.2], group: "GP", role: "Waystation" },
+        { id: "GP-15", name: "Al-Qaum", coords: [3.6, -5.0, 11.5], group: "GP", role: "Spire 07" },
+        { id: "GP-16", name: "Nasr", coords: [0.9, -5.4, 13.3], group: "GP", role: "Waystation" },
+        { id: "GP-17", name: "Manaf", coords: [-2.3, -6.3, 14.2], group: "GP", role: "Spire 08" },
+        { id: "GP-18", name: "Quzah", coords: [-5.7, -6.6, 13.6], group: "GP", role: "Spire 09" },
+        { id: "GP-18A", name: "Kalki", coords: [-9.2, -6.4, 12.7], group: "FW", role: "Spire 10 Rumor" }
+      ];
+
+      // =======================================================================
+      // 2. STATE & HELPERS
+      // =======================================================================
+      let canonHulls = FALLBACK_HULLS.slice();
+      let customHulls = [];
+      let baseModules = FALLBACK_MODULES.slice();
+      let customModules = [];
+      let clusterSystems = FALLBACK_CLUSTER.slice();
+
+      let selectedHullId = "hull_vane_runner";
+      let transitHullId = "hull_clan_carrier";
+
+      // Builder Draft State: { modId: qty }
+      let builderModQty = { mod_bridge_sm: 1, mod_koy_4: 1, mod_bom: 1, mod_pdc: 1 };
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+      const dist3D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2800);
+      }
+
+      function getAllHulls() {
+        return canonHulls.concat(customHulls);
+      }
+
+      function getAllModules() {
+        return baseModules.concat(customModules);
+      }
+
+      function loadLocalFleet() {
+        try {
+          const rawF = localStorage.getItem(FLEET_STORAGE_KEY);
+          if (rawF) {
+            const arr = JSON.parse(rawF);
+            if (Array.isArray(arr)) customHulls = arr;
+          }
+          const rawM = localStorage.getItem(MODULES_STORAGE_KEY);
+          if (rawM) {
+            const arrM = JSON.parse(rawM);
+            if (Array.isArray(arrM)) customModules = arrM;
+          }
+        } catch { /* ignore */ }
+      }
+
+      function saveLocalFleet() {
+        try {
+          localStorage.setItem(FLEET_STORAGE_KEY, JSON.stringify(customHulls));
+          localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(customModules));
+        } catch {
+          showToast("Browser storage full — download ships-data.json to back up.");
+        }
+      }
+
+      function switchMode(mode) {
+        document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+        document.querySelectorAll(".mode-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${mode}`));
+      }
+
+      // =======================================================================
+      // 3. TAB 1: HULL COMPENDIUM
+      // =======================================================================
+      function renderCompendium() {
+        const all = getAllHulls();
+        document.getElementById("tab-hull-count").textContent = String(all.length);
+
+        const q = document.getElementById("comp-search").value.trim().toLowerCase();
+        const filt = document.getElementById("comp-filter").value;
+
+        const filtered = all.filter((h) => {
+          if (filt === "canon" && !h.canon) return false;
+          if (filt === "custom" && h.canon) return false;
+          if (filt === "system" && h.category !== "system") return false;
+          if (filt === "interstellar" && h.category !== "interstellar") return false;
+          if (q && !`${h.name} ${h.role} ${h.deckCallouts || ""} ${h.tacticalNotes || ""}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const listEl = document.getElementById("comp-list");
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="rounded-xl border border-hair bg-panel p-5 text-center font-mono text-xs text-slate-500">No matching hulls found.</div>`;
+        } else {
+          listEl.innerHTML = filtered.map((h) => `
+            <button type="button" data-hull-id="${esc(h.id)}" class="hull-card ${h.id === selectedHullId ? "is-selected" : ""} w-full text-left rounded-xl border border-hair bg-panel p-4 hover:border-cyan/60 transition-all space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-bold text-sm text-white">${esc(h.name)}</div>
+                  <div class="text-xs text-slate-400">${esc(h.role)}</div>
+                </div>
+                <span class="font-mono text-[9px] px-2 py-0.5 rounded border ${h.canon ? "border-gold/50 bg-gold/10 text-amber-200" : "border-emerald/50 bg-emerald/15 text-emerald-200"} shrink-0">
+                  ${h.canon ? "CANON" : "CUSTOM"}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-inset border border-hair text-slate-200">${h.dTons.toLocaleString()} dT</span>
+                <span class="px-2 py-0.5 rounded bg-inset border border-hair text-cyan">${h.maxG}G</span>
+                <span class="px-2 py-0.5 rounded bg-inset border border-hair text-emerald-300">${h.burnDays} Burn-Days</span>
+                ${h.kicker ? `<span class="px-2 py-0.5 rounded bg-gold/15 border border-gold/50 text-amber-200">0.5c Kicker (${h.sparkCells} Cells)</span>` : `<span class="px-2 py-0.5 rounded bg-inset border border-hair text-slate-400">In-System</span>`}
+              </div>
+            </button>
+          `).join("");
+
+          listEl.querySelectorAll("[data-hull-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedHullId = btn.dataset.hullId;
+              renderCompendium();
+            });
+          });
+        }
+
+        const sel = all.find((h) => h.id === selectedHullId) || all[0];
+        if (sel) renderHullDossier(sel);
+      }
+
+      function renderHullDossier(h) {
+        const wrap = document.getElementById("comp-dossier-inner");
+        const totalCompDT = (h.components || []).reduce((s, c) => s + (Number(c.dTons) || 0), 0);
+
+        wrap.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-hair pb-3.5">
+              <div>
+                <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+                  <span class="${h.canon ? "text-gold" : "text-emerald-300"} font-bold">${h.canon ? "ASC MASTER REGISTRY" : "CUSTOM / IMPORTED MANIFEST"}</span>
+                  <span class="text-slate-500">//</span>
+                  <span class="text-cyan">${h.category === "interstellar" ? "INTERSTELLAR 0.5C" : "IN-SYSTEM VESSEL"}</span>
+                </div>
+                <h2 class="text-2xl font-bold text-white mt-1">${esc(h.name)}</h2>
+                <p class="text-xs text-slate-400 mt-0.5">${esc(h.role)}</p>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-lg font-bold text-amber-200">MCr ${Number(h.costMCr || 0).toFixed(1)}</div>
+                <div class="text-[10px] text-slate-400">${h.dTons.toLocaleString()} dTons</div>
+              </div>
+            </div>
+
+            <!-- Telemetry KPI Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+              <div class="rounded-lg border border-hair bg-inset p-2.5">
+                <div class="text-[9px] text-slate-500 uppercase">Max Thrust</div>
+                <div class="font-bold text-white mt-0.5">${h.maxG}G</div>
+              </div>
+              <div class="rounded-lg border border-hair bg-inset p-2.5">
+                <div class="text-[9px] text-slate-500 uppercase">1G Burn-Days</div>
+                <div class="font-bold text-cyan mt-0.5">${h.burnDays} Days</div>
+              </div>
+              <div class="rounded-lg border border-hair bg-inset p-2.5">
+                <div class="text-[9px] text-slate-500 uppercase">Bulkot / Kicker</div>
+                <div class="font-bold ${h.kicker ? "text-amber-200" : "text-slate-400"} mt-0.5">${h.kicker ? `${h.sparkCells} Spark Cells` : "None"}</div>
+              </div>
+              <div class="rounded-lg border border-hair bg-inset p-2.5">
+                <div class="text-[9px] text-slate-500 uppercase">Rule One SS</div>
+                <div class="font-bold text-emerald-300 mt-0.5 truncate">${esc(h.ssModel || "Advisory SS")}</div>
+              </div>
+            </div>
+
+            <!-- Crew & Deck Callouts -->
+            <div class="rounded-lg border border-hair bg-inset p-3.5 space-y-2 text-xs">
+              <div><strong class="font-mono text-[10px] uppercase text-cyan mr-1.5">Crew / Berths:</strong> <span class="text-slate-200">${esc(h.crew || "Standard Watch")}</span></div>
+              ${h.deckCallouts ? `<div><strong class="font-mono text-[10px] uppercase text-gold mr-1.5">Deck Lexicon:</strong> <span class="text-slate-300">${esc(h.deckCallouts)}</span></div>` : ""}
+              ${h.tacticalNotes ? `<div><strong class="font-mono text-[10px] uppercase text-emerald-300 mr-1.5">Doctrine &amp; Notes:</strong> <span class="text-slate-300">${esc(h.tacticalNotes)}</span></div>` : ""}
+            </div>
+
+            <!-- Tonnage Breakdown Table -->
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400 mb-1.5">
+                <span>Displacement Tonnage Breakdown</span>
+                <span>${totalCompDT.toLocaleString()} / ${h.dTons.toLocaleString()} dT</span>
+              </div>
+              <div class="overflow-x-auto rounded-lg border border-hair bg-inset">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-void/90 font-mono text-[9.5px] uppercase text-cyan border-b border-hair">
+                      <th class="p-2.5">Component</th>
+                      <th class="p-2.5 text-right">dTons</th>
+                      <th class="p-2.5">Operational Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-hair/60">
+                    ${(h.components || []).map((c) => `
+                      <tr>
+                        <td class="p-2.5 font-semibold text-white">${esc(c.name)}</td>
+                        <td class="p-2.5 text-right font-mono text-amber-200 whitespace-nowrap">${Number(c.dTons).toLocaleString()} dT</td>
+                        <td class="p-2.5 text-slate-300 text-[11px]">${esc(c.notes || "")}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Actions Row -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-hair font-mono text-[11px]">
+              <button type="button" id="btn-dos-transit" class="px-3.5 py-2 rounded-lg bg-cyan text-void font-bold hover:bg-sky-300 transition-colors">Plot Route in Calculator &rarr;</button>
+              <button type="button" id="btn-dos-clone" class="px-3 py-2 rounded-lg border border-emerald/50 bg-emerald/15 text-emerald-200 hover:bg-emerald/25 transition-colors">Clone to Builder</button>
+              <button type="button" id="btn-dos-export" class="px-3 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-gold hover:text-amber-200 transition-colors">Export Hull (.json)</button>
+              ${!h.canon ? `<button type="button" id="btn-dos-delete" class="ml-auto px-3 py-2 rounded-lg border border-crimson/50 bg-crimson/10 text-red-300 hover:bg-crimson/20 transition-colors">Delete Hull</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-dos-transit").addEventListener("click", () => {
+          transitHullId = h.id;
+          renderTransitControls();
+          computeInterstellarRoute();
+          computeZoneBurn();
+          switchMode("transit");
+        });
+
+        document.getElementById("btn-dos-clone").addEventListener("click", () => {
+          document.getElementById("bld-name").value = `${h.name} (Refit)`;
+          document.getElementById("bld-role").value = h.role || "";
+          document.getElementById("bld-dtons").value = h.dTons;
+          document.getElementById("bld-kicker").checked = Boolean(h.kicker);
+          document.getElementById("bld-casks").value = Math.ceil((h.sparkCells || 0) / 4);
+          document.getElementById("bld-crew").value = h.crew || "";
+          document.getElementById("bld-notes").value = h.tacticalNotes || "";
+          updateBuilderSummary();
+          switchMode("builder");
+          showToast(`Cloned ${h.name} into Ship Builder.`);
+        });
+
+        document.getElementById("btn-dos-export").addEventListener("click", () => downloadHullJson(h));
+
+        const delBtn = document.getElementById("btn-dos-delete");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            customHulls = customHulls.filter((x) => x.id !== h.id);
+            saveLocalFleet();
+            selectedHullId = canonHulls[0].id;
+            renderAll();
+            showToast(`Deleted custom hull "${h.name}".`);
+          });
+        }
+      }
+
+      function downloadHullJson(hullObj) {
+        const blob = new Blob([JSON.stringify(hullObj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const safe = (hullObj.name || "ship").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        a.download = `${safe}_hull.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${hullObj.name} (.json).`);
+      }
+
+      // =======================================================================
+      // 4. TAB 2: 0.5C INTERSTELLAR & IN-SYSTEM TRANSIT CALCULATOR
+      // =======================================================================
+      function renderTransitControls() {
+        const all = getAllHulls();
+        const shipSel = document.getElementById("tr-ship-sel");
+        shipSel.innerHTML = all.map((h) => `
+          <option value="${esc(h.id)}">${esc(h.name)} (${h.dTons} dT · ${h.maxG}G · ${h.burnDays}d${h.kicker ? " · 0.5c" : ""})</option>
+        `).join("");
+        if (!all.some((h) => h.id === transitHullId)) transitHullId = all[0].id;
+        shipSel.value = transitHullId;
+
+        const origSel = document.getElementById("tr-origin");
+        const destSel = document.getElementById("tr-dest");
+        const curO = origSel.value || "GP-01";
+        const curD = destSel.value || "GP-18";
+
+        const sysOpts = clusterSystems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)} (${esc(s.role || s.group)})</option>`).join("");
+        origSel.innerHTML = sysOpts;
+        destSel.innerHTML = sysOpts;
+        origSel.value = clusterSystems.some((s) => s.id === curO) ? curO : clusterSystems[0].id;
+        destSel.value = clusterSystems.some((s) => s.id === curD) ? curD : clusterSystems[clusterSystems.length - 1].id;
+        document.getElementById("tr-cluster-badge").textContent = `${clusterSystems.length} Cluster Systems`;
+      }
+
+      function findShortestPath(startId, endId, maxJumpLy = 5.0) {
+        if (startId === endId) return [];
+        const byId = new Map(clusterSystems.map((s) => [s.id, s]));
+        const dist = new Map();
+        const prev = new Map();
+        const unvisited = new Set(clusterSystems.map((s) => s.id));
+
+        clusterSystems.forEach((s) => dist.set(s.id, Infinity));
+        dist.set(startId, 0);
+
+        while (unvisited.size) {
+          let u = null;
+          let best = Infinity;
+          unvisited.forEach((id) => {
+            const d = dist.get(id);
+            if (d < best) { best = d; u = id; }
+          });
+          if (!u || best === Infinity || u === endId) break;
+          unvisited.delete(u);
+
+          const uSys = byId.get(u);
+          unvisited.forEach((v) => {
+            const vSys = byId.get(v);
+            const w = dist3D(uSys.coords, vSys.coords);
+            if (w <= maxJumpLy) {
+              const alt = best + w;
+              if (alt < dist.get(v)) {
+                dist.set(v, alt);
+                prev.set(v, { from: u, dist: w });
+              }
+            }
+          });
+        }
+
+        if (!prev.has(endId)) {
+          // Direct long-burn fallback if beyond 5.0 ly network
+          const a = byId.get(startId);
+          const b = byId.get(endId);
+          return [{ from: a, to: b, dist: dist3D(a.coords, b.coords), overRange: true }];
+        }
+
+        const legs = [];
+        let cur = endId;
+        while (prev.has(cur)) {
+          const step = prev.get(cur);
+          legs.unshift({ from: byId.get(step.from), to: byId.get(cur), dist: step.dist, overRange: false });
+          cur = step.from;
+        }
+        return legs;
+      }
+
+      // Exact 1G Boost/Brake + 0.5c Coast Relativistic Math
+      function calcRelativisticLeg(distLy) {
+        const cg = 0.9687; // c/g in years at 1G
+        const gamma = 1 / Math.sqrt(1 - 0.25); // 1.1547005
+        const dBoostBrake = 2 * cg * (gamma - 1); // 0.2997 ly
+        const tauBoostBrake = 2 * cg * Math.atanh(0.5); // 1.0642 yr
+        const tBoostBrake = 2 * cg * gamma * 0.5; // 1.1186 yr
+
+        const dCoast = Math.max(0, distLy - dBoostBrake);
+        const tCoast = dCoast / 0.5;
+        const tauCoast = tCoast / gamma;
+
+        const calYrs = tBoostBrake + tCoast;
+        const shipYrs = tauBoostBrake + tauCoast;
+        const tableYrs = Math.ceil(distLy / 0.5) + 1;
+        return { calYrs, shipYrs, driftYrs: calYrs - shipYrs, tableYrs };
+      }
+
+      function computeInterstellarRoute() {
+        const origId = document.getElementById("tr-origin").value;
+        const destId = document.getElementById("tr-dest").value;
+        const oneWay = document.getElementById("tr-oneway").checked;
+        const ship = getAllHulls().find((h) => h.id === transitHullId) || getAllHulls()[0];
+
+        const warnEl = document.getElementById("tr-kicker-warn");
+        if (!ship.kicker) {
+          warnEl.classList.remove("hidden");
+          warnEl.innerHTML = `<strong>NO ANTIMATTER KICKER ON ${esc(ship.name.toUpperCase())}:</strong> Pure fusion tops out at 0.10c–0.15c (3–5&times; longer crossings). Switch to a Clan Carrier or Cairn Seed-Ship for 0.5c transits.`;
+        } else {
+          warnEl.classList.add("hidden");
+        }
+
+        const legs = findShortestPath(origId, destId, 5.0);
+        let totDist = 0, totCal = 0, totShip = 0, totTable = 0;
+
+        const tbody = document.getElementById("tr-legs-body");
+        if (!legs.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-slate-500">Origin and Destination are the same star system.</td></tr>`;
+        } else {
+          tbody.innerHTML = legs.map((leg, i) => {
+            const m = calcRelativisticLeg(leg.dist);
+            totDist += leg.dist;
+            totCal += m.calYrs;
+            totShip += m.shipYrs;
+            totTable += m.tableYrs;
+            return `
+              <tr class="${leg.overRange ? "bg-crimson/10" : "hover:bg-panel/60"}">
+                <td class="p-2.5">
+                  <span class="text-slate-500 mr-1">${i + 1}.</span>
+                  <strong class="text-white">${esc(leg.from.name)}</strong> &rarr; <strong class="text-cyan">${esc(leg.to.name)}</strong>
+                  ${leg.overRange ? `<span class="ml-1 text-[9px] text-red-300">[&gt;5 LY VOID GAP]</span>` : ""}
+                </td>
+                <td class="p-2.5">${leg.dist.toFixed(2)} ly</td>
+                <td class="p-2.5 text-amber-200 font-bold">${m.tableYrs} yrs</td>
+                <td class="p-2.5 text-slate-300">${m.shipYrs.toFixed(1)}y / ${m.calYrs.toFixed(1)}y</td>
+                <td class="p-2.5 text-emerald-300">2 Cells</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        const sparkNeeded = legs.length * 2 * (oneWay ? 1 : 2);
+        const estFuelKCr = Math.round(legs.length * (ship.dTons * 0.15));
+
+        document.getElementById("tr-kpi-grid").innerHTML = `
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Route (${legs.length} Hop${legs.length === 1 ? "" : "s"})</div>
+            <div class="text-sm font-bold text-white mt-0.5">${totDist.toFixed(2)} ly</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Tabletop Clock</div>
+            <div class="text-sm font-bold text-amber-200 mt-0.5">${totTable} Cal Yrs</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">Ship / Drift</div>
+            <div class="text-sm font-bold text-cyan mt-0.5">${totShip.toFixed(1)}y (+${(totCal - totShip).toFixed(1)}y)</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-inset p-2.5">
+            <div class="text-[9px] text-slate-500 uppercase">${oneWay ? "1-Way" : "Round-Trip"} Bulkot</div>
+            <div class="text-sm font-bold ${ship.sparkCells >= sparkNeeded ? "text-emerald-300" : "text-red-300"} mt-0.5">${sparkNeeded} Cells (Est. KCr ${estFuelKCr})</div>
+          </div>
+        `;
+      }
+
+      function computeZoneBurn() {
+        const distAU = Math.max(0.05, parseFloat(document.getElementById("zn-au").value) || 5.0);
+        const gForce = parseFloat(document.getElementById("zn-accel").value) || 1.0;
+        const ship = getAllHulls().find((h) => h.id === transitHullId) || getAllHulls()[0];
+
+        const dMeters = distAU * 1.4959787e11;
+        const a = gForce * 9.80665;
+        const tSec = 2 * Math.sqrt(dMeters / a);
+        const tDays = tSec / 86400;
+        const vPeak = a * (tSec / 2);
+        const pctC = (vPeak / 299792458) * 100;
+        const eqBurnDays = tDays * gForce;
+
+        const overThrust = gForce > ship.maxG;
+        const overFuel = eqBurnDays > ship.burnDays;
+        const statusCls = (overThrust || overFuel)
+          ? "border-crimson/50 bg-crimson/10 text-red-200"
+          : eqBurnDays > ship.burnDays * 0.75
+            ? "border-gold/50 bg-gold/10 text-amber-200"
+            : "border-emerald/50 bg-emerald/10 text-emerald-200";
+
+        document.getElementById("zn-results").innerHTML = `
+          <div class="flex justify-between"><span class="text-slate-400">Transit Distance:</span><strong class="text-white">${distAU.toFixed(1)} AU (~${(distAU * 8.317).toFixed(1)} lm)</strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">Flip-and-Burn Time:</span><strong class="text-amber-200">${tDays.toFixed(1)} Days</strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">Midpoint Peak Speed:</span><strong class="text-cyan">${(vPeak / 1000).toFixed(0)} km/s (${pctC.toFixed(2)}% c)</strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">1G-Equiv Burn Cost:</span><strong class="text-white">${eqBurnDays.toFixed(1)} / ${ship.burnDays} Burn-Days</strong></div>
+          <div class="mt-2 rounded border px-2.5 py-2 text-[11px] ${statusCls}">
+            ${overThrust ? `EXCEEDS HULL MAX THRUST (${ship.maxG}G). ` : ""}
+            ${overFuel ? `EXCEEDS REACTION MASS TANKAGE — cut thrust or refuel at Anchorage.` : !overThrust ? `NOMINAL IN-SYSTEM BURN — ${(ship.burnDays - eqBurnDays).toFixed(1)} Burn-Days remaining.` : ""}
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // 5. TAB 3: CUSTOM SHIP BUILDER & MODULE FORGE
+      // =======================================================================
+      function renderBuilderModules() {
+        const cat = document.getElementById("mod-cat-filter").value;
+        const mods = getAllModules().filter((m) => cat === "All" || m.cat === cat);
+        const grid = document.getElementById("builder-modules-grid");
+
+        grid.innerHTML = mods.map((m) => {
+          const qty = builderModQty[m.id] || 0;
+          return `
+            <div class="rounded-lg border ${qty > 0 ? "border-emerald/60 bg-emerald/5" : "border-hair bg-inset"} p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-bold text-xs text-white">${esc(m.name)}</div>
+                  <span class="font-mono text-[9.5px] text-amber-200 whitespace-nowrap">${m.dTons} dT · MCr ${m.costMCr}</span>
+                </div>
+                <div class="text-[10.5px] text-slate-400 mt-0.5 leading-snug">${esc(m.notes || "")}</div>
+              </div>
+              <div class="flex items-center justify-between pt-1 font-mono text-[10px]">
+                <span class="text-slate-500">${esc(m.cat)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-mod-dec="${esc(m.id)}" class="w-6 h-6 rounded border border-hair bg-panel text-slate-300 hover:border-crimson hover:text-white">-</button>
+                  <span class="w-5 text-center font-bold ${qty > 0 ? "text-emerald-300" : "text-slate-500"}">${qty}</span>
+                  <button type="button" data-mod-inc="${esc(m.id)}" class="w-6 h-6 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 hover:bg-emerald/25">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-mod-inc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.modInc;
+            builderModQty[id] = (builderModQty[id] || 0) + 1;
+            renderBuilderModules();
+            updateBuilderSummary();
+          });
+        });
+        grid.querySelectorAll("[data-mod-dec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.modDec;
+            if ((builderModQty[id] || 0) > 0) builderModQty[id] -= 1;
+            renderBuilderModules();
+            updateBuilderSummary();
+          });
+        });
+      }
+
+      function computeBuilderDraft() {
+        const name = (document.getElementById("bld-name").value || "").trim() || "Unnamed Hull";
+        const role = (document.getElementById("bld-role").value || "").trim() || "Custom Sub-Light Vessel";
+        const dTons = Math.max(20, parseInt(document.getElementById("bld-dtons").value, 10) || 200);
+        const [maxGStr, torchPctStr, torchCostPerDT] = document.getElementById("bld-torch").value.split("|");
+        const maxG = parseFloat(maxGStr);
+        const torchDT = Math.max(2, Math.round(dTons * (parseFloat(torchPctStr) / 100)));
+        const radPct = parseFloat(document.getElementById("bld-rad").value) || 3;
+        const radDT = Math.max(1, Math.round(dTons * (radPct / 100)));
+        const fuelPct = parseInt(document.getElementById("bld-fuel").value, 10) || 20;
+        const fuelDT = Math.round(dTons * (fuelPct / 100));
+        const burnDays = FUEL_BURN_DAYS[fuelPct] || 11;
+
+        const kicker = document.getElementById("bld-kicker").checked;
+        const kickerDT = kicker ? Math.max(5, Math.round(dTons * 0.05)) : 0;
+        const casks = kicker ? Math.max(0, parseInt(document.getElementById("bld-casks").value, 10) || 0) : 0;
+        const sparkCells = casks * 4;
+
+        const components = [
+          { name: `${maxG}G Fusion Torch (Ovn/Dyse)`, dTons: torchDT, notes: `${torchPctStr}% hull propulsion core` },
+          { name: `Radiator Wings (Vings ${radPct}%)`, dTons: radDT, notes: "Thermal dissipation array" },
+          { name: `Reaction Mass Tankage (${fuelPct}%)`, dTons: fuelDT, notes: `${burnDays} 1G Burn-Days` }
+        ];
+        if (kicker) {
+          components.push({ name: "Antimatter Kicker Manifold (Felle)", dTons: kickerDT, notes: "Enables 0.5c interstellar cruise / +2G overburn" });
+          if (casks > 0) components.push({ name: `Spark Cell Casks (${sparkCells} Cells)`, dTons: casks, notes: "Penning-trap containment casks" });
+        }
+
+        let modDT = 0;
+        let modMCr = 0;
+        const allMods = getAllModules();
+        Object.entries(builderModQty).forEach(([mid, qty]) => {
+          if (qty <= 0) return;
+          const m = allMods.find((x) => x.id === mid);
+          if (!m) return;
+          const dt = m.dTons * qty;
+          modDT += dt;
+          modMCr += m.costMCr * qty;
+          components.push({ name: qty > 1 ? `${m.name} (x${qty})` : m.name, dTons: dt, notes: m.notes });
+        });
+
+        const driveDT = torchDT + radDT + kickerDT + casks;
+        const usedDT = driveDT + fuelDT + modDT;
+        const cargoDT = dTons - usedDT;
+        if (cargoDT > 0) {
+          components.push({ name: "Open Cargo / Modular Payload Hold", dTons: cargoDT, notes: "Remaining displacement tonnage" });
+        }
+
+        const hullBaseMCr = dTons * 0.08;
+        const driveMCr = torchDT * parseFloat(torchCostPerDT) * 6 + radDT * 0.3 + (kicker ? kickerDT * 1.8 : 0) + casks * 2.0;
+        const costMCr = +(hullBaseMCr + driveMCr + modMCr).toFixed(1);
+
+        return {
+          id: "custom_" + Math.random().toString(36).slice(2, 8),
+          name,
+          role,
+          category: kicker && dTons >= 500 ? "interstellar" : "system",
+          canon: false,
+          dTons,
+          maxG,
+          burnDays,
+          kicker,
+          sparkCells,
+          costMCr,
+          crew: (document.getElementById("bld-crew").value || "").trim() || "Standard Watch",
+          ssModel: "Rule One Advisory SS",
+          deckCallouts: `Rygg (${dTons} dT), Ovn (${maxG}G), Ving (${radPct}%)${kicker ? `, Felle (${sparkCells} Bulkot)` : ""}.`,
+          tacticalNotes: (document.getElementById("bld-notes").value || "").trim() || "Custom drydock hull manifest.",
+          components,
+          _meta: { driveDT, fuelDT, modDT, usedDT, cargoDT }
+        };
+      }
+
+      function updateBuilderSummary() {
+        const draft = computeBuilderDraft();
+        const m = draft._meta;
+        const over = m.cargoDT < 0;
+
+        document.getElementById("sum-name").textContent = draft.name;
+        document.getElementById("sum-role").textContent = draft.role;
+        const badge = document.getElementById("sum-class-badge");
+        badge.textContent = draft.category === "interstellar" ? "INTERSTELLAR" : "SYSTEM";
+        badge.className = draft.category === "interstellar"
+          ? "font-mono text-[10px] px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200"
+          : "font-mono text-[10px] px-2 py-0.5 rounded border border-cyan/50 bg-cyan/10 text-sky-200";
+
+        document.getElementById("sum-tonnage-label").textContent = `${m.usedDT.toLocaleString()} / ${draft.dTons.toLocaleString()} dT`;
+        document.getElementById("sum-tonnage-label").className = over ? "font-bold text-red-400" : "font-bold text-white";
+
+        const scale = Math.max(draft.dTons, m.usedDT);
+        document.getElementById("bar-drives").style.width = `${(m.driveDT / scale) * 100}%`;
+        document.getElementById("bar-fuel").style.width = `${(m.fuelDT / scale) * 100}%`;
+        document.getElementById("bar-mods").style.width = `${(m.modDT / scale) * 100}%`;
+
+        const cargoEl = document.getElementById("sum-cargo-label");
+        cargoEl.textContent = over ? `OVER BY ${Math.abs(m.cargoDT)} dT!` : `Cargo: ${m.cargoDT} dT`;
+        cargoEl.className = over ? "text-red-400 font-bold" : "text-emerald-300 font-bold";
+
+        document.getElementById("sum-thrust").textContent = `${draft.maxG}G`;
+        document.getElementById("sum-burndays").textContent = `${draft.burnDays} Days`;
+        document.getElementById("sum-sparks").textContent = draft.kicker ? `${draft.sparkCells} Cells` : "0 (No Kicker)";
+        document.getElementById("sum-cost").textContent = `MCr ${draft.costMCr.toFixed(1)}`;
+
+        document.getElementById("sum-breakdown").innerHTML = draft.components.map((c) => `
+          <div class="flex justify-between gap-2 rounded border border-hair/70 bg-inset px-2.5 py-1">
+            <span class="truncate text-slate-200">${esc(c.name)}</span>
+            <span class="text-amber-200 shrink-0">${c.dTons} dT</span>
+          </div>
+        `).join("");
+
+        document.getElementById("btn-save-hull").disabled = over;
+        document.getElementById("btn-save-hull").classList.toggle("opacity-40", over);
+      }
+
+      // =======================================================================
+      // 6. WIRE EVENTS & PACK IMPORT / EXPORT
+      // =======================================================================
+      function wireEvents() {
+        // Primary Mode Tabs
+        document.querySelectorAll(".mode-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+        });
+
+        // Compendium Filters
+        document.getElementById("comp-search").addEventListener("input", renderCompendium);
+        document.getElementById("comp-filter").addEventListener("change", renderCompendium);
+        document.getElementById("btn-quick-new-hull").addEventListener("click", () => switchMode("builder"));
+
+        // Transit Controls
+        document.getElementById("tr-ship-sel").addEventListener("change", (e) => {
+          transitHullId = e.target.value;
+          computeInterstellarRoute();
+          computeZoneBurn();
+        });
+        document.getElementById("tr-origin").addEventListener("change", computeInterstellarRoute);
+        document.getElementById("tr-dest").addEventListener("change", computeInterstellarRoute);
+        document.getElementById("tr-oneway").addEventListener("change", computeInterstellarRoute);
+        document.getElementById("btn-swap-route").addEventListener("click", () => {
+          const o = document.getElementById("tr-origin");
+          const d = document.getElementById("tr-dest");
+          const tmp = o.value; o.value = d.value; d.value = tmp;
+          computeInterstellarRoute();
+        });
+
+        const syncZoneAU = () => {
+          const a = parseFloat(document.getElementById("zn-from").value);
+          const b = parseFloat(document.getElementById("zn-to").value);
+          document.getElementById("zn-au").value = Math.max(0.2, Math.abs(b - a)).toFixed(1);
+          computeZoneBurn();
+        };
+        document.getElementById("zn-from").addEventListener("change", syncZoneAU);
+        document.getElementById("zn-to").addEventListener("change", syncZoneAU);
+        document.getElementById("zn-au").addEventListener("input", computeZoneBurn);
+        document.getElementById("zn-accel").addEventListener("change", computeZoneBurn);
+
+        // Builder Inputs
+        ["bld-name", "bld-role", "bld-dtons", "bld-torch", "bld-rad", "bld-fuel", "bld-kicker", "bld-casks", "bld-crew", "bld-notes"].forEach((id) => {
+          const el = document.getElementById(id);
+          el.addEventListener("input", updateBuilderSummary);
+          el.addEventListener("change", updateBuilderSummary);
+        });
+        document.getElementById("mod-cat-filter").addEventListener("change", renderBuilderModules);
+
+        document.getElementById("btn-builder-reset").addEventListener("click", () => {
+          document.getElementById("bld-name").value = "";
+          document.getElementById("bld-role").value = "";
+          document.getElementById("bld-dtons").value = 200;
+          document.getElementById("bld-kicker").checked = false;
+          document.getElementById("bld-casks").value = 0;
+          document.getElementById("bld-crew").value = "";
+          document.getElementById("bld-notes").value = "";
+          builderModQty = { mod_bridge_sm: 1, mod_koy_4: 1 };
+          renderBuilderModules();
+          updateBuilderSummary();
+          showToast("Builder draft reset.");
+        });
+
+        // Forge New Builder Module
+        document.getElementById("btn-forge-module").addEventListener("click", () => {
+          const name = document.getElementById("new-mod-name").value.trim();
+          if (!name) { showToast("Enter a module name first."); return; }
+          const mod = {
+            id: "cmod_" + Math.random().toString(36).slice(2, 8),
+            name,
+            cat: document.getElementById("new-mod-cat").value,
+            dTons: Math.max(1, parseInt(document.getElementById("new-mod-dt").value, 10) || 10),
+            costMCr: Math.max(0, parseFloat(document.getElementById("new-mod-mcr").value) || 0),
+            notes: document.getElementById("new-mod-notes").value.trim() || "Custom forged ship module."
+          };
+          customModules.push(mod);
+          builderModQty[mod.id] = 1;
+          saveLocalFleet();
+          document.getElementById("new-mod-name").value = "";
+          document.getElementById("new-mod-notes").value = "";
+          renderBuilderModules();
+          updateBuilderSummary();
+          showToast(`Forged & installed custom module: ${mod.name}!`);
+        });
+
+        // Save Draft Hull to Compendium
+        document.getElementById("btn-save-hull").addEventListener("click", () => {
+          const draft = computeBuilderDraft();
+          if (draft._meta.cargoDT < 0) return;
+          delete draft._meta;
+          customHulls.unshift(draft);
+          saveLocalFleet();
+          selectedHullId = draft.id;
+          renderAll();
+          switchMode("compendium");
+          showToast(`Saved "${draft.name}" to the Hull Compendium!`);
+        });
+
+        document.getElementById("btn-export-single-hull").addEventListener("click", () => {
+          const draft = computeBuilderDraft();
+          delete draft._meta;
+          downloadHullJson(draft);
+        });
+
+        // Export Full Merged data/ships-data.json Pack
+        document.getElementById("btn-export-pack").addEventListener("click", () => {
+          const pack = {
+            meta: { name: "Asterism Rhapsody — Ship Registry & Builder Catalog", version: "1.0.0" },
+            hulls: getAllHulls(),
+            builderModules: getAllModules()
+          };
+          const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "ships-data.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ships-data.json (${pack.hulls.length} hulls, ${pack.builderModules.length} modules) for data/ on GitHub!`);
+        });
+
+        // Import Single Hull, Custom Modules, or Full ships-data.json Pack
+        const fileImp = document.getElementById("file-import-pack");
+        document.getElementById("btn-import-pack").addEventListener("click", () => fileImp.click());
+        fileImp.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result));
+              let addedHulls = 0, addedMods = 0;
+
+              if (parsed && Array.isArray(parsed.hulls)) {
+                const existingIds = new Set(getAllHulls().map((x) => x.id));
+                parsed.hulls.forEach((h) => {
+                  if (h && h.name && !existingIds.has(h.id)) {
+                    customHulls.push(Object.assign({ id: "imp_" + Math.random().toString(36).slice(2, 8), canon: false }, h));
+                    addedHulls++;
+                  }
+                });
+              } else if (parsed && parsed.name && parsed.dTons) {
+                const single = Object.assign({ id: "imp_" + Math.random().toString(36).slice(2, 8), canon: false }, parsed);
+                customHulls.unshift(single);
+                selectedHullId = single.id;
+                addedHulls++;
+              }
+
+              if (parsed && Array.isArray(parsed.builderModules)) {
+                const existingModIds = new Set(getAllModules().map((x) => x.id));
+                parsed.builderModules.forEach((m) => {
+                  if (m && m.name && !existingModIds.has(m.id)) {
+                    customModules.push(Object.assign({ id: "imod_" + Math.random().toString(36).slice(2, 8) }, m));
+                    addedMods++;
+                  }
+                });
+              }
+
+              if (addedHulls === 0 && addedMods === 0) {
+                showToast("No new hulls or modules found in that JSON file.");
+                return;
+              }
+              saveLocalFleet();
+              renderAll();
+              showToast(`Imported ${addedHulls} hull(s) and ${addedMods} builder module(s)!`);
+            } catch {
+              showToast("Invalid JSON file.");
+            }
+          };
+          r.readAsText(f);
+          fileImp.value = "";
+        });
+      }
+
+      function renderAll() {
+        renderCompendium();
+        renderTransitControls();
+        computeInterstellarRoute();
+        computeZoneBurn();
+        renderBuilderModules();
+        updateBuilderSummary();
+      }
+
+      // =======================================================================
+      // 7. STARTUP: FETCH LIVE ./data/ships-data.json & ./data/cluster-data.json
+      // =======================================================================
+      window.onload = async function () {
+        loadLocalFleet();
+        wireEvents();
+        renderAll();
+
+        let liveShips = false;
+        try {
+          const [shRes, clRes] = await Promise.all([
+            fetch("./data/ships-data.json").catch(() => null),
+            fetch("./data/cluster-data.json").catch(() => null)
+          ]);
+          if (shRes && shRes.ok) {
+            const shJson = await shRes.json();
+            if (shJson && Array.isArray(shJson.hulls) && shJson.hulls.length) {
+              canonHulls = shJson.hulls;
+              liveShips = true;
+            }
+            if (shJson && Array.isArray(shJson.builderModules) && shJson.builderModules.length) {
+              baseModules = shJson.builderModules;
+            }
+          }
+          if (clRes && clRes.ok) {
+            const clJson = await clRes.json();
+            if (clJson && Array.isArray(clJson.systems) && clJson.systems.length) {
+              clusterSystems = clJson.systems;
+            }
+          }
+        } catch { /* embedded fallbacks already active */ }
+
+        const pill = document.getElementById("ships-source-pill");
+        pill.textContent = liveShips ? "LIVE JSON" : "EMBEDDED DATA";
+        pill.className = liveShips
+          ? "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300"
+          : "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
