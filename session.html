@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Command Hub</title>
+  <!-- Immediate Legacy Fog-of-War & GM Config Hash Redirect -->
+  <script>
+    (function () {
+      try {
+        if (window.location.hash && window.location.hash.indexOf('#share=') === 0) {
+          window.location.replace('starmap.html' + window.location.hash);
+        } else if (window.location.hash && window.location.hash.indexOf('#cfg=') === 0) {
+          window.location.replace('chargen.html' + window.location.hash);
+        }
+      } catch (e) {
+        // Ignore storage/navigation exceptions in restricted frames
+      }
+    })();
+  </script>
+
+  <!-- Fonts matching starmap.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#05080f',
+            panel: '#0a0f18',
+            inset: '#060a12',
+            hair: '#1e293b',
+            gold: '#f5b041',
+            cyan: '#38bdf8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle NASA-punk starfield + astrometric grid backdrop */
+    body {
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 52%),
+        radial-gradient(circle at 82% 18%, rgba(245, 176, 65, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      background-position: center top;
+    }
+
+    /* Micro starfield dots layer */
+    .starfield-overlay {
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(226, 232, 240, 0.45), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(56, 189, 248, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 44% 34%, rgba(245, 176, 65, 0.45), transparent),
+        radial-gradient(1px 1px at 67% 22%, rgba(226, 232, 240, 0.35), transparent),
+        radial-gradient(1px 1px at 84% 64%, rgba(56, 189, 248, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 91% 14%, rgba(245, 176, 65, 0.35), transparent),
+        radial-gradient(1px 1px at 54% 86%, rgba(226, 232, 240, 0.3), transparent);
+      background-size: 600px 600px;
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-dot {
+      animation: pulse-soft 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-gold/30 selection:text-amber-100 relative overflow-x-hidden">
+  <!-- Subtle Starfield Layer -->
+  <div class="starfield-overlay fixed inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hair bg-void/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Wordmark + Singularity Emblem -->
+      <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
+        <svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Tilted Orbital Horseshoe -->
+          <ellipse cx="18" cy="18" rx="15" ry="7" transform="rotate(-24 18 18)" stroke="#f5b041" stroke-opacity="0.7" stroke-width="1.25" stroke-dasharray="3 2" />
+          <!-- Photon Ring -->
+          <circle cx="18" cy="18" r="6.2" stroke="#f5b041" stroke-width="1.5" />
+          <!-- Event Horizon -->
+          <circle cx="18" cy="18" r="4.6" fill="#05080f" />
+          <!-- Outer Cyan Node -->
+          <circle cx="30.5" cy="12.5" r="2" fill="#38bdf8" />
+        </svg>
+        <div class="leading-tight">
+          <div class="font-mono text-sm sm:text-base font-bold tracking-[0.14em] text-slate-100 group-hover:text-gold transition-colors">
+            ASTERISM RHAPSODY
+          </div>
+          <div class="font-mono text-[10px] tracking-[0.1em] text-slate-400 hidden sm:block">
+            DJINN CLUSTER // CEPHEUS 2D6
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 font-mono text-xs" aria-label="Primary Navigation">
+        <a href="index.html" aria-current="page" class="px-3 py-2 rounded-md border border-gold/50 bg-gold/10 text-amber-200 font-semibold">
+          Hub
+        </a>
+        <a href="starmap.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          3D Star Map
+        </a>
+        <a href="chargen.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Character Creator
+        </a>
+        <a href="rules.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Field Manual
+        </a>
+        <a href="ships.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Ships &amp; Transit
+        </a>
+        <a href="lore.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Lore Archive
+        </a>
+        <a href="session.html" class="px-3 py-2 rounded-md border border-gold/50 bg-gold/10 text-amber-200 hover:bg-gold/20 hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          Session Tracker
+        </a>
+      </nav>
+
+      <!-- Mobile Quick Launch Buttons -->
+      <div class="flex md:hidden items-center gap-1.5">
+        <a href="starmap.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
+          Map
+        </a>
+        <a href="chargen.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
+          Char
+        </a>
+        <a href="rules.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
+          Rules
+        </a>
+        <a href="ships.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
+          Ships
+        </a>
+        <a href="lore.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
+          Lore
+        </a>
+        <a href="session.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
+          Live
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20 space-y-12">
+
+    <!-- HERO SECTION -->
+    <section class="rounded-xl border border-hair bg-panel/85 backdrop-blur-md p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <!-- Top Accent Line -->
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-transparent opacity-80"></div>
+
+      <div class="max-w-3xl">
+        <!-- Telemetry Eyebrow -->
+        <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase text-gold mb-4">
+          <span class="w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#f5b041]"></span>
+          <span>ASC SUBSTRATE TERMINAL // DJINN CLUSTER [0.0, 0.0, 0.0] // RULE ONE COMPLIANT</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.1] mb-4">
+          Hard Sci-Fi NASA-Punk Tabletop Sandbox
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-7 max-w-2xl">
+          Chart the 100-system <strong class="text-slate-100">Djinn Cluster</strong>, build blue-collar void crews across four human lineages, and run sub-light 0.5c crossings on the open <strong class="text-slate-100">Cepheus Engine 2d6</strong> chassis—where machines can think, but only humans can act.
+        </p>
+
+        <!-- Primary CTAs + Local Campaign & Roster Detection Pills -->
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="starmap.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg bg-gold text-void font-mono text-sm font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_24px_rgba(245,176,65,0.28)]">
+            <span>Launch 3D Star Map</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="chargen.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-100 font-mono text-sm font-bold tracking-wide hover:bg-cyan/25 hover:text-white transition-all shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+            <span>Launch Character Creator</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="rules.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-emerald-400/50 bg-emerald-500/10 text-emerald-200 font-mono text-sm font-bold tracking-wide hover:bg-emerald-500/20 hover:text-white transition-all">
+            <span>Open Field Manual</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="ships.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-gold/50 bg-gold/10 text-amber-200 font-mono text-sm font-bold tracking-wide hover:bg-gold/20 hover:text-white transition-all">
+            <span>Ships &amp; Transit</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="lore.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-cyan/50 bg-panel/90 text-slate-100 font-mono text-sm font-bold tracking-wide hover:border-gold hover:text-amber-200 transition-all">
+            <span>Lore Archive</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="session.html" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 font-mono text-sm font-bold tracking-wide hover:bg-emerald-500/25 hover:text-white transition-all">
+            <span>Live Session Tracker</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <!-- Dynamically populated local browser storage pills -->
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+          <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="local-campaign-text">Local Campaign Detected</span>
+          </a>
+
+          <a id="local-roster-pill" href="chargen.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-cyan pulse-dot"></span>
+            <span id="local-roster-text">Crew Roster Detected</span>
+          </a>
+
+          <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
+            <span id="local-fleet-text">Custom Fleet Detected</span>
+          </a>
+
+          <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="local-lore-text">Local Lore Detected</span>
+          </a>
+
+          <a id="local-session-pill" href="session.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
+            <span id="local-session-text">Active Session Detected</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ECOSYSTEM LAUNCH GRID (2x2 RESPONSIVE CARDS)                        -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="ecosystem-heading">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 id="ecosystem-heading" class="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-gold">
+            // DIGITAL ECOSYSTEM MODULES
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">Zero-server tabletop utilities running directly in your browser.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- CARD 1: ACTIVE / LIVE — 3D Star Map & World Gazetteer -->
+        <a href="starmap.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 01 // CARTOGRAPHY</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v2
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
+              3D Star Map &amp; World Gazetteer
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Explore <strong class="text-slate-100">The Djinn</strong> singularity, the 225&deg; Golden Path horseshoe, Inner Core, First Wilderness, and Far Shroud. Generate zone-adjusted <strong class="text-slate-100">world &amp; moon 5-'Sphere Cascades</strong>, auto-save campaigns to browser storage, and copy Tier 0/1/2 Fog-of-War player links.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">WebGL 3D &middot; JSON Backup</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 2: ACTIVE / LIVE — Lifepath Character Creator -->
+        <a href="chargen.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 02 // PERSONNEL</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
+              Lifepath Character Creator
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Build crews across <strong class="text-slate-100">4 Heritages</strong>, the 0&ndash;3 <strong class="text-slate-100">ARK Index</strong>, and 6 four-year careers with Origin World scanning, an Outfitting Store, local roster saves, GM invite links, and <strong class="text-slate-100">8.5&Prime; &times; 11&Prime; foldable booklet PDF</strong> export.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Foldable PDF &middot; JSON Roster</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 3: ACTIVE / LIVE — Online Field Manual -->
+        <a href="rules.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 03 // REFERENCE</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
+              Online Field Manual
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Modular 7-chapter SRD-Lite covering <strong class="text-slate-100">2d6 checks</strong>, Rule One SS diagnostic loops, flexible combat &amp; High-G hazards, an interactive <strong class="text-slate-100">Sub-Light Transit Klaxon Roller</strong>, filterable 35-skill roster, and the Parallel Deck Lexicon.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">7 Modules &middot; Live Roller</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 4: ACTIVE / LIVE — Ship Registry & Transit Calculator -->
+        <a href="ships.html" class="group rounded-xl border border-cyan/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-cyan hover:shadow-[0_0_30px_rgba(56,189,248,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 04 // ASTROGATION</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-cyan transition-colors mb-2.5">
+              Ship Registry &amp; Transit Calculator
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Browse signature hulls (<strong class="text-slate-100">ASC-SKIM, Vane-Runner, Outrider, Clan Carrier, Cairn Seed-Ship</strong>), plot multi-hop <strong class="text-slate-100">0.5c relativistic routes</strong> across the 100-system cluster, and forge custom hulls &amp; modular payloads.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">0.5c Router &middot; Ship Builder</span>
+            <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 5: ACTIVE / LIVE — Lore Archive & Setting Codex -->
+        <a href="lore.html" class="group rounded-xl border border-gold/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-gold hover:shadow-[0_0_30px_rgba(245,176,65,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 05 // SETTING CODEX</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-gold transition-colors mb-2.5">
+              Lore Archive &amp; Modular Codex
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, and the Blue Zone economy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.json</code> modules in <code class="font-mono text-amber-200">data/lore/</code>.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Markdown &amp; JSON &middot; .ZIP Exporter</span>
+            <span class="text-gold font-bold group-hover:translate-x-1 transition-transform">Open Archive &rarr;</span>
+          </div>
+        </a>
+
+        <!-- CARD 6: ACTIVE / LIVE — Live Session Tracker & GM Bridge -->
+        <a href="session.html" class="group rounded-xl border border-emerald-400/50 bg-panel/90 p-6 flex flex-col justify-between transition-all hover:border-emerald-400 hover:shadow-[0_0_30px_rgba(16,185,129,0.16)] hover:-translate-y-0.5">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 06 // LIVE TABLE</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/50 bg-emerald-500/15 font-mono text-[11px] font-bold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                LIVE &middot; v1
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2.5">
+              Live Session Tracker &amp; GM Bridge
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Load player <code class="font-mono text-cyan">.json</code> dossiers onto a single screen-shareable cockpit for <strong class="text-slate-100">Zoom &amp; Google Meet</strong>. Track <strong class="text-slate-100">STR/DEX/END</strong> wound pools with automatic armor mitigation, Suit O₂, radiation, ship Burn-Days, and initiative—with one-click <strong class="text-slate-100">Broadcast View</strong> to hide private GM notes.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">Zoom/Meet Share Mode &middot; Auto-Save</span>
+            <span class="text-emerald-300 font-bold group-hover:translate-x-1 transition-transform">Open Bridge &rarr;</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 border-t border-hair bg-void/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="space-y-1">
+        <p class="font-mono text-slate-300">
+          Zero-server architecture &mdash; all GM campaigns and character sheets save locally in your browser with portable <code class="text-cyan">.json</code> export.
+        </p>
+        <p class="text-slate-500">
+          Compatible with the Cepheus Engine 2d6 system (OGL 1.0a). Asterism Rhapsody setting, names, and lore are Product Identity.
+        </p>
+      </div>
+      <div class="font-mono text-[11px] text-slate-500 shrink-0">
+        ARC-HUB // v1.2
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LIGHTWEIGHT LOCAL CAMPAIGN & CREW ROSTER DETECTOR                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      // 1. Detect Local Star Map Campaign (v2 overlay or legacy v1)
+      try {
+        const rawV2 = localStorage.getItem('asterism_rhapsody_campaign_v2');
+        let sysCount = 0;
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && typeof parsed === 'object') {
+            const genCount = parsed.generated ? Object.keys(parsed.generated).length : 0;
+            const forkCount = parsed.forkedCanon ? Object.keys(parsed.forkedCanon).length : 0;
+            sysCount = genCount + forkCount;
+          }
+        } else {
+          const rawV1 = localStorage.getItem('asterism_rhapsody_djinn_v1');
+          if (rawV1) {
+            const parsedV1 = JSON.parse(rawV1);
+            if (parsedV1 && typeof parsedV1 === 'object') {
+              sysCount = Object.keys(parsedV1).length;
+            }
+          }
+        }
+        if (sysCount > 0) {
+          const pill = document.getElementById('local-campaign-pill');
+          const txt = document.getElementById('local-campaign-text');
+          if (pill && txt) {
+            txt.textContent = `Local Campaign: ${sysCount} system${sysCount === 1 ? '' : 's'} charted`;
+            pill.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 2. Detect Local Character Creator Roster
+      try {
+        const rawRoster = localStorage.getItem('asterism_rhapsody_roster_v1');
+        if (rawRoster) {
+          const arr = JSON.parse(rawRoster);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-roster-pill');
+            const txt = document.getElementById('local-roster-text');
+            if (pill && txt) {
+              txt.textContent = `Crew Roster: ${arr.length} character${arr.length === 1 ? '' : 's'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 3. Detect Local Custom Fleet Hulls
+      try {
+        const rawFleet = localStorage.getItem('asterism_rhapsody_fleet_v1');
+        if (rawFleet) {
+          const arr = JSON.parse(rawFleet);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-fleet-pill');
+            const txt = document.getElementById('local-fleet-text');
+            if (pill && txt) {
+              txt.textContent = `Custom Fleet: ${arr.length} hull${arr.length === 1 ? '' : 's'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 4. Detect Local Custom Lore Modules
+      try {
+        const rawLore = localStorage.getItem('asterism_rhapsody_lore_v1');
+        if (rawLore) {
+          const arr = JSON.parse(rawLore);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const pill = document.getElementById('local-lore-pill');
+            const txt = document.getElementById('local-lore-text');
+            if (pill && txt) {
+              txt.textContent = `Custom Lore: ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'} saved`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 5. Detect Active Live Session Tracker
+      try {
+        const rawSession = localStorage.getItem('asterism_rhapsody_session_v1');
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed && Array.isArray(parsed.crew) && parsed.crew.length > 0) {
+            const pill = document.getElementById('local-session-pill');
+            const txt = document.getElementById('local-session-text');
+            if (pill && txt) {
+              txt.textContent = `Live Session: ${parsed.crew.length} crew on bridge`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+    })();
+  </script>
+</body>
+</html>
