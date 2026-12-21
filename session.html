@@ -58,6 +58,14 @@
     body.broadcast-mode .broadcast-hide {
       display: none !important;
     }
+    body.broadcast-mode .ar-nav-links,
+    body.broadcast-mode #ar-menu-toggle,
+    body.broadcast-mode .ar-mobile-drawer {
+      display: none !important;
+    }
+    body.broadcast-mode #ar-topbar .ar-nav-inner {
+      max-width: 1680px;
+    }
     body.broadcast-mode #main-grid {
       max-width: 1680px;
     }
@@ -80,61 +88,35 @@
 <body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- TOP NAVIGATION & SESSION CONTROL BAR                                  -->
+  <!-- SHARED TOP NAVIGATION BAR (nav.js)                                    -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
-    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3 sm:gap-4">
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
-          <div class="leading-tight">
-            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
-              ASTERISM RHAPSODY
-            </div>
-            <div class="font-mono text-[9px] tracking-[0.08em] text-cyan">
-              LIVE SESSION TRACKER // GM BRIDGE
-            </div>
-          </div>
-        </a>
+  <div id="asterism-nav" data-subtitle="LIVE SESSION TRACKER // GM BRIDGE">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+      <button type="button" id="btn-import-pcs" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors" title="Load one or more character .tvg or .json files from chargen.html">
+        + Load PC (.tvg)
+      </button>
+      <input type="file" id="file-import-pcs" accept=".tvg,.json,application/json" multiple class="hidden" />
 
-        <nav class="hidden xl:flex items-center gap-1 font-mono text-[11px] broadcast-hide" aria-label="Primary Navigation">
-          <a href="index.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
-          <a href="starmap.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Star Map</a>
-          <a href="chargen.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">CharGen</a>
-          <a href="rules.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Manual</a>
-          <a href="ships.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Ships</a>
-          <a href="lore.html" class="px-2 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Lore</a>
-          <a href="session.html" aria-current="page" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Session</a>
-        </nav>
-      </div>
+      <button type="button" id="btn-sync-roster" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Pull saved characters from local browser roster">
+        Sync Local Roster
+      </button>
 
-      <!-- Right Action Toolbar -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
-        <button type="button" id="btn-import-pcs" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors" title="Load one or more character .json files from chargen.html">
-          + Load PC (.json)
-        </button>
-        <input type="file" id="file-import-pcs" accept="application/json,.json" multiple class="hidden" />
+      <button type="button" id="btn-export-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-gold text-slate-300 hover:text-amber-200 transition-colors" title="Save entire session state to .tvg">
+        Save Session
+      </button>
+      <button type="button" id="btn-import-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors" title="Restore a saved session .tvg (or legacy .json)">
+        Load Session
+      </button>
+      <input type="file" id="file-import-session" accept=".tvg,.json,application/json" class="hidden" />
 
-        <button type="button" id="btn-sync-roster" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Pull saved characters from local browser roster">
-          Sync Local Roster
-        </button>
-
-        <button type="button" id="btn-export-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-gold text-slate-300 hover:text-amber-200 transition-colors" title="Save entire session state to .json">
-          Save Session
-        </button>
-        <button type="button" id="btn-import-session" class="broadcast-hide px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors" title="Restore a saved session .json">
-          Load Session
-        </button>
-        <input type="file" id="file-import-session" accept="application/json,.json" class="hidden" />
-
-        <!-- Zoom / Google Meet Broadcast Toggle -->
-        <button type="button" id="btn-broadcast-toggle" class="px-3 py-1.5 rounded-md border border-gold/70 bg-gold text-void font-bold hover:bg-amber-400 transition-all shadow-[0_0_16px_rgba(245,158,11,0.28)] flex items-center gap-1.5">
-          <span id="broadcast-dot" class="w-2 h-2 rounded-full bg-void"></span>
-          <span id="broadcast-label">Zoom / Meet Share View</span>
-        </button>
-      </div>
+      <!-- Zoom / Google Meet Broadcast Toggle -->
+      <button type="button" id="btn-broadcast-toggle" class="px-3 py-1.5 rounded-md border border-gold/70 bg-gold text-void font-bold hover:bg-amber-400 transition-all shadow-[0_0_16px_rgba(245,158,11,0.28)] flex items-center gap-1.5">
+        <span id="broadcast-dot" class="w-2 h-2 rounded-full bg-void"></span>
+        <span id="broadcast-label">Zoom / Meet Share View</span>
+      </button>
     </div>
-  </header>
+  </div>
+  <script src="nav.js"></script>
 
   <!-- ===================================================================== -->
   <!-- MAIN SINGLE-SCREEN BRIDGE LAYOUT                                      -->
@@ -493,7 +475,7 @@
       }
 
       // =======================================================================
-      // 4. CONVERT CHARGEN JSON -> LIVE CREW TRACKER ENTRY
+      // 4. CONVERT CHARGEN .TVG / .JSON -> LIVE CREW TRACKER ENTRY
       // =======================================================================
       function computeMaxStatsFromChargen(raw) {
         const hInfo = HERITAGE_DEFAULTS[raw.heritageId] || HERITAGE_DEFAULTS.colonist;
@@ -650,10 +632,10 @@
             <div class="col-span-full rounded-xl border border-dashed border-hair bg-panel/70 p-10 text-center space-y-3">
               <div class="font-mono text-sm font-bold text-cyan">NO CREW LOADED ON BRIDGE</div>
               <p class="text-xs text-slate-400 max-w-md mx-auto">
-                Click <strong>+ Load PC (.json)</strong> to drop in your players' exported character sheets from <code>chargen.html</code>, click <strong>Sync Local Roster</strong>, or load a sample crew to test the layout.
+                Click <strong>+ Load PC (.tvg)</strong> to drop in your players' exported character sheets from <code>chargen.html</code> (legacy <code>.json</code> also supported), click <strong>Sync Local Roster</strong>, or load a sample crew to test the layout.
               </p>
               <div class="flex flex-wrap justify-center gap-2 font-mono text-xs pt-1">
-                <button type="button" id="btn-empty-import" class="px-4 py-2 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">+ Load PC JSON Files</button>
+                <button type="button" id="btn-empty-import" class="px-4 py-2 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">+ Load PC (.tvg / .json)</button>
                 <button type="button" id="btn-empty-demo" class="px-4 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25">Load 3-Person Demo Crew</button>
               </div>
             </div>
@@ -1218,7 +1200,7 @@
           });
         });
 
-        // Import PC JSON(s) (Multi-file)
+        // Import PC .TVG / .JSON(s) (Multi-file)
         const filePcs = document.getElementById("file-import-pcs");
         document.getElementById("btn-import-pcs").addEventListener("click", () => filePcs.click());
         filePcs.addEventListener("change", async (e) => {
@@ -1247,7 +1229,7 @@
             renderAll();
             showToast(`Loaded ${added} character dossier${added === 1 ? "" : "s"} onto the bridge!`);
           } else {
-            showToast("No valid character JSON files found.");
+            showToast("No valid character .tvg or .json files found.");
           }
         });
 
@@ -1276,16 +1258,16 @@
           }
         });
 
-        // Export / Import Full Session (.json)
+        // Export / Import Full Session (.tvg / .json fallback)
         document.getElementById("btn-export-session").addEventListener("click", () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `asterism_session_${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `asterism_session_${new Date().toISOString().slice(0, 10)}.tvg`;
           a.click();
           URL.revokeObjectURL(url);
-          showToast("Saved full session state (.json).");
+          showToast("Saved full session state (.tvg).");
         });
 
         const fileSess = document.getElementById("file-import-session");
@@ -1303,7 +1285,7 @@
               renderAll();
               showToast("Restored saved session!");
             } catch (err) {
-              showToast("Invalid session JSON file.");
+              showToast("Invalid session .tvg / .json file.");
             }
           };
           r.readAsText(f);
