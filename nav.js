@@ -4,15 +4,16 @@
 
   // Edit this single array to add, rename, or reorder modules across EVERY page
   const NAV_ITEMS = [
-    { label: "Hub",          href: "index.html",    aliases: ["", "index.html"] },
+    { label: "Hub",          href: "index.html",      aliases: ["", "index.html"] },
     { label: "Star Map",     href: "starmap.html" },
     { label: "Characters",   href: "chargen.html" },
     { label: "Field Manual", href: "rules.html" },
     { label: "Ships",        href: "ships.html" },
     { label: "Lore",         href: "lore.html" },
     { label: "Session",      href: "session.html" },
-    { label: "Colonies",     href: "colonies.html", soon: true },
-    { label: "Timeline",     href: "timeline.html", soon: true }
+    { label: "Colonies",     href: "colonies.html" },
+    { label: "Timeline",     href: "timeline.html" },
+    { label: "Phenotypes",   href: "phenotypes.html" }
   ];
 
   const STYLES = `
@@ -31,10 +32,10 @@
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       flex-wrap: wrap;
     }
-    .ar-nav-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+    .ar-nav-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
     .ar-brand {
       display: flex; align-items: center; gap: 10px;
-      text-decoration: none; color: inherit; shrink: 0;
+      text-decoration: none; color: inherit; flex-shrink: 0;
     }
     .ar-beacon {
       width: 12px; height: 12px; border-radius: 999px;
@@ -55,11 +56,11 @@
       font-size: 9px; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase;
     }
     .ar-nav-links {
-      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      display: flex; align-items: center; gap: 3px; flex-wrap: wrap;
       font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
     }
     .ar-link {
-      padding: 6px 10px; border-radius: 6px;
+      padding: 6px 9px; border-radius: 6px;
       border: 1px solid transparent; color: #94a3b8;
       text-decoration: none; transition: all 0.15s ease; white-space: nowrap;
     }
@@ -88,7 +89,7 @@
       font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
     }
     .ar-mobile-drawer.is-open { display: grid; }
-    @media (max-width: 1024px) {
+    @media (max-width: 1160px) {
       .ar-nav-links { display: none; }
       .ar-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
     }
