@@ -98,118 +98,34 @@
     }
 
     /* ===================================================================== */
-    /* TOP NAVIGATION BAR                                                    */
+    /* SHARED TOP NAVIGATION BAR (nav.js OVERRIDES)                          */
     /* ===================================================================== */
-    .topbar {
-      position: absolute;
+    #ar-topbar {
+      position: absolute !important;
       top: 0;
       left: 0;
       right: 0;
-      height: var(--topbar-h);
       z-index: 40;
+    }
+    #ar-topbar .ar-nav-inner {
+      max-width: none !important;
+      padding: 8px 14px !important;
+      gap: 10px !important;
+    }
+    #ar-topbar .ar-nav-right {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ar-map-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 14px;
-      background: rgba(7, 11, 18, 0.94);
-      border-bottom: 1px solid var(--border-hair);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .topbar-left, .topbar-center, .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hub-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hair);
-      background: rgba(15, 23, 38, 0.85);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-    .hub-link:hover {
-      border-color: var(--gold);
-      color: #fde68a;
-      background: var(--gold-soft);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: 6px;
-    }
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 8px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.14s ease;
-      white-space: nowrap;
-    }
-    .nav-link:hover {
-      border-color: var(--border-hair);
-      background: rgba(15, 23, 38, 0.85);
-      color: #f8fafc;
-    }
-    .nav-link.is-active {
-      border-color: var(--cyan-border);
-      background: var(--cyan-soft);
-      color: #bae6fd;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .brand-ring {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #000;
-      border: 2px solid var(--gold);
-      box-shadow: 0 0 10px rgba(245, 176, 65, 0.8);
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #f8fafc;
-      white-space: nowrap;
-    }
-    .brand-counter {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--cyan);
-      letter-spacing: 0.05em;
-      white-space: nowrap;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .search-wrap {
       position: relative;
-      width: 240px;
+      width: 190px;
     }
     .search-input {
       width: 100%;
@@ -614,6 +530,95 @@
       border-color: var(--gold-border);
       background: var(--gold-soft);
       color: #fde68a;
+    }
+
+    /* System History / Timeline Section */
+    .tl-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .tl-chip {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2.5px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: #fde68a;
+      letter-spacing: 0.04em;
+    }
+    .tl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tl-row {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hair);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .tl-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 3px;
+    }
+    .tl-ny {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .tl-cat {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-soft);
+      color: #bae6fd;
+    }
+    .tl-draft {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: #fde68a;
+    }
+    .tl-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+    .tl-sum {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .tl-link {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .tl-link:hover {
+      color: #fde68a;
+      text-decoration: underline;
     }
 
     /* Orbital Zones & World Cards */
@@ -1048,12 +1053,10 @@
     #toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 1080px) {
-      .brand-counter { display: none; }
-      .nav-links { display: none; }
-      .search-wrap { width: 170px; }
+      .search-wrap { width: 160px; }
     }
     @media (max-width: 760px) {
-      .topbar-right .gm-only-btn { display: none; }
+      .gm-only-btn { display: none; }
       .layer-console { width: 210px; }
       .dossier {
         top: auto;
@@ -1066,6 +1069,9 @@
       }
       .dossier.is-open { transform: translateY(0); }
     }
+    @media (max-width: 640px) {
+      .search-wrap { width: 100%; flex: 1 1 140px; }
+    }
   </style>
 </head>
 <body>
@@ -1073,49 +1079,28 @@
     <!-- 3D WebGL Viewport -->
     <div id="canvas-wrap"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="index.html" class="hub-link">&larr; Hub</a>
-        <div class="brand">
-          <span class="brand-ring"></span>
-          <div>
-            <div class="brand-title">ASTERISM RHAPSODY // 3D STARMAP</div>
-            <div class="brand-counter" id="cluster-counter">LOADING CLUSTER TELEMETRY...</div>
-          </div>
-        </div>
-        <nav class="nav-links" aria-label="Ecosystem Navigation">
-          <a href="index.html" class="nav-link">Hub</a>
-          <a href="starmap.html" class="nav-link is-active" aria-current="page">3D Star Map</a>
-          <a href="chargen.html" class="nav-link">Character Creator</a>
-          <a href="rules.html" class="nav-link">Field Manual</a>
-        </nav>
+    <!-- Shared Top Navigation Bar (nav.js) -->
+    <div id="asterism-nav" data-subtitle="3D STAR MAP // GAZETTEER" data-status-id="cluster-counter">
+      <div class="search-wrap">
+        <input type="text" id="search-input" class="search-input" placeholder="Search star name or ID..." autocomplete="off" />
+        <div class="search-results" id="search-results"></div>
       </div>
-        </div>
-      </div>
-
-      <div class="topbar-center">
-        <div class="search-wrap">
-          <input type="text" id="search-input" class="search-input" placeholder="Search star name or ID..." autocomplete="off" />
-          <div class="search-results" id="search-results"></div>
-        </div>
-      </div>
-
-      <div class="topbar-right">
-        <button type="button" class="btn gm-only-btn" id="btn-export-campaign" title="Export Local GM Campaign Overlay (.json)">Export Campaign</button>
-        <button type="button" class="btn gm-only-btn" id="btn-import-campaign" title="Import Local GM Campaign Overlay (.json)">Import Campaign</button>
+      <div class="ar-map-actions">
+        <button type="button" class="btn gm-only-btn" id="btn-export-campaign" title="Export Local GM Campaign Overlay (.tvg)">Export Campaign</button>
+        <button type="button" class="btn gm-only-btn" id="btn-import-campaign" title="Import Local GM Campaign Overlay (.tvg / .json)">Import Campaign</button>
         <button type="button" class="btn btn-danger gm-only-btn" id="btn-reset-campaign" title="Reset Local GM Campaign">Reset</button>
-        <input type="file" id="file-import-campaign" accept="application/json,.json" style="display:none" />
+        <input type="file" id="file-import-campaign" accept=".tvg,.json,application/json" style="display:none" />
         <button type="button" class="btn btn-gold" id="btn-reset-view">Reset View</button>
       </div>
-    </header>
+    </div>
+    <script src="nav.js"></script>
 
-    <!-- Offline Fallback Banner (Shown if fetch('./data/cluster-data.json') fails) -->
+    <!-- Offline Fallback Banner (Shown if fetch('./data/cluster-data.tvg' / '.json') fails) -->
     <div id="offline-banner" class="top-banner is-warn">
       <span class="banner-pill">OFFLINE MODE</span>
-      <span>Could not fetch <code>./data/cluster-data.json</code> (likely opened via <code>file://</code>).</span>
-      <button type="button" class="btn btn-gold btn-sm" id="btn-load-disk">Load cluster-data.json from Disk</button>
-      <input type="file" id="file-load-cluster" accept="application/json,.json" style="display:none" />
+      <span>Could not fetch <code>./data/cluster-data.tvg</code> (likely opened via <code>file://</code>).</span>
+      <button type="button" class="btn btn-gold btn-sm" id="btn-load-disk">Load cluster-data.tvg from Disk</button>
+      <input type="file" id="file-load-cluster" accept=".tvg,.json,application/json" style="display:none" />
     </div>
 
     <!-- Player Fog-of-War Banner (Shown when loaded with #share=...) -->
@@ -1194,7 +1179,7 @@
       <div class="modal-card">
         <h3 id="reset-modal-title" class="modal-title">Reset Local GM Campaign?</h3>
         <p class="modal-text">
-          This will clear all locally generated frontier systems, forked Golden Path overrides, and GM campaign notes from your browser. Master Canon systems from <code>cluster-data.json</code> will remain intact.
+          This will clear all locally generated frontier systems, forked Golden Path overrides, and GM campaign notes from your browser. Master Canon systems from <code>cluster-data.tvg</code> will remain intact.
         </p>
         <div class="modal-actions">
           <button type="button" class="btn" id="btn-cancel-reset">Cancel</button>
@@ -1216,11 +1201,13 @@
       // =======================================================================
       const STORAGE_KEY_V2 = "asterism_rhapsody_campaign_v2";
       const STORAGE_KEY_V1 = "asterism_rhapsody_djinn_v1";
+      const TIMELINE_DRAFT_KEY = "asterism_rhapsody_timeline_draft_v1";
 
       let clusterMeta = null;
       let masterSystems = [];
       const systemById = new Map();
       let uniqueLinks = [];
+      let timelineEvents = [];
 
       // Local GM Overlay: { version: 2, generated: {}, forkedCanon: {}, notes: {} }
       let gmOverlay = { version: 2, generated: {}, forkedCanon: {}, notes: {} };
@@ -1252,9 +1239,44 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
+      async function fetchTvgOrJson(basePath) {
+        for (const ext of [".tvg", ".json"]) {
+          try {
+            const res = await fetch(basePath + ext);
+            if (!res.ok) continue;
+            const text = await res.text();
+            if (!text || text.trim().startsWith("<!DOCTYPE")) continue;
+            return JSON.parse(text);
+          } catch (err) {
+            // Silent fallback to next extension
+          }
+        }
+        return null;
+      }
+
+      let topbarResizeObserver = null;
+      function syncTopbarHeight() {
+        const bar = document.getElementById("ar-topbar");
+        if (!bar) return;
+        const h = Math.round(bar.offsetHeight);
+        if (h > 0) {
+          document.documentElement.style.setProperty("--topbar-h", h + "px");
+        }
+        if (typeof ResizeObserver !== "undefined" && !topbarResizeObserver) {
+          topbarResizeObserver = new ResizeObserver(() => {
+            const cur = Math.round(bar.offsetHeight);
+            if (cur > 0) {
+              document.documentElement.style.setProperty("--topbar-h", cur + "px");
+            }
+          });
+          topbarResizeObserver.observe(bar);
+        }
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById("toast");
+        if (!el) return;
         el.textContent = msg;
         el.classList.add("is-visible");
         clearTimeout(toastTimer);
@@ -1379,7 +1401,7 @@
         try {
           localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(gmOverlay));
         } catch (err) {
-          showToast("Browser storage full — export your Campaign JSON.");
+          showToast("Browser storage full — export your Campaign .tvg.");
         }
         updateClusterCounter();
         refreshGeneratedRings();
@@ -1392,7 +1414,8 @@
           if (!campUrl) return;
           const res = await fetch(campUrl);
           if (!res.ok) throw new Error("HTTP " + res.status);
-          const ext = await res.json();
+          const text = await res.text();
+          const ext = JSON.parse(text);
           if (ext && typeof ext === "object") {
             if (ext.generated) Object.assign(gmOverlay.generated, ext.generated);
             if (ext.forkedCanon) Object.assign(gmOverlay.forkedCanon, ext.forkedCanon);
@@ -1402,6 +1425,51 @@
           }
         } catch (err) {
           showToast("Failed to load ?campaign= overlay URL.");
+        }
+      }
+
+      async function loadTimelineEvents() {
+        const byId = new Map();
+        const addRecord = (item, isDraft) => {
+          if (!item || typeof item !== "object") return;
+          const id = item.id || `tl_${item.systemId || "sys"}_${item.ny ?? 0}_${item.title || byId.size}`;
+          const copy = Object.assign({}, item, {
+            id,
+            source: item.source || (isDraft ? "draft" : "canon"),
+            isDraft: Boolean(isDraft)
+          });
+          byId.set(id, copy);
+        };
+
+        // 1. Fetch canon timeline-data.tvg (silent fallback to .json)
+        try {
+          const canonRaw = await fetchTvgOrJson("./data/timeline-data");
+          const canonList = Array.isArray(canonRaw)
+            ? canonRaw
+            : (canonRaw && Array.isArray(canonRaw.events) ? canonRaw.events : []);
+          canonList.forEach((ev) => addRecord(ev, false));
+        } catch (err) {
+          // Non-fatal: timeline-data may not exist yet
+        }
+
+        // 2. Merge local draft overlay (draft wins on matching id)
+        try {
+          const rawDraft = localStorage.getItem(TIMELINE_DRAFT_KEY);
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft);
+            const draftList = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.events) ? parsed.events : []);
+            draftList.forEach((ev) => addRecord(ev, true));
+          }
+        } catch (err) {
+          // Ignore malformed local draft
+        }
+
+        timelineEvents = Array.from(byId.values()).sort((a, b) => (Number(a.ny) || 0) - (Number(b.ny) || 0));
+
+        if (selectedEntity && !selectedEntity.isBlackHole) {
+          renderDossier(selectedEntity);
         }
       }
 
@@ -1840,7 +1908,7 @@
         }
       }
 
-      // Build 3D Objects from loaded cluster-data.json
+      // Build 3D Objects from loaded cluster-data.tvg
       function buildClusterScene() {
         Object.values(layers).forEach(clearGroup);
         hitboxes = [];
@@ -2352,6 +2420,53 @@
           `;
         }
 
+        // System History / Timeline Integration (Read-Only)
+        const chronFields = [
+          ["ARRIVAL", entity.arrivalNY],
+          ["SURVEY", entity.surveyedNY],
+          ["SPIREFALL", entity.spirefallNY],
+          ["ZAKREP", entity.zakrepNY]
+        ].filter(([, val]) => val !== undefined && val !== null && val !== "");
+
+        const sysEvents = timelineEvents.filter((e) => {
+          if (e.systemId !== entity.id) return false;
+          if (isPlayerMode && e.isDraft) return false;
+          return true;
+        });
+
+        html += `
+          <div>
+            <div class="sec-head">
+              <h3 class="sec-title">System History</h3>
+              <a class="tl-link" href="timeline.html?system=${encodeURIComponent(entity.id)}">Open Timeline &rarr;</a>
+            </div>
+        `;
+        if (chronFields.length) {
+          html += `<div class="tl-strip">${chronFields.map(([lbl, val]) => `<span class="tl-chip">${lbl} ${esc(val)} NY</span>`).join("")}</div>`;
+        }
+        if (sysEvents.length) {
+          html += `<div class="tl-list">`;
+          sysEvents.forEach((ev) => {
+            const catLabel = String(ev.category || "event").replace(/_/g, " ");
+            html += `
+              <div class="tl-row">
+                <div class="tl-top">
+                  <span class="tl-ny">[${esc(ev.ny ?? 0)} NY]</span>
+                  <span class="tl-cat">${esc(catLabel)}</span>
+                  ${ev.isDraft ? `<span class="tl-draft">DRAFT</span>` : ""}
+                </div>
+                <div class="tl-title">${esc(ev.title || "Timeline Event")}</div>
+                ${ev.summary ? `<div class="tl-sum">${esc(ev.summary)}</div>` : ""}
+                ${ev.originSystemId ? `<div class="tl-sum" style="color:var(--text-dim);margin-top:2px;">Origin: ${esc(ev.originSystemId)}</div>` : ""}
+              </div>
+            `;
+          });
+          html += `</div>`;
+        } else if (!chronFields.length) {
+          html += `<div class="empty-zone">No timeline events logged yet for this system.</div>`;
+        }
+        html += `</div>`;
+
         // Jump Links <= 5.00 ly
         html += `
           <div>
@@ -2718,9 +2833,12 @@
           const sys = systemById.get(decoded.id);
           if (!sys) return;
           playerShareState = { sysId: sys.id, tier: decoded.tier, data: decoded.data };
-          document.getElementById("pb-tier-pill").textContent = `PLAYER VIEW (TIER ${decoded.tier})`;
-          document.getElementById("pb-desc").textContent = `Read-Only Survey: ${sys.name} (${sys.id})`;
-          document.getElementById("player-banner").classList.add("is-visible");
+          const pbTier = document.getElementById("pb-tier-pill");
+          const pbDesc = document.getElementById("pb-desc");
+          const pbBanner = document.getElementById("player-banner");
+          if (pbTier) pbTier.textContent = `PLAYER VIEW (TIER ${decoded.tier})`;
+          if (pbDesc) pbDesc.textContent = `Read-Only Survey: ${sys.name} (${sys.id})`;
+          if (pbBanner) pbBanner.classList.add("is-visible");
           document.querySelectorAll(".gm-only-btn").forEach((b) => (b.style.display = "none"));
           selectEntity(sys, true);
         } catch (err) {
@@ -2728,14 +2846,18 @@
         }
       }
 
-      document.getElementById("btn-exit-player").addEventListener("click", () => {
-        playerShareState = null;
-        document.getElementById("player-banner").classList.remove("is-visible");
-        document.querySelectorAll(".gm-only-btn").forEach((b) => (b.style.display = ""));
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        if (selectedEntity) renderDossier(selectedEntity);
-        showToast("Returned to GM Mode.");
-      });
+      const btnExitPlayer = document.getElementById("btn-exit-player");
+      if (btnExitPlayer) {
+        btnExitPlayer.addEventListener("click", () => {
+          playerShareState = null;
+          const pbBanner = document.getElementById("player-banner");
+          if (pbBanner) pbBanner.classList.remove("is-visible");
+          document.querySelectorAll(".gm-only-btn").forEach((b) => (b.style.display = ""));
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          if (selectedEntity) renderDossier(selectedEntity);
+          showToast("Returned to GM Mode.");
+        });
+      }
 
       // =======================================================================
       // 9. SEARCH, LAYERS, RAYCASTING & CAMPAIGN EXPORT/IMPORT/RESET
@@ -2743,40 +2865,42 @@
       const searchInput = document.getElementById("search-input");
       const searchResults = document.getElementById("search-results");
 
-      searchInput.addEventListener("input", () => {
-        const q = searchInput.value.trim().toLowerCase();
-        if (!q) {
-          searchResults.classList.remove("is-open");
-          return;
-        }
-        const matches = masterSystems.filter((s) =>
-          s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
-        ).slice(0, 12);
+      if (searchInput && searchResults) {
+        searchInput.addEventListener("input", () => {
+          const q = searchInput.value.trim().toLowerCase();
+          if (!q) {
+            searchResults.classList.remove("is-open");
+            return;
+          }
+          const matches = masterSystems.filter((s) =>
+            s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
+          ).slice(0, 12);
 
-        if (!matches.length) {
-          searchResults.innerHTML = `<div style="padding:8px 10px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">No matching systems.</div>`;
-        } else {
-          searchResults.innerHTML = matches.map((s) => `
-            <button type="button" class="sr-item" data-sys-id="${esc(s.id)}">
-              <span><strong>${esc(s.name)}</strong> <span class="sr-id">${esc(s.id)}</span></span>
-              <span class="sr-spec">${esc(s.spectral)}</span>
-            </button>
-          `).join("");
-          searchResults.querySelectorAll(".sr-item").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const target = systemById.get(btn.dataset.sysId);
-              if (target) selectEntity(target, true);
-              searchResults.classList.remove("is-open");
-              searchInput.value = "";
+          if (!matches.length) {
+            searchResults.innerHTML = `<div style="padding:8px 10px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">No matching systems.</div>`;
+          } else {
+            searchResults.innerHTML = matches.map((s) => `
+              <button type="button" class="sr-item" data-sys-id="${esc(s.id)}">
+                <span><strong>${esc(s.name)}</strong> <span class="sr-id">${esc(s.id)}</span></span>
+                <span class="sr-spec">${esc(s.spectral)}</span>
+              </button>
+            `).join("");
+            searchResults.querySelectorAll(".sr-item").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const target = systemById.get(btn.dataset.sysId);
+                if (target) selectEntity(target, true);
+                searchResults.classList.remove("is-open");
+                searchInput.value = "";
+              });
             });
-          });
-        }
-        searchResults.classList.add("is-open");
-      });
+          }
+          searchResults.classList.add("is-open");
+        });
 
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest(".search-wrap")) searchResults.classList.remove("is-open");
-      });
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".search-wrap")) searchResults.classList.remove("is-open");
+        });
+      }
 
       // Layer Toggles
       document.getElementById("lc-toggle").addEventListener("click", () => {
@@ -2796,54 +2920,66 @@
         });
       });
 
-      document.getElementById("btn-reset-view").addEventListener("click", () => {
-        flyTo(DEFAULT_TARGET, DEFAULT_CAM);
-      });
+      const btnResetView = document.getElementById("btn-reset-view");
+      if (btnResetView) {
+        btnResetView.addEventListener("click", () => {
+          flyTo(DEFAULT_TARGET, DEFAULT_CAM);
+        });
+      }
 
       document.getElementById("btn-close-dossier").addEventListener("click", () => {
         dossierEl.classList.remove("is-open");
       });
 
-      // Export Campaign (.json)
-      document.getElementById("btn-export-campaign").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(gmOverlay, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `asterism_campaign_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Exported local GM campaign overlay (.json).");
-      });
+      // Export Campaign (.tvg)
+      const btnExportCamp = document.getElementById("btn-export-campaign");
+      if (btnExportCamp) {
+        btnExportCamp.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(gmOverlay, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `asterism_campaign_${new Date().toISOString().slice(0, 10)}.tvg`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Exported local GM campaign overlay (.tvg).");
+        });
+      }
 
-      // Import Campaign (.json)
+      // Import Campaign (.tvg / .json)
       const fileImportCamp = document.getElementById("file-import-campaign");
-      document.getElementById("btn-import-campaign").addEventListener("click", () => fileImportCamp.click());
-      fileImportCamp.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            if (!parsed || typeof parsed !== "object") throw new Error("Invalid");
-            if (parsed.generated) Object.assign(gmOverlay.generated, parsed.generated);
-            if (parsed.forkedCanon) Object.assign(gmOverlay.forkedCanon, parsed.forkedCanon);
-            if (parsed.notes) Object.assign(gmOverlay.notes, parsed.notes);
-            saveGMOverlay();
-            if (selectedEntity && !selectedEntity.isBlackHole) renderDossier(selectedEntity);
-            showToast("Imported GM campaign overlay successfully.");
-          } catch (err) {
-            showToast("Invalid Campaign JSON file.");
-          }
-        };
-        reader.readAsText(file);
-        fileImportCamp.value = "";
-      });
+      const btnImportCamp = document.getElementById("btn-import-campaign");
+      if (btnImportCamp && fileImportCamp) {
+        btnImportCamp.addEventListener("click", () => fileImportCamp.click());
+        fileImportCamp.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || typeof parsed !== "object") throw new Error("Invalid");
+              if (parsed.generated) Object.assign(gmOverlay.generated, parsed.generated);
+              if (parsed.forkedCanon) Object.assign(gmOverlay.forkedCanon, parsed.forkedCanon);
+              if (parsed.notes) Object.assign(gmOverlay.notes, parsed.notes);
+              saveGMOverlay();
+              if (selectedEntity && !selectedEntity.isBlackHole) renderDossier(selectedEntity);
+              showToast("Imported GM campaign overlay (.tvg) successfully.");
+            } catch (err) {
+              showToast("Invalid Campaign .tvg / .json file.");
+            }
+          };
+          reader.readAsText(file);
+          fileImportCamp.value = "";
+        });
+      }
 
       // Reset Local Campaign (Custom Modal)
       const resetModal = document.getElementById("reset-modal");
-      document.getElementById("btn-reset-campaign").addEventListener("click", () => resetModal.classList.add("is-open"));
+      const btnResetCamp = document.getElementById("btn-reset-campaign");
+      if (btnResetCamp && resetModal) {
+        btnResetCamp.addEventListener("click", () => resetModal.classList.add("is-open"));
+      }
       document.getElementById("btn-cancel-reset").addEventListener("click", () => resetModal.classList.remove("is-open"));
       document.getElementById("btn-confirm-reset").addEventListener("click", () => {
         gmOverlay = { version: 2, generated: {}, forkedCanon: {}, notes: {} };
@@ -2906,16 +3042,19 @@
       // 10. DATA INGESTION & INITIALIZATION
       // =======================================================================
       function updateClusterCounter() {
+        const el = document.getElementById("cluster-counter");
+        if (!el) return;
         const total = masterSystems.length;
         const canonCount = masterSystems.filter((s) => s.canon).length;
         const genCount = Object.keys(gmOverlay.generated).length;
-        document.getElementById("cluster-counter").textContent =
-          `${total} SYSTEMS • ${canonCount} CANON • ${genCount} GENERATED`;
+        el.textContent = `${total} SYSTEMS • ${canonCount} CANON • ${genCount} GENERATED`;
+        el.style.borderColor = "rgba(56,189,248,0.45)";
+        el.style.color = "#38bdf8";
       }
 
       async function ingestClusterData(json) {
         if (!json || !Array.isArray(json.systems)) {
-          showToast("Invalid cluster-data.json format.");
+          showToast("Invalid cluster-data.tvg format.");
           return;
         }
         clusterMeta = json.meta || { jumpRangeLy: 5.0 };
@@ -2973,29 +3112,33 @@
 
       // Offline file picker fallback
       const fileLoadCluster = document.getElementById("file-load-cluster");
-      document.getElementById("btn-load-disk").addEventListener("click", () => fileLoadCluster.click());
-      fileLoadCluster.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            document.getElementById("offline-banner").classList.remove("is-visible");
-            ingestClusterData(parsed);
-            showToast("Loaded cluster-data.json from disk.");
-          } catch (err) {
-            showToast("Failed to parse cluster-data.json.");
-          }
-        };
-        reader.readAsText(file);
-        fileLoadCluster.value = "";
-      });
+      const btnLoadDisk = document.getElementById("btn-load-disk");
+      if (btnLoadDisk && fileLoadCluster) {
+        btnLoadDisk.addEventListener("click", () => fileLoadCluster.click());
+        fileLoadCluster.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              document.getElementById("offline-banner").classList.remove("is-visible");
+              ingestClusterData(parsed);
+              showToast("Loaded cluster-data.tvg from disk.");
+            } catch (err) {
+              showToast("Failed to parse cluster-data.tvg.");
+            }
+          };
+          reader.readAsText(file);
+          fileLoadCluster.value = "";
+        });
+      }
 
       // =======================================================================
       // 11. RESIZE & ANIMATION LOOP (STARTED ON WINDOW.ONLOAD)
       // =======================================================================
       function handleResize() {
+        syncTopbarHeight();
         const w = canvasWrap.clientWidth;
         const h = canvasWrap.clientHeight;
         if (!w || !h) return;
@@ -3004,6 +3147,7 @@
         renderer.setSize(w, h);
       }
       window.addEventListener("resize", handleResize);
+      document.addEventListener("DOMContentLoaded", syncTopbarHeight);
 
       const clock = new THREE.Clock();
       function animate() {
@@ -3037,17 +3181,23 @@
       }
 
       window.onload = async function () {
+        syncTopbarHeight();
         handleResize();
         animate();
 
-        try {
-          const res = await fetch("./data/cluster-data.json");
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const json = await res.json();
+        loadTimelineEvents();
+
+        const json = await fetchTvgOrJson("./data/cluster-data");
+        if (json) {
           await ingestClusterData(json);
-        } catch (err) {
+        } else {
           document.getElementById("offline-banner").classList.add("is-visible");
-          document.getElementById("cluster-counter").textContent = "OFFLINE — LOAD cluster-data.json";
+          const cc = document.getElementById("cluster-counter");
+          if (cc) {
+            cc.textContent = "OFFLINE — LOAD cluster-data.tvg";
+            cc.style.borderColor = "rgba(245,176,65,0.55)";
+            cc.style.color = "#fde68a";
+          }
         }
       };
     })();
