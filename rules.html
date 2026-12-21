@@ -159,48 +159,21 @@
 <body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- SHARED TOP NAVIGATION BAR (mounted by nav.js)                         -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 sm:gap-5">
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
-          <div class="leading-tight">
-            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
-              ASTERISM RHAPSODY
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">FIELD MANUAL // SRD-LITE</span>
-              <span id="manual-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
-            </div>
-          </div>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
-          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
-          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
-          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
-          <a href="rules.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Field Manual</a>
-        </nav>
-      </div>
-
-      <!-- Mobile Quick Links + Global Search -->
-      <div class="flex items-center gap-2 w-full sm:w-auto">
-        <div class="relative flex-1 sm:w-72">
-          <input
-            type="text"
-            id="global-search"
-            placeholder="Search rules, skills, slang, phonetics..."
-            autocomplete="off"
-            class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset font-mono text-xs text-white placeholder:text-slate-500 focus:border-cyan focus:outline-none"
-          />
-          <div id="global-search-results" class="hidden absolute top-full left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-cyan/50 bg-panel shadow-2xl z-50 p-1.5 space-y-1"></div>
-        </div>
-        <a href="index.html" class="md:hidden px-2.5 py-1.5 rounded-md border border-hair bg-panel font-mono text-[11px] text-slate-300">Hub</a>
-      </div>
+  <div id="asterism-nav" data-subtitle="FIELD MANUAL // SRD-LITE" data-status-id="manual-source-pill">
+    <div class="relative flex-1 sm:w-72 min-w-[150px]">
+      <input
+        type="text"
+        id="global-search"
+        placeholder="Search rules, skills, slang, phonetics..."
+        autocomplete="off"
+        class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset font-mono text-xs text-white placeholder:text-slate-500 focus:border-cyan focus:outline-none"
+      />
+      <div id="global-search-results" class="hidden absolute top-full left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-cyan/50 bg-panel shadow-2xl z-50 p-1.5 space-y-1"></div>
     </div>
-  </header>
+  </div>
+  <script src="nav.js"></script>
 
   <!-- ===================================================================== -->
   <!-- MAIN 2-COLUMN WORKSPACE                                               -->
@@ -220,7 +193,7 @@
       <div class="pt-3 border-t border-hair space-y-2">
         <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular GitHub Authoring</div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Loads <code class="font-mono text-amber-200">manifest.json</code>, <code class="font-mono text-cyan">skills.json</code>, <code class="font-mono text-cyan">lexicon.json</code>, and each <code class="font-mono text-cyan">.md</code> chapter from <code class="font-mono text-amber-200">data/rules/</code> so you can edit or add modules independently.
+          Loads <code class="font-mono text-amber-200">manifest.tvg</code>, <code class="font-mono text-cyan">skills.tvg</code>, <code class="font-mono text-cyan">lexicon.tvg</code>, and each <code class="font-mono text-cyan">.md</code> chapter from <code class="font-mono text-amber-200">data/rules/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback) so you can edit or add modules independently.
         </p>
         <button type="button" id="btn-download-zip" class="w-full px-3 py-1.5 rounded-md border border-gold/50 bg-gold/15 hover:bg-gold/25 text-amber-200 font-mono text-[10.5px] font-bold transition-colors">
           Download All Modules (.zip)
@@ -634,7 +607,7 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
-      // Normalize lexicon items so older external lexicon.json files never crash
+      // Normalize lexicon items so older external lexicon.tvg / legacy lexicon.json files never crash
       function normalizeLexiconItem(raw) {
         const item = Object.assign({}, raw || {});
         if (!item.domain) {
@@ -1028,7 +1001,7 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
           try {
             const zip = new JSZip();
             const manifest = {
-              version: "1.1.0",
+              version: "1.2.0",
               chapters: CHAPTERS.map((ch) => ({
                 id: ch.id,
                 num: ch.num,
@@ -1039,9 +1012,9 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
                 widget: ch.widget || null
               }))
             };
-            zip.file("manifest.json", JSON.stringify(manifest, null, 2));
-            zip.file("skills.json", JSON.stringify(SKILLS_35, null, 2));
-            zip.file("lexicon.json", JSON.stringify(DECK_LEXICON, null, 2));
+            zip.file("manifest.tvg", JSON.stringify(manifest, null, 2));
+            zip.file("skills.tvg", JSON.stringify(SKILLS_35, null, 2));
+            zip.file("lexicon.tvg", JSON.stringify(DECK_LEXICON, null, 2));
             CHAPTERS.forEach((ch) => {
               zip.file(ch.file, ch.markdown.trim() + "\n");
             });
@@ -1062,80 +1035,102 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
         const searchInp = document.getElementById("global-search");
         const searchRes = document.getElementById("global-search-results");
 
-        searchInp.addEventListener("input", () => {
-          const q = searchInp.value.trim().toLowerCase();
-          if (!q) {
-            searchRes.classList.add("hidden");
-            return;
-          }
-          const hits = [];
-          CHAPTERS.forEach((ch, idx) => {
-            const text = `${ch.title} ${ch.subtitle} ${ch.markdown}`.toLowerCase();
-            if (text.includes(q)) {
-              hits.push({ idx, label: `${ch.num} — ${ch.title}`, sub: ch.subtitle });
-            }
-          });
-          SKILLS_35.forEach((s) => {
-            if (`${s.name} ${s.spec} ${s.scope}`.toLowerCase().includes(q)) {
-              const skIdx = CHAPTERS.findIndex((c) => c.widget === "skills");
-              if (skIdx >= 0) hits.push({ idx: skIdx, label: `Skill: ${s.name} ${s.tag}`, sub: s.scope });
-            }
-          });
-          DECK_LEXICON.map(normalizeLexiconItem).forEach((l) => {
-            const hay = `${l.term || ""} ${l.pron || ""} ${l.system || ""} ${l.scandi || ""} ${l.scandiPron || ""} ${l.korean || ""} ${l.koreanPron || ""} ${l.root || ""} ${l.english || ""} ${l.meaning || ""}`.toLowerCase();
-            if (hay.includes(q)) {
-              const lxIdx = CHAPTERS.findIndex((c) => c.widget === "lexicon");
-              const phon = l.pron ? ` (${l.pron})` : (l.scandiPron && l.koreanPron ? ` (${l.scandiPron} / ${l.koreanPron})` : "");
-              if (lxIdx >= 0) {
-                hits.push({
-                  idx: lxIdx,
-                  label: `Lexicon: ${l.term}${phon}`,
-                  sub: `${l.system || l.domain} — ${l.korean || l.meaning || l.english || ""}`
-                });
-              }
-            }
-          });
-
-          const top = hits.slice(0, 10);
-          searchRes.innerHTML = top.length
-            ? top.map((h) => `
-              <button type="button" data-hit-idx="${h.idx}" class="w-full text-left px-2.5 py-2 rounded hover:bg-cyan/15 transition-colors">
-                <div class="font-mono text-[11px] font-bold text-white">${esc(h.label)}</div>
-                <div class="text-[10.5px] text-slate-400 truncate">${esc(h.sub)}</div>
-              </button>
-            `).join("")
-            : `<div class="px-3 py-2 font-mono text-[11px] text-slate-500">No matches across manual modules.</div>`;
-
-          searchRes.querySelectorAll("[data-hit-idx]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              selectChapter(parseInt(btn.dataset.hitIdx, 10), true);
+        if (searchInp && searchRes) {
+          searchInp.addEventListener("input", () => {
+            const q = searchInp.value.trim().toLowerCase();
+            if (!q) {
               searchRes.classList.add("hidden");
-              searchInp.value = "";
+              return;
+            }
+            const hits = [];
+            CHAPTERS.forEach((ch, idx) => {
+              const text = `${ch.title} ${ch.subtitle} ${ch.markdown}`.toLowerCase();
+              if (text.includes(q)) {
+                hits.push({ idx, label: `${ch.num} — ${ch.title}`, sub: ch.subtitle });
+              }
             });
-          });
-          searchRes.classList.remove("hidden");
-        });
+            SKILLS_35.forEach((s) => {
+              if (`${s.name} ${s.spec} ${s.scope}`.toLowerCase().includes(q)) {
+                const skIdx = CHAPTERS.findIndex((c) => c.widget === "skills");
+                if (skIdx >= 0) hits.push({ idx: skIdx, label: `Skill: ${s.name} ${s.tag}`, sub: s.scope });
+              }
+            });
+            DECK_LEXICON.map(normalizeLexiconItem).forEach((l) => {
+              const hay = `${l.term || ""} ${l.pron || ""} ${l.system || ""} ${l.scandi || ""} ${l.scandiPron || ""} ${l.korean || ""} ${l.koreanPron || ""} ${l.root || ""} ${l.english || ""} ${l.meaning || ""}`.toLowerCase();
+              if (hay.includes(q)) {
+                const lxIdx = CHAPTERS.findIndex((c) => c.widget === "lexicon");
+                const phon = l.pron ? ` (${l.pron})` : (l.scandiPron && l.koreanPron ? ` (${l.scandiPron} / ${l.koreanPron})` : "");
+                if (lxIdx >= 0) {
+                  hits.push({
+                    idx: lxIdx,
+                    label: `Lexicon: ${l.term}${phon}`,
+                    sub: `${l.system || l.domain} — ${l.korean || l.meaning || l.english || ""}`
+                  });
+                }
+              }
+            });
 
-        document.addEventListener("click", (e) => {
-          if (!e.target.closest("#global-search") && !e.target.closest("#global-search-results")) {
-            searchRes.classList.add("hidden");
-          }
-        });
+            const top = hits.slice(0, 10);
+            searchRes.innerHTML = top.length
+              ? top.map((h) => `
+                <button type="button" data-hit-idx="${h.idx}" class="w-full text-left px-2.5 py-2 rounded hover:bg-cyan/15 transition-colors">
+                  <div class="font-mono text-[11px] font-bold text-white">${esc(h.label)}</div>
+                  <div class="text-[10.5px] text-slate-400 truncate">${esc(h.sub)}</div>
+                </button>
+              `).join("")
+              : `<div class="px-3 py-2 font-mono text-[11px] text-slate-500">No matches across manual modules.</div>`;
+
+            searchRes.querySelectorAll("[data-hit-idx]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                selectChapter(parseInt(btn.dataset.hitIdx, 10), true);
+                searchRes.classList.add("hidden");
+                searchInp.value = "";
+              });
+            });
+            searchRes.classList.remove("hidden");
+          });
+
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest("#global-search") && !e.target.closest("#global-search-results")) {
+              searchRes.classList.add("hidden");
+            }
+          });
+        }
       }
 
       // =======================================================================
-      // 7. EXTERNAL MODULE LOADER (./data/rules/manifest.json, *.json, *.md)
+      // 7. EXTERNAL MODULE LOADER (./data/rules/manifest.tvg, *.tvg, *.md +
+      //    silent .json fallback)
       // =======================================================================
+      async function fetchTvgOrJson(basePath) {
+        const candidates = [
+          { url: basePath + ".tvg", ext: "tvg" },
+          { url: basePath + ".json", ext: "json" }
+        ];
+        for (const cand of candidates) {
+          try {
+            const res = await fetch(cand.url);
+            if (!res || !res.ok) continue;
+            const text = await res.text();
+            if (!text || /^\s*<!doctype/i.test(text) || /^\s*<html/i.test(text)) continue;
+            return { data: JSON.parse(text), ext: cand.ext };
+          } catch { /* silently try next candidate */ }
+        }
+        return null;
+      }
+
       async function loadExternalModules() {
         const embeddedById = new Map(CHAPTERS.map((c) => [c.id, c]));
         let loadedFiles = 0;
+        let usedTvg = false;
         let totalExpected = CHAPTERS.length + 3; // manifest + skills + lexicon + chapters
 
-        // 1. Optional manifest.json (controls chapter order, titles, & new chapters)
+        // 1. Optional manifest.tvg (or legacy manifest.json)
         try {
-          const mRes = await fetch("./data/rules/manifest.json");
-          if (mRes.ok) {
-            const mJson = await mRes.json();
+          const mResult = await fetchTvgOrJson("./data/rules/manifest");
+          if (mResult && mResult.data) {
+            if (mResult.ext === "tvg") usedTvg = true;
+            const mJson = mResult.data;
             const list = Array.isArray(mJson) ? mJson : (Array.isArray(mJson.chapters) ? mJson.chapters : null);
             if (list && list.length) {
               CHAPTERS = list.map((item, i) => {
@@ -1157,22 +1152,22 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
           }
         } catch { /* fallback to embedded chapter manifest */ }
 
-        // 2. Optional skills.json & lexicon.json + all Markdown chapters in parallel
+        // 2. Optional skills.tvg / lexicon.tvg (with silent .json fallback) + all Markdown chapters in parallel
         const tasks = [
-          fetch("./data/rules/skills.json")
-            .then((r) => (r.ok ? r.json() : null))
-            .then((j) => {
-              if (Array.isArray(j) && j.length) {
-                SKILLS_35 = j;
+          fetchTvgOrJson("./data/rules/skills")
+            .then((res) => {
+              if (res && Array.isArray(res.data) && res.data.length) {
+                if (res.ext === "tvg") usedTvg = true;
+                SKILLS_35 = res.data;
                 loadedFiles++;
               }
             })
             .catch(() => {}),
-          fetch("./data/rules/lexicon.json")
-            .then((r) => (r.ok ? r.json() : null))
-            .then((j) => {
-              if (Array.isArray(j) && j.length) {
-                DECK_LEXICON = j.map(normalizeLexiconItem);
+          fetchTvgOrJson("./data/rules/lexicon")
+            .then((res) => {
+              if (res && Array.isArray(res.data) && res.data.length) {
+                if (res.ext === "tvg") usedTvg = true;
+                DECK_LEXICON = res.data.map(normalizeLexiconItem);
                 loadedFiles++;
               }
             })
@@ -1182,7 +1177,7 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
             fetch(`./data/rules/${ch.file}`)
               .then((r) => (r.ok ? r.text() : null))
               .then((text) => {
-                if (text && text.trim().length > 20 && !text.trim().startsWith("<!DOCTYPE")) {
+                if (text && text.trim().length > 20 && !/^\s*<!doctype/i.test(text) && !/^\s*<html/i.test(text)) {
                   ch.markdown = text;
                   loadedFiles++;
                 }
@@ -1196,7 +1191,9 @@ Every citizen and spacer carries a three-axis port stamp (**A.x / R.x / K.x**):
         const pill = document.getElementById("manual-source-pill");
         if (pill) {
           if (loadedFiles > 0) {
-            pill.textContent = `LIVE MODULES (${loadedFiles}/${totalExpected})`;
+            pill.textContent = usedTvg
+              ? `LIVE .TVG (${loadedFiles}/${totalExpected})`
+              : `LIVE MODULES (${loadedFiles}/${totalExpected})`;
             pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
           } else {
             pill.textContent = "EMBEDDED MODULES";
