@@ -87,86 +87,10 @@
   <div class="starfield-overlay fixed inset-0 pointer-events-none z-0" aria-hidden="true"></div>
 
   <!-- ===================================================================== -->
-  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- SHARED TOP NAVIGATION BAR (Loaded from nav.js)                        -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 border-b border-hair bg-void/90 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Wordmark + Singularity Emblem -->
-      <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
-        <svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Tilted Orbital Horseshoe -->
-          <ellipse cx="18" cy="18" rx="15" ry="7" transform="rotate(-24 18 18)" stroke="#f5b041" stroke-opacity="0.7" stroke-width="1.25" stroke-dasharray="3 2" />
-          <!-- Photon Ring -->
-          <circle cx="18" cy="18" r="6.2" stroke="#f5b041" stroke-width="1.5" />
-          <!-- Event Horizon -->
-          <circle cx="18" cy="18" r="4.6" fill="#05080f" />
-          <!-- Outer Cyan Node -->
-          <circle cx="30.5" cy="12.5" r="2" fill="#38bdf8" />
-        </svg>
-        <div class="leading-tight">
-          <div class="font-mono text-sm sm:text-base font-bold tracking-[0.14em] text-slate-100 group-hover:text-gold transition-colors">
-            ASTERISM RHAPSODY
-          </div>
-          <div class="font-mono text-[10px] tracking-[0.1em] text-slate-400 hidden sm:block">
-            DJINN CLUSTER // CEPHEUS 2D6
-          </div>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-1.5 font-mono text-xs" aria-label="Primary Navigation">
-        <a href="index.html" aria-current="page" class="px-3 py-2 rounded-md border border-gold/50 bg-gold/10 text-amber-200 font-semibold">
-          Hub
-        </a>
-        <a href="starmap.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          3D Star Map
-        </a>
-        <a href="chargen.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          Character Creator
-        </a>
-        <a href="rules.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          Field Manual
-        </a>
-        <a href="ships.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          Ships &amp; Transit
-        </a>
-        <a href="lore.html" class="px-3 py-2 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          Lore Archive
-        </a>
-        <a href="session.html" class="px-3 py-2 rounded-md border border-gold/50 bg-gold/10 text-amber-200 hover:bg-gold/20 hover:text-white transition-colors flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          Session Tracker
-        </a>
-      </nav>
-
-      <!-- Mobile Quick Launch Buttons -->
-      <div class="flex md:hidden items-center gap-1.5">
-        <a href="starmap.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
-          Map
-        </a>
-        <a href="chargen.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
-          Char
-        </a>
-        <a href="rules.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
-          Rules
-        </a>
-        <a href="ships.html" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-semibold">
-          Ships
-        </a>
-        <a href="lore.html" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-semibold">
-          Lore
-        </a>
-        <a href="session.html" class="px-2 py-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-[10.5px] font-semibold">
-          Live
-        </a>
-      </div>
-    </div>
-  </header>
+  <div id="asterism-nav" data-subtitle="DJINN CLUSTER // CEPHEUS 2D6"></div>
+  <script src="nav.js"></script>
 
   <!-- ===================================================================== -->
   <!-- MAIN CONTENT                                                          -->
@@ -252,12 +176,22 @@
             <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
             <span id="local-session-text">Active Session Detected</span>
           </a>
+
+          <a id="local-colonies-pill" href="colonies.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-cyan pulse-dot"></span>
+            <span id="local-colonies-text">Colony Sim Detected</span>
+          </a>
+
+          <a id="local-timeline-pill" href="timeline.html" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
+            <span id="local-timeline-text">Timeline Draft Detected</span>
+          </a>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- ECOSYSTEM LAUNCH GRID (2x2 RESPONSIVE CARDS)                        -->
+    <!-- ECOSYSTEM LAUNCH GRID (8-CARD 2-COLUMN RESPONSIVE GRID)             -->
     <!-- =================================================================== -->
     <section aria-labelledby="ecosystem-heading">
       <div class="flex items-center justify-between mb-5">
@@ -292,7 +226,7 @@
           </div>
 
           <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
-            <span class="text-slate-400">WebGL 3D &middot; JSON Backup</span>
+            <span class="text-slate-400">WebGL 3D &middot; .TVG Backup</span>
             <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
         </a>
@@ -318,7 +252,7 @@
           </div>
 
           <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
-            <span class="text-slate-400">Foldable PDF &middot; JSON Roster</span>
+            <span class="text-slate-400">Foldable PDF &middot; .TVG Roster</span>
             <span class="text-cyan font-bold group-hover:translate-x-1 transition-transform">Open Terminal &rarr;</span>
           </div>
         </a>
@@ -391,12 +325,12 @@
             </h3>
 
             <p class="text-sm text-slate-300 leading-relaxed mb-5">
-              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, and the Blue Zone economy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.json</code> modules in <code class="font-mono text-amber-200">data/lore/</code>.
+              Explore the canon background of the <strong class="text-slate-100">Djinn Cluster</strong>—ARK-Alpha Ideological Axes, Hydrostatic Voidborn &amp; Nephilim biology, Rule One, and the Blue Zone economy. Supports independent <code class="font-mono text-cyan">.md</code> and <code class="font-mono text-emerald-300">.tvg</code> modules in <code class="font-mono text-amber-200">data/lore/</code>.
             </p>
           </div>
 
           <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
-            <span class="text-slate-400">Markdown &amp; JSON &middot; .ZIP Exporter</span>
+            <span class="text-slate-400">Markdown &amp; .TVG &middot; .ZIP Exporter</span>
             <span class="text-gold font-bold group-hover:translate-x-1 transition-transform">Open Archive &rarr;</span>
           </div>
         </a>
@@ -417,7 +351,7 @@
             </h3>
 
             <p class="text-sm text-slate-300 leading-relaxed mb-5">
-              Load player <code class="font-mono text-cyan">.json</code> dossiers onto a single screen-shareable cockpit for <strong class="text-slate-100">Zoom &amp; Google Meet</strong>. Track <strong class="text-slate-100">STR/DEX/END</strong> wound pools with automatic armor mitigation, Suit O₂, radiation, ship Burn-Days, and initiative—with one-click <strong class="text-slate-100">Broadcast View</strong> to hide private GM notes.
+              Load player <code class="font-mono text-cyan">.tvg</code> dossiers onto a single screen-shareable cockpit for <strong class="text-slate-100">Zoom &amp; Google Meet</strong>. Track <strong class="text-slate-100">STR/DEX/END</strong> wound pools with automatic armor mitigation, Suit O₂, radiation, ship Burn-Days, and initiative—with one-click <strong class="text-slate-100">Broadcast View</strong> to hide private GM notes.
             </p>
           </div>
 
@@ -426,6 +360,56 @@
             <span class="text-emerald-300 font-bold group-hover:translate-x-1 transition-transform">Open Bridge &rarr;</span>
           </div>
         </a>
+
+        <!-- CARD 7: IN DEVELOPMENT — Nation & Colony Builder -->
+        <div class="rounded-xl border border-hair bg-panel/80 p-6 flex flex-col justify-between opacity-75">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 07 // POLITY SIM</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 font-mono text-[11px] font-bold text-amber-200">
+                IN DEVELOPMENT
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-100 mb-2.5">
+              Nation &amp; Colony Builder
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Run press-your-luck generational <strong class="text-slate-100">Smeny</strong> for Golden Path Spires and <strong class="text-slate-100">Cairn</strong> colonies. Track logarithmic POP tiers toward <strong class="text-slate-100">Zakrep (POP 4)</strong>, upgrade <strong class="text-slate-100">SCOPE</strong> modular tech levels, and finance <strong class="text-slate-100">Osvoy</strong> expeditions.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">SCOPE TL 7&ndash;12 &middot; .TVG Chronicle</span>
+            <span class="text-amber-200/80 font-semibold">Coming Soon</span>
+          </div>
+        </div>
+
+        <!-- CARD 8: IN DEVELOPMENT — Master Cluster Timeline -->
+        <div class="rounded-xl border border-hair bg-panel/80 p-6 flex flex-col justify-between opacity-75">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="font-mono text-xs text-slate-400">MODULE 08 // CHRONOLOGY</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 font-mono text-[11px] font-bold text-amber-200">
+                IN DEVELOPMENT
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-100 mb-2.5">
+              Master Cluster Timeline
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Unified <strong class="text-slate-100">NY</strong> chronology anchored to <strong class="text-slate-100">0 NY (First Zakrep on Shams)</strong>. Aggregates Spirefalls, colony turns, Mishaps, and Osvoy launches from <code class="font-mono text-cyan">colonies.html</code> and feeds per-system History tabs in the 3D Star Map.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-hair/80 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">NY Ledger &middot; data/timeline-data.tvg</span>
+            <span class="text-amber-200/80 font-semibold">Coming Soon</span>
+          </div>
+        </div>
 
       </div>
     </section>
@@ -439,14 +423,14 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
       <div class="space-y-1">
         <p class="font-mono text-slate-300">
-          Zero-server architecture &mdash; all GM campaigns and character sheets save locally in your browser with portable <code class="text-cyan">.json</code> export.
+          Zero-server architecture &mdash; all GM campaigns, character sheets, and colony timelines save locally in your browser with portable <code class="text-cyan">.tvg</code> export.
         </p>
         <p class="text-slate-500">
           Compatible with the Cepheus Engine 2d6 system (OGL 1.0a). Asterism Rhapsody setting, names, and lore are Product Identity.
         </p>
       </div>
       <div class="font-mono text-[11px] text-slate-500 shrink-0">
-        ARC-HUB // v1.2
+        ARC-HUB // v1.3
       </div>
     </div>
   </footer>
@@ -552,6 +536,48 @@
             const txt = document.getElementById('local-session-text');
             if (pill && txt) {
               txt.textContent = `Live Session: ${parsed.crew.length} crew on bridge`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 6. Detect Local Nation & Colony Builder Polities
+      try {
+        const rawColonies = localStorage.getItem('asterism_rhapsody_colonies_v1');
+        if (rawColonies) {
+          const parsed = JSON.parse(rawColonies);
+          const count = Array.isArray(parsed)
+            ? parsed.length
+            : (parsed && Array.isArray(parsed.polities) ? parsed.polities.length : 0);
+          if (count > 0) {
+            const pill = document.getElementById('local-colonies-pill');
+            const txt = document.getElementById('local-colonies-text');
+            if (pill && txt) {
+              txt.textContent = `Colony Sim: ${count} polit${count === 1 ? 'y' : 'ies'} active`;
+              pill.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        // Gracefully ignore storage access or JSON parse errors
+      }
+
+      // 7. Detect Local Master Cluster Timeline Draft
+      try {
+        const rawTimeline = localStorage.getItem('asterism_rhapsody_timeline_draft_v1');
+        if (rawTimeline) {
+          const parsed = JSON.parse(rawTimeline);
+          const count = Array.isArray(parsed)
+            ? parsed.length
+            : (parsed && Array.isArray(parsed.events) ? parsed.events.length : 0);
+          if (count > 0) {
+            const pill = document.getElementById('local-timeline-pill');
+            const txt = document.getElementById('local-timeline-text');
+            if (pill && txt) {
+              txt.textContent = `Timeline Draft: ${count} event${count === 1 ? '' : 's'} logged`;
               pill.classList.remove('hidden');
             }
           }
