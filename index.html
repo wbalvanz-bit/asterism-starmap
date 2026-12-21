@@ -3,3592 +3,636 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asterism Rhapsody // 3D Star Map &amp; System Gazetteer</title>
+  <title>Asterism Rhapsody // Command Hub</title>
+  <!-- Immediate Legacy Fog-of-War & GM Config Hash Redirect -->
+  <script>
+    (function () {
+      try {
+        if (window.location.hash && window.location.hash.indexOf('#share=') === 0) {
+          window.location.replace('starmap.html' + window.location.hash);
+        } else if (window.location.hash && window.location.hash.indexOf('#cfg=') === 0) {
+          window.location.replace('chargen.html' + window.location.hash);
+        }
+      } catch (e) {
+        // Ignore storage/navigation exceptions in restricted frames
+      }
+    })();
+  </script>
 
-  <!-- Fonts: JetBrains Mono (Telemetry Headers) & Space Grotesk (Body) -->
+  <!-- Fonts matching starmap.html -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Three.js r128 & OrbitControls (Non-module CDN for maximum browser reliability) -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#05080f',
+            panel: '#0a0f18',
+            inset: '#060a12',
+            hair: '#1e293b',
+            gold: '#f5b041',
+            cyan: '#38bdf8',
+          }
+        }
+      }
+    };
+  </script>
 
   <style>
-    :root {
-      --bg-void: #070b12;
-      --bg-panel: rgba(11, 17, 28, 0.92);
-      --bg-card: rgba(15, 23, 38, 0.94);
-      --bg-inset: rgba(7, 11, 18, 0.85);
-      --border-hair: #1e2d42;
-      --border-bright: rgba(148, 163, 184, 0.25);
-
-      --gold: #f5b041;
-      --gold-soft: rgba(245, 176, 65, 0.16);
-      --gold-border: rgba(245, 176, 65, 0.50);
-
-      --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
-      --cyan-border: rgba(56, 189, 248, 0.45);
-
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
-      --emerald-border: rgba(52, 211, 153, 0.45);
-
-      --violet: #a78bfa;
-      --violet-soft: rgba(167, 139, 250, 0.15);
-      --violet-border: rgba(167, 139, 250, 0.48);
-
-      --rose: #f472b6;
-      --rose-soft: rgba(244, 114, 182, 0.16);
-      --rose-border: rgba(244, 114, 182, 0.50);
-
-      --crimson: #f87171;
-      --crimson-soft: rgba(248, 113, 113, 0.15);
-      --crimson-border: rgba(248, 113, 113, 0.48);
-
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-
-      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-      --topbar-h: 56px;
-      --dossier-w: 448px;
+    /* Subtle NASA-punk starfield + astrometric grid backdrop */
+    body {
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 52%),
+        radial-gradient(circle at 82% 18%, rgba(245, 176, 65, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      background-position: center top;
     }
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg-void);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
+    /* Micro starfield dots layer */
+    .starfield-overlay {
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(226, 232, 240, 0.45), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(56, 189, 248, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 44% 34%, rgba(245, 176, 65, 0.45), transparent),
+        radial-gradient(1px 1px at 67% 22%, rgba(226, 232, 240, 0.35), transparent),
+        radial-gradient(1px 1px at 84% 64%, rgba(56, 189, 248, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 91% 14%, rgba(245, 176, 65, 0.35), transparent),
+        radial-gradient(1px 1px at 54% 86%, rgba(226, 232, 240, 0.3), transparent);
+      background-size: 600px 600px;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(7, 11, 18, 0.85); }
-    ::-webkit-scrollbar-thumb { background: #1e2d42; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
-
-    #app {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at 50% 48%, #0d1626 0%, #070b12 72%);
-      overflow: hidden;
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-dot {
+      animation: pulse-soft 2.2s ease-in-out infinite;
     }
 
-    /* Full-Viewport WebGL Canvas */
-    #canvas-wrap {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
+    /* Collapsible accordion chevron rotation */
+    .mod-row[data-open="true"] .mod-chev {
+      transform: rotate(180deg);
     }
-    #canvas-wrap:active { cursor: grabbing; }
-    #canvas-wrap canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      outline: none;
+    .mod-row[data-open="true"][data-audience="player"] {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .mod-row[data-open="true"][data-audience="gm"] {
+      border-color: rgba(245, 176, 65, 0.5);
+    }
+    .mod-row[data-open="true"][data-audience="shared"] {
+      border-color: rgba(52, 211, 153, 0.5);
     }
 
-    /* ===================================================================== */
-    /* SHARED TOP NAVIGATION BAR OVERLAY (nav.js)                            */
-    /* ===================================================================== */
-    #ar-topbar {
-      position: fixed !important;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
+    /* Audience-coded filter pills */
+    .filter-pill.is-active[data-filter="all"] {
+      background: rgba(226, 232, 240, 0.12);
+      border-color: rgba(226, 232, 240, 0.5);
+      color: #ffffff;
     }
-    #ar-topbar .ar-nav-inner {
-      max-width: none !important;
-    }
-    .starmap-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .search-wrap {
-      position: relative;
-      width: 210px;
-    }
-    .search-input {
-      width: 100%;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hair);
-      background: var(--bg-inset);
-      color: var(--text-main);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .search-input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245, 176, 65, 0.15);
-    }
-    .search-input::placeholder { color: var(--text-dim); }
-
-    .search-results {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      max-height: 280px;
-      overflow-y: auto;
-      background: rgba(10, 15, 26, 0.98);
-      border: 1px solid var(--gold-border);
-      border-radius: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
-      display: none;
-      z-index: 60;
-      padding: 4px;
-    }
-    .search-results.is-open { display: block; }
-    .sr-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 9px;
-      border: none;
-      border-radius: 5px;
-      background: transparent;
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .sr-item:hover { background: var(--cyan-soft); }
-    .sr-id { font-family: var(--font-mono); font-size: 10px; color: var(--gold); }
-    .sr-spec { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hair);
-      background: rgba(15, 23, 38, 0.88);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-    .btn:hover {
-      border-color: var(--cyan);
-      background: var(--cyan-soft);
-      color: #fff;
-    }
-    .btn-gold {
-      border-color: var(--gold-border);
-      background: var(--gold-soft);
-      color: #fde68a;
-    }
-    .btn-gold:hover { background: rgba(245, 176, 65, 0.28); color: #fff; }
-    .btn-cyan {
-      border-color: var(--cyan-border);
-      background: var(--cyan-soft);
+    .filter-pill.is-active[data-filter="player"] {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.65);
       color: #bae6fd;
     }
-    .btn-cyan:hover { background: rgba(56, 189, 248, 0.26); color: #fff; }
-    .btn-emerald {
-      border-color: var(--emerald-border);
-      background: var(--emerald-soft);
+    .filter-pill.is-active[data-filter="gm"] {
+      background: rgba(245, 176, 65, 0.16);
+      border-color: rgba(245, 176, 65, 0.65);
+      color: #fde68a;
+    }
+    .filter-pill.is-active[data-filter="shared"] {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.65);
       color: #a7f3d0;
-    }
-    .btn-emerald:hover { background: rgba(52, 211, 153, 0.26); color: #fff; }
-    .btn-rose {
-      border-color: var(--rose-border);
-      background: var(--rose-soft);
-      color: #fbcfe8;
-    }
-    .btn-rose:hover { background: rgba(244, 114, 182, 0.28); color: #fff; }
-    .btn-danger {
-      border-color: var(--crimson-border);
-      background: var(--crimson-soft);
-      color: #fecaca;
-    }
-    .btn-danger:hover { background: rgba(248, 113, 113, 0.28); color: #fff; }
-    .btn-sm { padding: 4px 8px; font-size: 9.5px; }
-
-    /* ===================================================================== */
-    /* BANNERS (OFFLINE FALLBACK & PLAYER VIEW)                              */
-    /* ===================================================================== */
-    .top-banner {
-      position: absolute;
-      top: var(--topbar-h);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      padding: 9px 16px;
-      background: rgba(10, 18, 32, 0.96);
-      border: 1px solid var(--cyan);
-      border-top: none;
-      border-radius: 0 0 10px 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #e0f2fe;
-      max-width: calc(100vw - 24px);
-    }
-    .top-banner.is-visible { display: flex; flex-wrap: wrap; }
-    .top-banner.is-warn {
-      border-color: var(--gold);
-      color: #fef3c7;
-    }
-    .banner-pill {
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      background: var(--cyan-soft);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-    }
-    .top-banner.is-warn .banner-pill {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    /* ===================================================================== */
-    /* LEFT FLOATING LAYER & FILTER CONSOLE                                  */
-    /* ===================================================================== */
-    .layer-console {
-      position: absolute;
-      top: calc(var(--topbar-h) + 12px);
-      left: 12px;
-      width: 256px;
-      z-index: 25;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hair);
-      border-radius: 10px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
-      transition: transform 0.22s ease;
-    }
-    .layer-console.is-collapsed .lc-body { display: none; }
-
-    .lc-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      background: rgba(15, 23, 38, 0.88);
-      border-bottom: 1px solid var(--border-hair);
-      cursor: pointer;
-    }
-    .lc-title {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-    .lc-body {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .chk-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-main);
-      cursor: pointer;
-      user-select: none;
-    }
-    .chk-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .chk-row input[type="checkbox"] {
-      accent-color: var(--cyan);
-      cursor: pointer;
-    }
-    .swatch {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .swatch-dash {
-      width: 11px;
-      height: 0;
-      border-top: 2px dashed var(--rose);
-      display: inline-block;
-    }
-    .lc-divider {
-      height: 1px;
-      background: var(--border-hair);
-      margin: 3px 0;
-    }
-    .legend-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px 10px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: var(--text-muted);
-    }
-    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
-    .lc-quick-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    /* ===================================================================== */
-    /* RIGHT COLLAPSIBLE DOSSIER SIDEBAR                                     */
-    /* ===================================================================== */
-    .dossier {
-      position: absolute;
-      top: calc(var(--topbar-h) + 12px);
-      right: 12px;
-      bottom: 12px;
-      width: var(--dossier-w);
-      max-width: calc(100vw - 24px);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-panel);
-      border: 1px solid var(--gold-border);
-      border-radius: 10px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.80);
-      transform: translateX(calc(100% + 28px));
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      overflow: hidden;
-    }
-    .dossier.is-open { transform: translateX(0); }
-
-    .dossier-header {
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid var(--border-hair);
-      background: linear-gradient(180deg, rgba(245, 176, 65, 0.11) 0%, rgba(11, 17, 28, 0) 100%);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-    .badge {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .b-id { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-border); }
-    .b-canon { background: rgba(245, 176, 65, 0.25); color: #fef08a; border: 1px solid var(--gold); }
-    .b-forked { background: var(--crimson-soft); color: #fecaca; border: 1px solid var(--crimson-border); }
-    .b-gp { background: var(--gold-soft); color: #fde68a; border: 1px solid var(--gold-border); }
-    .b-ic { background: var(--cyan-soft); color: #bae6fd; border: 1px solid var(--cyan-border); }
-    .b-fw { background: var(--emerald-soft); color: #a7f3d0; border: 1px solid var(--emerald-border); }
-    .b-fs { background: var(--violet-soft); color: #ede9fe; border: 1px solid var(--violet-border); }
-    .b-rose { background: var(--rose-soft); color: #fbcfe8; border: 1px solid var(--rose-border); }
-    .b-gen { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-
-    .dossier-title {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .dossier-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .close-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hair);
-      background: rgba(15, 23, 38, 0.85);
-      color: var(--text-muted);
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .close-btn:hover { color: #fff; border-color: var(--gold); }
-
-    .dossier-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-    .metric {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hair);
-      border-radius: 7px;
-      padding: 7px 10px;
-    }
-    .metric.wide { grid-column: 1 / -1; }
-    .metric-k {
-      font-family: var(--font-mono);
-      font-size: 8.5px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 2px;
-    }
-    .metric-v {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: #f1f5f9;
-    }
-
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .sec-title {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .panel-box {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hair);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    /* Landmark Telemetry Table */
-    .lm-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hair);
-      border-radius: 7px;
-      overflow: hidden;
-    }
-    .lm-table th {
-      text-align: left;
-      padding: 6px 8px;
-      background: rgba(15, 23, 38, 0.9);
-      color: var(--rose);
-      border-bottom: 1px solid var(--border-hair);
-      font-size: 9px;
-      text-transform: uppercase;
-    }
-    .lm-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid rgba(30, 45, 66, 0.55);
-      color: #cbd5e1;
-    }
-    .lm-table tr:last-child td { border-bottom: none; }
-
-    /* System History / Timeline Block */
-    .tl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .tl-item {
-      padding: 7px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border-hair);
-      border-left: 3px solid var(--cyan);
-      background: var(--bg-inset);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .tl-item.tl-gold { border-left-color: var(--gold); }
-    .tl-item.tl-emerald { border-left-color: var(--emerald); }
-    .tl-item.tl-crimson { border-left-color: var(--crimson); }
-    .tl-item.tl-violet { border-left-color: var(--violet); }
-    .tl-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-    }
-    .tl-ny {
-      font-weight: 700;
-      color: #fde68a;
-    }
-    .tl-cat {
-      font-size: 8.5px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(30, 41, 59, 0.85);
-      color: var(--cyan);
-      text-transform: uppercase;
-    }
-    .tl-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .tl-summary {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-    .tl-empty {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-dim);
-      font-style: italic;
-      padding: 6px 2px;
-    }
-
-    /* Blue Zone Triad Badges */
-    .triad-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .t-pill {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 4px;
-      border: 1px solid var(--border-hair);
-      color: var(--text-dim);
-      background: rgba(15, 23, 38, 0.5);
-    }
-    .t-pill.is-on {
-      border-color: var(--cyan-border);
-      background: var(--cyan-soft);
-      color: #bae6fd;
-    }
-    .t-pill.is-spark {
-      border-color: var(--gold-border);
-      background: var(--gold-soft);
-      color: #fde68a;
-    }
-
-    /* Orbital Zones & World Cards */
-    .zone-block {
-      border: 1px solid var(--border-hair);
-      border-radius: 8px;
-      background: rgba(7, 11, 18, 0.72);
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-    .zone-block:last-child { margin-bottom: 0; }
-
-    .zone-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 10px;
-      background: rgba(15, 23, 38, 0.85);
-      border-bottom: 1px solid var(--border-hair);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-    .z-red { color: var(--crimson); }
-    .z-green { color: var(--emerald); }
-    .z-blue { color: var(--cyan); }
-    .z-white { color: #cbd5e1; }
-
-    .zone-content {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .empty-zone {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-dim);
-      font-style: italic;
-      padding: 3px 2px;
-    }
-
-    .nonland-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 7px 9px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px dashed rgba(148, 163, 184, 0.22);
-    }
-    .nonland-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .nonland-name { font-size: 12px; font-weight: 600; color: #cbd5e1; }
-    .nonland-tag {
-      font-family: var(--font-mono);
-      font-size: 8.5px;
-      padding: 1.5px 5px;
-      border-radius: 4px;
-      background: rgba(30, 41, 59, 0.85);
-      color: var(--text-muted);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      text-transform: uppercase;
-    }
-    .nonland-desc { font-size: 11px; color: var(--text-dim); line-height: 1.35; }
-
-    .nested-moons {
-      margin-top: 5px;
-      padding-left: 10px;
-      border-left: 2px solid rgba(56, 189, 248, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* Expandable World Card */
-    .world-card {
-      border: 1px solid rgba(245, 176, 65, 0.34);
-      border-radius: 7px;
-      background: rgba(13, 20, 34, 0.94);
-      overflow: hidden;
-    }
-    .world-card.zb-red { border-color: rgba(248, 113, 113, 0.42); }
-    .world-card.zb-green { border-color: rgba(52, 211, 153, 0.45); }
-    .world-card.zb-blue { border-color: rgba(56, 189, 248, 0.45); }
-    .world-card.zb-white { border-color: rgba(148, 163, 184, 0.35); }
-
-    .world-card-head {
-      padding: 8px 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: background 0.12s ease;
-    }
-    .world-card-head:hover { background: rgba(30, 41, 59, 0.45); }
-
-    .world-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .world-name-input {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      color: #f8fafc;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 1px 4px;
-      margin-left: -4px;
-      width: 100%;
-      max-width: 210px;
-      outline: none;
-    }
-    .world-name-input:hover:not([readonly]) { border-color: rgba(148, 163, 184, 0.3); }
-    .world-name-input:focus:not([readonly]) { border-color: var(--gold); background: rgba(7, 11, 18, 0.85); }
-
-    .world-badges {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .w-badge {
-      font-family: var(--font-mono);
-      font-size: 8px;
-      font-weight: 700;
-      padding: 1.5px 5px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .wb-type { background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
-    .wb-tidal { background: rgba(245, 176, 65, 0.20); color: #fde68a; border: 1px solid var(--gold-border); }
-    .wb-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
-    .wb-haz { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.50); }
-    .wb-chevron { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: 2px; }
-
-    .sphere-pills {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-    }
-    .sp-pill {
-      text-align: center;
-      padding: 4px 2px;
-      border-radius: 5px;
-      background: rgba(7, 11, 18, 0.85);
-      border: 1px solid var(--border-hair);
-      font-family: var(--font-mono);
-    }
-    .sp-pill .sp-k { display: block; font-size: 8px; color: var(--text-muted); }
-    .sp-pill .sp-v { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
-    .sp-pill.sev-ok { border-color: rgba(52, 211, 153, 0.48); background: rgba(52, 211, 153, 0.10); }
-    .sp-pill.sev-ok .sp-v { color: #6ee7b7; }
-    .sp-pill.sev-warn { border-color: rgba(245, 176, 65, 0.48); background: rgba(245, 176, 65, 0.10); }
-    .sp-pill.sev-warn .sp-v { color: #fde68a; }
-    .sp-pill.sev-haz { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.12); }
-    .sp-pill.sev-haz .sp-v { color: #fca5a5; }
-    .sp-pill.sev-locked { opacity: 0.52; border-style: dashed; }
-    .sp-pill.sev-locked .sp-v { color: var(--text-dim); font-size: 10px; }
-
-    .world-card-details {
-      display: none;
-      padding: 9px 10px 10px;
-      border-top: 1px solid var(--border-hair);
-      background: rgba(7, 11, 18, 0.75);
-      font-size: 11px;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-    .world-card.is-expanded .world-card-details { display: block; }
-
-    .hook-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 8px;
-    }
-    .hook-row {
-      padding: 5px 8px;
-      border-radius: 5px;
-      border-left: 3px solid var(--border-hair);
-      background: rgba(15, 23, 38, 0.45);
-      font-size: 11px;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-    .hook-row.sev-ok {
-      border-left-color: #10b981;
-      background: rgba(16, 185, 129, 0.04);
-    }
-    .hook-row.sev-warn {
-      border-left-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.09);
-    }
-    .hook-row.sev-haz {
-      border-left-color: #ef4444;
-      background: rgba(239, 68, 68, 0.11);
-    }
-    .hook-row strong {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: #f8fafc;
-      margin-right: 5px;
-    }
-    .hook-row.sev-ok strong { color: #6ee7b7; }
-    .hook-row.sev-warn strong { color: #fcd34d; }
-    .hook-row.sev-haz strong { color: #fca5a5; }
-    .hook-pill {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 8px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 1px 5px;
-      border-radius: 3px;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-    .hook-pill.hp-warn {
-      background: rgba(245, 158, 11, 0.22);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      color: #fcd34d;
-    }
-    .hook-pill.hp-haz {
-      background: rgba(239, 68, 68, 0.24);
-      border: 1px solid rgba(239, 68, 68, 0.58);
-      color: #fca5a5;
-    }
-    .hook-row.sev-warn .warn-text {
-      color: #fcd34d;
-      font-weight: 500;
-    }
-    .hook-row.sev-haz .warn-text {
-      color: #fca5a5;
-      font-weight: 500;
-    }
-    .world-note-line {
-      font-size: 11px;
-      color: #93c5fd;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 5px;
-      padding: 5px 7px;
-      margin-bottom: 8px;
-    }
-    .world-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    /* Add Custom World Form */
-    .add-world-box {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 7px;
-      border: 1px dashed var(--cyan-border);
-      background: rgba(56, 189, 248, 0.05);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .add-world-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .form-select, .form-input {
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hair);
-      background: var(--bg-inset);
-      color: var(--text-main);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      outline: none;
-    }
-    .form-select:focus, .form-input:focus { border-color: var(--cyan); }
-    .tidal-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: #fde68a;
-      cursor: pointer;
-    }
-
-    .gm-notes {
-      width: 100%;
-      min-height: 78px;
-      resize: vertical;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border-hair);
-      background: var(--bg-inset);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      line-height: 1.45;
-      outline: none;
-    }
-    .gm-notes:focus { border-color: var(--cyan); }
-
-    .share-bar { display: flex; gap: 6px; align-items: center; }
-
-    /* Jump Links */
-    .neighbors-list { display: flex; flex-direction: column; gap: 6px; }
-    .nb-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border-hair);
-      background: rgba(15, 23, 38, 0.80);
-      color: var(--text-main);
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.13s ease;
-    }
-    .nb-btn:hover {
-      border-color: var(--cyan);
-      background: var(--cyan-soft);
-      transform: translateX(2px);
-    }
-    .nb-btn.is-longburn {
-      border-style: dashed;
-      border-color: var(--violet-border);
-      background: rgba(167, 139, 250, 0.08);
-    }
-    .nb-name { font-size: 12.5px; font-weight: 600; color: #f8fafc; }
-    .nb-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
-    .nb-right { text-align: right; font-family: var(--font-mono); }
-    .nb-dist { font-size: 12px; font-weight: 700; color: var(--cyan); }
-    .nb-time { font-size: 9.5px; color: var(--gold); margin-top: 2px; }
-
-    /* Hover Tooltip */
-    #tooltip {
-      position: fixed;
-      pointer-events: none;
-      z-index: 55;
-      display: none;
-      background: rgba(7, 11, 18, 0.96);
-      border: 1px solid var(--gold);
-      border-radius: 7px;
-      padding: 8px 11px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
-      max-width: 270px;
-    }
-    #tooltip.is-visible { display: block; }
-    .tt-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-    .tt-id { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--gold); }
-    .tt-name { font-size: 13.5px; font-weight: 700; color: #fff; }
-    .tt-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-
-    /* Custom Modal (Replaces alert/confirm) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(5, 8, 15, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.is-open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #0d1422;
-      border: 1px solid var(--crimson-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-    }
-    .modal-title {
-      margin: 0 0 8px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: #fecaca;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .modal-text {
-      margin: 0 0 16px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-muted);
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      z-index: 70;
-      opacity: 0;
-      pointer-events: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: rgba(10, 18, 32, 0.96);
-      border: 1px solid var(--gold);
-      color: #fef3c7;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
-      transition: all 0.22s ease;
-    }
-    #toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 1080px) {
-      .search-wrap { width: 165px; }
-    }
-    @media (max-width: 760px) {
-      .gm-only-btn { display: none; }
-      .layer-console { width: 220px; }
-      .dossier {
-        top: auto;
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
-        width: auto;
-        height: 64%;
-        transform: translateY(calc(100% + 24px));
-      }
-      .dossier.is-open { transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <div id="app">
-    <!-- 3D WebGL Viewport -->
-    <div id="canvas-wrap"></div>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-gold/30 selection:text-amber-100 relative overflow-x-hidden">
+  <!-- Subtle Starfield Layer -->
+  <div class="starfield-overlay fixed inset-0 pointer-events-none z-0" aria-hidden="true"></div>
 
-    <!-- Shared Top Navigation Bar (nav.js) -->
-    <div id="asterism-nav" data-subtitle="3D STAR MAP // GAZETTEER" data-status-id="cluster-counter">
-      <div class="starmap-tools">
-        <div class="search-wrap">
-          <input type="text" id="search-input" class="search-input" placeholder="Search star, ID, or M42..." autocomplete="off" />
-          <div class="search-results" id="search-results"></div>
+  <!-- ===================================================================== -->
+  <!-- SHARED TOP NAVIGATION BAR (nav.js)                                    -->
+  <!-- ===================================================================== -->
+  <div id="asterism-nav" data-subtitle="DJINN CLUSTER // CEPHEUS 2D6"></div>
+  <script src="nav.js"></script>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 sm:pt-12 sm:pb-20 space-y-10">
+
+    <!-- COMPACT HERO SECTION -->
+    <section class="rounded-xl border border-hair bg-panel/85 backdrop-blur-md p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan via-gold to-emerald-400 opacity-85"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-[0.12em] uppercase text-gold mb-3">
+            <span class="w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#f5b041]"></span>
+            <span>ASC SUBSTRATE TERMINAL // DJINN CLUSTER [0.0, 0.0, 0.0] // RULE ONE COMPLIANT</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-[1.12] mb-3">
+            Asterism Rhapsody Command Hub
+          </h1>
+
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Hard sci-fi NASA-punk tabletop suite on the open <strong class="text-slate-100">Cepheus Engine 2d6</strong> chassis—where machines can think, but only humans can act. Zero-server tools with local auto-save and portable <code class="font-mono text-cyan">.tvg</code> exports.
+          </p>
         </div>
-        <button type="button" class="btn gm-only-btn" id="btn-export-campaign" title="Export Local GM Campaign Overlay (.tvg)">Export .tvg</button>
-        <button type="button" class="btn gm-only-btn" id="btn-import-campaign" title="Import Local GM Campaign Overlay (.tvg / .json)">Import .tvg</button>
-        <button type="button" class="btn btn-danger gm-only-btn" id="btn-reset-campaign" title="Reset Local GM Campaign">Reset</button>
-        <input type="file" id="file-import-campaign" accept=".tvg,.json,application/json" style="display:none" />
-        <button type="button" class="btn btn-gold" id="btn-reset-view">Reset View</button>
-      </div>
-    </div>
-    <script src="nav.js"></script>
 
-    <!-- Offline Fallback Banner (Shown if fetch('./data/cluster-data.tvg/.json') fails) -->
-    <div id="offline-banner" class="top-banner is-warn">
-      <span class="banner-pill">OFFLINE MODE</span>
-      <span>Could not fetch <code>./data/cluster-data.tvg</code> (likely opened via <code>file://</code>).</span>
-      <button type="button" class="btn btn-gold btn-sm" id="btn-load-disk">Load cluster-data.tvg from Disk</button>
-      <input type="file" id="file-load-cluster" accept=".tvg,.json,application/json" style="display:none" />
-    </div>
-
-    <!-- Player Fog-of-War Banner (Shown when loaded with #share=...) -->
-    <div id="player-banner" class="top-banner">
-      <span class="banner-pill" id="pb-tier-pill">PLAYER VIEW (TIER 0)</span>
-      <span id="pb-desc">Read-Only Fog-of-War Telemetry</span>
-      <button type="button" class="btn btn-cyan btn-sm" id="btn-exit-player">Return to GM Mode</button>
-    </div>
-
-    <!-- Left Floating Layer & Region Toggle Console -->
-    <aside class="layer-console" id="layer-console" aria-label="Map Layers">
-      <div class="lc-head" id="lc-toggle">
-        <span class="lc-title">Map Layers &amp; Regions</span>
-        <span id="lc-chev" style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">&#9662;</span>
-      </div>
-      <div class="lc-body">
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-gp" checked /><span class="swatch" style="background:#f5b041"></span>Golden Path</span>
-          <span style="color:var(--text-dim)" id="cnt-gp">18</span>
-        </label>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-ic" checked /><span class="swatch" style="background:#38bdf8"></span>Inner Core</span>
-          <span style="color:var(--text-dim)" id="cnt-ic">15</span>
-        </label>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-fw" checked /><span class="swatch" style="background:#34d399"></span>First Wilderness</span>
-          <span style="color:var(--text-dim)" id="cnt-fw">45</span>
-        </label>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-fs" checked /><span class="swatch" style="background:#a78bfa"></span>Far Shroud</span>
-          <span style="color:var(--text-dim)" id="cnt-fs">22</span>
-        </label>
-        <div class="lc-divider"></div>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-orion" checked /><span class="swatch" style="background:#f472b6;box-shadow:0 0 6px #f472b6"></span>Orion Nebula (M42)</span>
-          <span style="color:var(--text-dim);font-size:9px;">60 ly</span>
-        </label>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-sightline" checked /><span class="swatch-dash"></span>Sol &harr; Orion Axis</span>
-        </label>
-        <div class="lc-divider"></div>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-links" checked />Jump Links (&le;5.0 ly)</span>
-        </label>
-        <label class="chk-row">
-          <span class="chk-left"><input type="checkbox" id="chk-labels" checked />Star Labels</span>
-        </label>
-        <div class="lc-divider"></div>
-        <div class="legend-grid">
-          <span class="legend-item"><span class="swatch" style="background:#9bb8ff"></span>B/A</span>
-          <span class="legend-item"><span class="swatch" style="background:#fff3c4"></span>F</span>
-          <span class="legend-item"><span class="swatch" style="background:#ffd56b"></span>G</span>
-          <span class="legend-item"><span class="swatch" style="background:#ff9e44"></span>K</span>
-          <span class="legend-item"><span class="swatch" style="background:#ff5e4d"></span>M</span>
-          <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>PSR</span>
-        </div>
-        <div class="lc-quick-row">
-          <button type="button" class="btn btn-rose btn-sm" id="btn-focus-orion" style="flex:1;">Inspect M42</button>
-          <button type="button" class="btn btn-gold btn-sm" id="btn-focus-djinn" style="flex:1;">The Djinn</button>
+        <!-- Focused Quick-Start Actions (1 per Audience: Player / GM / Shared) -->
+        <div class="flex flex-wrap lg:flex-col gap-2 shrink-0 lg:w-56">
+          <a href="chargen.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-100 font-mono text-xs font-bold tracking-wide hover:bg-cyan/25 hover:text-white transition-all">
+            <span>Character Creator</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="starmap.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-gold text-void font-mono text-xs font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(245,176,65,0.24)]">
+            <span>3D Star Map</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="session.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-xs font-bold tracking-wide hover:bg-emerald-500/25 hover:text-white transition-all">
+            <span>Live Session Bridge</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
       </div>
-    </aside>
 
-    <!-- Right Collapsible System Dossier Sidebar -->
-    <aside class="dossier" id="dossier" aria-label="System Dossier">
-      <div class="dossier-header">
+      <!-- Dynamically populated local browser storage pills -->
+      <div id="local-pills-bar" class="hidden mt-5 pt-4 border-t border-hair/80 flex flex-wrap items-center gap-2">
+        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mr-1">LOCAL DATA:</span>
+
+        <a id="local-roster-pill" href="chargen.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan pulse-dot"></span>
+          <span id="local-roster-text"></span>
+        </a>
+
+        <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan pulse-dot"></span>
+          <span id="local-lore-text"></span>
+        </a>
+
+        <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
+          <span id="local-campaign-text"></span>
+        </a>
+
+        <a id="local-colonies-pill" href="colonies.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
+          <span id="local-colonies-text"></span>
+        </a>
+
+        <a id="local-timeline-pill" href="timeline.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
+          <span id="local-timeline-text"></span>
+        </a>
+
+        <a id="local-phenotypes-pill" href="phenotypes.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
+          <span id="local-phenotypes-text"></span>
+        </a>
+
+        <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="local-fleet-text"></span>
+        </a>
+
+        <a id="local-session-pill" href="session.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="local-session-text"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ORDERED COLLAPSIBLE MODULE DIRECTORY (01 – 09)                      -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="ecosystem-heading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="badge-row" id="d-badges"></div>
-          <h2 class="dossier-title" id="d-name">&mdash;</h2>
-          <div class="dossier-sub" id="d-role">&mdash;</div>
+          <h2 id="ecosystem-heading" class="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-gold">
+            // ECOSYSTEM DIRECTORY (01&ndash;09)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Color-coded by table role &mdash; <span class="text-cyan font-mono">Cyan</span> for Players, <span class="text-gold font-mono">Gold</span> for GM Worldbuilding, and <span class="text-emerald-300 font-mono">Emerald</span> for Shared Table tools.
+          </p>
         </div>
-        <button type="button" class="close-btn" id="btn-close-dossier" title="Close Dossier">&times;</button>
-      </div>
-      <div class="dossier-body" id="d-body"></div>
-    </aside>
 
-    <!-- Hover Tooltip -->
-    <div id="tooltip">
-      <div class="tt-top">
-        <span class="tt-id" id="tt-id"></span>
-        <span class="tt-name" id="tt-name"></span>
+        <!-- Expand / Collapse All Controls -->
+        <div class="flex items-center gap-1.5 font-mono text-[11px]">
+          <button type="button" id="btn-expand-all" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors">
+            Expand All
+          </button>
+          <button type="button" id="btn-collapse-all" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-gold text-slate-300 hover:text-amber-200 transition-colors">
+            Collapse All
+          </button>
+        </div>
       </div>
-      <div class="tt-sub" id="tt-sub"></div>
-    </div>
 
-    <!-- Custom Confirmation Modal (No native confirm()) -->
-    <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
-      <div class="modal-card">
-        <h3 id="reset-modal-title" class="modal-title">Reset Local GM Campaign?</h3>
-        <p class="modal-text">
-          This will clear all locally generated frontier systems, forked Golden Path overrides, and GM campaign notes from your browser. Master Canon systems from <code>cluster-data.tvg</code> will remain intact.
+      <!-- Audience Filter Pills (Doubles as Color Key) -->
+      <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]" role="tablist" aria-label="Filter modules by audience">
+        <button type="button" class="filter-pill is-active inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="all">
+          <span>All Modules (9)</span>
+        </button>
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-sky-200 transition-colors" data-filter="player">
+          <span class="w-2 h-2 rounded-full bg-cyan"></span>
+          <span>Player Tools (3)</span>
+        </button>
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-amber-200 transition-colors" data-filter="gm">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          <span>GM Worldbuilding (4)</span>
+        </button>
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-emerald-200 transition-colors" data-filter="shared">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Shared Table (2)</span>
+        </button>
+      </div>
+
+      <!-- Ordered List Container (Rendered by JS for clean accordion + filtering) -->
+      <ol id="module-directory" class="space-y-2.5"></ol>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 border-t border-hair bg-void/90">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="space-y-1">
+        <p class="font-mono text-slate-300">
+          Zero-server architecture &mdash; all GM campaigns, colonies, ecosystems, and character sheets save locally in your browser with portable <code class="text-cyan">.tvg</code> export.
         </p>
-        <div class="modal-actions">
-          <button type="button" class="btn" id="btn-cancel-reset">Cancel</button>
-          <button type="button" class="btn btn-danger" id="btn-confirm-reset">Yes, Reset Campaign</button>
-        </div>
+        <p class="text-slate-500">
+          Compatible with the Cepheus Engine 2d6 system (OGL 1.0a). Asterism Rhapsody setting, names, and lore are Product Identity.
+        </p>
+      </div>
+      <div class="font-mono text-[11px] text-slate-500 shrink-0">
+        ARC-HUB // v1.6
       </div>
     </div>
+  </footer>
 
-    <!-- Toast Notification -->
-    <div id="toast"></div>
-  </div>
-
+  <!-- ===================================================================== -->
+  <!-- DIRECTORY RENDERER + LOCAL STORAGE DETECTORS                          -->
+  <!-- ===================================================================== -->
   <script>
     (function () {
       "use strict";
 
-      // =======================================================================
-      // 1. CONSTANTS, STATE & STORAGE KEYS
-      // =======================================================================
-      const STORAGE_KEY_V2 = "asterism_rhapsody_campaign_v2";
-      const STORAGE_KEY_V1 = "asterism_rhapsody_djinn_v1";
-      const TIMELINE_DRAFT_KEY = "asterism_rhapsody_timeline_draft_v1";
+      // Audience Mapping:
+      //   player (Cyan)    -> Characters, Field Manual, Lore Archive
+      //   gm     (Gold)    -> 3D Star Map, Colony Builder, Master Timeline, Phenotypes
+      //   shared (Emerald) -> Ships & Transit, Live Session Bridge
+      const MODULES = [
+        {
+          num: "01",
+          audience: "gm",
+          audienceLabel: "GM",
+          tag: "CARTOGRAPHY",
+          version: "v2",
+          title: "3D Star Map & World Gazetteer",
+          href: "starmap.html",
+          tagline: "Interactive WebGL map of the 100-system Djinn Cluster & 5-'Sphere planetary generator.",
+          description: "Explore The Djinn singularity, the 225° Golden Path horseshoe, Inner Core, First Wilderness, and Far Shroud. Generate zone-adjusted 5-'Sphere Cascades for landable worlds and moons, inspect per-system historical timelines, and copy Tier 0/1/2 Fog-of-War player links.",
+          highlights: ["WebGL 3D orbital camera & search", "5-'Sphere Cascade (LIT/MAG/ATM/HYD/BIO)", "System History panel synced with Timeline", "Fog-of-War #share= links & .tvg backup"]
+        },
+        {
+          num: "02",
+          audience: "player",
+          audienceLabel: "PLAYER",
+          tag: "PERSONNEL",
+          version: "v1",
+          title: "Lifepath Character Creator",
+          href: "chargen.html",
+          tagline: "4-year Cepheus 2d6 career lifepath, Origin World scanner, Outfitting Store & foldable PDF.",
+          description: "Build crews across 4 playable Heritages (Spireborn, Colonist, Void Marine, Voidborn), the 0–3 ARK Index, and 6 careers with relativistic drift tracking. Includes Origin World 5-'Sphere scanning, local roster saves, GM #cfg= invite links, and 8.5\" × 11\" landscape foldable booklet PDF export.",
+          highlights: ["Standard Array or classic 2d6 stats", "6 careers with Mishaps & Mustering Out", "Outfitting Store & custom gear", "Foldable booklet PDF & .tvg dossier export"]
+        },
+        {
+          num: "03",
+          audience: "player",
+          audienceLabel: "PLAYER",
+          tag: "REFERENCE",
+          version: "v1",
+          title: "Online Field Manual",
+          href: "rules.html",
+          tagline: "Modular 7-chapter SRD-Lite, 35-skill filter, 4-root Lexicon & Transit Klaxon roller.",
+          description: "Quick-lookup rules covering core 2d6 checks, Rule One Simulated Sentience diagnostic loops, flexible combat and High-G hazards, astrodynamics, an interactive Sub-Light Transit Klaxon roller, a filterable 35-skill roster, and the searchable Greek/Scandinavian/Korean/Russian lexicon.",
+          highlights: ["Global cross-chapter search bar", "Interactive 0.5c Klaxon crisis roller", "Filterable 35-skill roster with [C]/[A]/[S] tags", "Exports modular data/rules/ .zip bundle"]
+        },
+        {
+          num: "04",
+          audience: "shared",
+          audienceLabel: "SHARED",
+          tag: "ASTROGATION",
+          version: "v1",
+          title: "Ship Registry & Transit Calculator",
+          href: "ships.html",
+          tagline: "Signature hull compendium, 0.5c multi-hop router, Zone burn planner & Ship Builder.",
+          description: "Browse pre-statted NASA-punk hulls (ASC-SKIM, Vane-Runner, Outrider, Logistics Clan Carrier Spine, Cairn Seed-Carrier), plot multi-hop 0.5c relativistic crossings across the 100-system cluster, calculate in-system flip-and-burn times, and forge custom hulls and modular payloads.",
+          highlights: ["Shortest-path ≤ 5.00 ly multi-hop router", "Relativistic ship vs. calendar drift & Bulkot count", "In-system Red/Green/Blue/White burn planner", "Custom Ship Builder & Module Forge (.tvg)"]
+        },
+        {
+          num: "05",
+          audience: "player",
+          audienceLabel: "PLAYER",
+          tag: "SETTING CODEX",
+          version: "v1",
+          title: "Lore Archive & Modular Codex",
+          href: "lore.html",
+          tagline: "Canon setting background with in-browser authoring and modular .md / .tvg support.",
+          description: "Read the core lore of the Djinn Cluster—ARK-Alpha Ideological Axes, Hydrostatic Voidborn and Nephilim biology, Rule One, the Blue Zone economy, and in-universe slang. Author new entries in-browser or drop .md and .tvg files into data/lore/.",
+          highlights: ["6 pre-loaded canon lore dossiers", "Renders both Markdown (.md) & structured .tvg", "In-browser entry editor & tag search", "One-click data/lore/ .zip exporter"]
+        },
+        {
+          num: "06",
+          audience: "shared",
+          audienceLabel: "SHARED",
+          tag: "LIVE TABLE",
+          version: "v1",
+          title: "Live Session Tracker & GM Bridge",
+          href: "session.html",
+          tagline: "Screen-shareable Zoom/Meet cockpit for crew vitals, Suit O₂, ship telemetry & initiative.",
+          description: "Load player .tvg dossiers onto one live bridge dashboard. Track STR/DEX/END wound pools with automatic armor/AP mitigation, Suit O₂ timers, radiation ticks, ship Hull/Burn-Days/Bulkot, and combat initiative—with one-click Broadcast View to hide private GM notes.",
+          highlights: ["One-click Zoom / Google Meet Broadcast View", "Automated Cepheus armor & wound-pool math", "Quick-add Blackflag, Nephilim & ODF contacts", "Syncs from local Crew Roster & Custom Fleet"]
+        },
+        {
+          num: "07",
+          audience: "gm",
+          audienceLabel: "GM",
+          tag: "POLITY SIM",
+          version: "v1",
+          title: "Nation & Colony Builder",
+          href: "colonies.html",
+          tagline: "Press-your-luck Smena turn engine, SCOPE TL 7–12 upgrades & 0.5c Osvoy expeditions.",
+          description: "Simulate the Golden Path Spires and Periphery colonies from Zakrep to Campaign Present. Run 5-phase press-your-luck Smena turns with Synergy Chains, upgrade SCOPE modular tech levels with TL 11 ARK branches, and launch financed Osvoy Seed-Ships that emit events straight to the Master Timeline.",
+          highlights: ["Chronological turn queue across all 9 Spires", "8 Colony Skills with Synergy Chains & Mishaps", "4 Ustav charters & exact 0.5c Founding NY math", "Auto-emits events to Timeline & exports .tvg/.md"]
+        },
+        {
+          num: "08",
+          audience: "gm",
+          audienceLabel: "GM",
+          tag: "CHRONOLOGY",
+          version: "v1",
+          title: "Master Cluster Timeline",
+          href: "timeline.html",
+          tagline: "Unified NY Calendar chronicle from -27 NY to Present with interactive NY scrubber.",
+          description: "Collects every Spirefall, Zakrep milestone, Smena, Mishap, SCOPE breakthrough, and Osvoy launch across the cluster into one filterable timeline. Previews live drafts from colonies.html, feeds per-system history to starmap.html, and supports manual GM lore authoring.",
+          highlights: ["Interactive NY scrubber anchored on 0 NY", "Filter by System, Polity, Era & 11 categories", "Spine View & compact Ledger Table View", "Promotes drafts to Master Canon timeline-data.tvg"]
+        },
+        {
+          num: "09",
+          audience: "gm",
+          audienceLabel: "GM",
+          tag: "XENOBIOLOGY",
+          version: "v1",
+          title: "Phenotype & Ecosystem Studio",
+          href: "phenotypes.html",
+          tagline: "Drop any charted world to design native Cepheus 2d6 creatures & 4-species trophic webs.",
+          description: "Select any landable world or moon from cluster-data.tvg or your local Star Map campaign to apply the 5-'Sphere Ecological Gate. Pair Ecological Niches with Primary and Secondary Body Plans to generate ready-to-run Cepheus 2d6 Xeno-Dossiers and colony quarantine hooks.",
+          highlights: ["5-'Sphere BIO & medium ecological gate", "6 Niches × 6 Primary × 6 Secondary body plans", "One-click 4-species trophic web generator", "Saves per-world rosters & exports .tvg / .md"]
+        }
+      ];
 
-      let clusterMeta = null;
-      let masterSystems = [];
-      const systemById = new Map();
-      let uniqueLinks = [];
-      let timelineEvents = [];
-      let singEntity = null;
-      let orionEntity = null;
-      let solVectorEntity = null;
-
-      // Local GM Overlay: { version: 2, generated: {}, forkedCanon: {}, notes: {} }
-      let gmOverlay = { version: 2, generated: {}, forkedCanon: {}, notes: {} };
-
-      // UI & Selection State
-      let selectedEntity = null;
-      let playerShareState = null; // { sysId, tier, data }
-      const expandedWorlds = new Set();
-
-      const layerFlags = {
-        GP: true,
-        IC: true,
-        FW: true,
-        FS: true,
-        orion: true,
-        sightline: true,
-        links: true,
-        labels: true
+      const AUDIENCE_STYLES = {
+        player: {
+          num: "text-cyan border-cyan/45 bg-cyan/10",
+          badge: "text-sky-200 border-cyan/40 bg-cyan/10",
+          btn: "border-cyan/50 bg-cyan/15 text-sky-100 hover:bg-cyan/25 hover:text-white",
+          accentText: "text-cyan",
+          bar: "bg-cyan"
+        },
+        gm: {
+          num: "text-amber-200 border-gold/45 bg-gold/10",
+          badge: "text-amber-200 border-gold/40 bg-gold/10",
+          btn: "border-gold/50 bg-gold/15 text-amber-100 hover:bg-gold/25 hover:text-white",
+          accentText: "text-gold",
+          bar: "bg-gold"
+        },
+        shared: {
+          num: "text-emerald-300 border-emerald-400/45 bg-emerald-500/10",
+          badge: "text-emerald-200 border-emerald-400/40 bg-emerald-500/10",
+          btn: "border-emerald-400/50 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25 hover:text-white",
+          accentText: "text-emerald-300",
+          bar: "bg-emerald-400"
+        }
       };
 
-      // Sync --topbar-h dynamically with nav.js height
-      function syncTopbarHeight() {
-        const bar = document.getElementById("ar-topbar");
-        if (bar) {
-          document.documentElement.style.setProperty("--topbar-h", bar.offsetHeight + "px");
-        }
-      }
-      if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(syncTopbarHeight);
-        const attachRO = () => {
-          const bar = document.getElementById("ar-topbar");
-          if (bar) { ro.observe(bar); syncTopbarHeight(); }
-        };
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachRO);
-        else attachRO();
-      }
+      let activeFilter = "all";
+      const openState = new Set();
 
-      // =======================================================================
-      // 2. UTILITY & ASTROMETRIC HELPERS
-      // =======================================================================
-      const d6 = () => Math.floor(Math.random() * 6) + 1;
-      const roll2d6 = () => d6() + d6();
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const uid = () => "w_" + Math.random().toString(36).slice(2, 9);
-      const dist3D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-      const fmtCoord = (n) => (n >= 0 ? "+" : "") + Number(n).toFixed(1);
-      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      function renderDirectory() {
+        const list = document.getElementById("module-directory");
+        const visible = MODULES.filter((m) => activeFilter === "all" || m.audience === activeFilter);
 
-      async function fetchTvgOrJson(basePath) {
-        for (const ext of [".tvg", ".json"]) {
-          try {
-            const res = await fetch(basePath + ext);
-            if (!res.ok) continue;
-            const text = await res.text();
-            if (!text || text.trim().startsWith("<!DOCTYPE")) continue;
-            return { data: JSON.parse(text), ext };
-          } catch { /* try fallback extension */ }
-        }
-        return null;
-      }
+        list.innerHTML = visible.map((m) => {
+          const st = AUDIENCE_STYLES[m.audience] || AUDIENCE_STYLES.player;
+          const isOpen = openState.has(m.num);
+          return `
+            <li class="mod-row relative rounded-xl border border-hair bg-panel/90 backdrop-blur-sm transition-colors overflow-hidden" data-num="${m.num}" data-audience="${m.audience}" data-open="${isOpen}">
+              <!-- Subtle Left Audience Rail -->
+              <span class="absolute left-0 top-0 bottom-0 w-1 ${st.bar} opacity-75" aria-hidden="true"></span>
 
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("is-visible");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2800);
-      }
+              <div class="flex items-center justify-between gap-3 pl-5 pr-4 py-3.5 sm:pl-6 sm:pr-5 cursor-pointer hover:bg-white/[0.02] transition-colors" data-toggle-row="${m.num}">
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                  <!-- Ordered Number Badge -->
+                  <span class="font-mono text-xs font-bold w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${st.num}">
+                    ${m.num}
+                  </span>
 
-      function getSpectralColorHex(spectral) {
-        if (!spectral) return "#ffffff";
-        if (spectral.startsWith("PSR")) return "#a78bfa";
-        const c = spectral.trim().charAt(0).toUpperCase();
-        switch (c) {
-          case "O":
-          case "B": return "#9bb8ff";
-          case "A": return "#e2ecff";
-          case "F": return "#fff3c4";
-          case "G": return "#ffd56b";
-          case "K": return "#ff9e44";
-          case "M": return "#ff5e4d";
-          default:  return "#ffffff";
-        }
-      }
+                  <!-- Title + Audience Pill + Domain Tag + One-Line Summary -->
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 class="text-sm sm:text-base font-bold text-white leading-snug">
+                        ${m.title}
+                      </h3>
+                      <span class="font-mono text-[9.5px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded border ${st.badge}">
+                        ${m.audienceLabel}
+                      </span>
+                      <span class="font-mono text-[10px] tracking-wider uppercase text-slate-400 hidden sm:inline">
+                        ${m.tag}
+                      </span>
+                      <span class="font-mono text-[9.5px] text-slate-500 hidden md:inline">
+                        &middot; ${m.version}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate mt-0.5">
+                      ${m.tagline}
+                    </p>
+                  </div>
+                </div>
 
-      function estimateHeliopause(spectral) {
-        if (!spectral) return "~16.6 lh";
-        if (spectral.startsWith("PSR")) return "~45+ lh [Irradiated]";
-        const c = spectral.trim().charAt(0).toUpperCase();
-        switch (c) {
-          case "O":
-          case "B":
-          case "A": return "~34 lh";
-          case "F": return "~26 lh";
-          case "G": return "~16.6 lh";
-          case "K": return "~10 lh";
-          case "M": return "~4 lh";
-          default:  return "~16.6 lh";
-        }
-      }
+                <!-- Right Controls: Expand Chevron + Direct Launch -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    class="w-8 h-8 rounded-lg border border-hair bg-inset/80 flex items-center justify-center text-slate-400 hover:text-white hover:border-slate-500 transition-colors"
+                    aria-expanded="${isOpen}"
+                    aria-label="Toggle description for ${m.title}"
+                    data-toggle-btn="${m.num}"
+                  >
+                    <svg class="mod-chev w-4 h-4 transition-transform duration-200 ${isOpen ? st.accentText : ""}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                  <a
+                    href="${m.href}"
+                    class="px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold transition-colors whitespace-nowrap ${st.btn}"
+                    onclick="event.stopPropagation()"
+                  >
+                    Open &rarr;
+                  </a>
+                </div>
+              </div>
 
-      function normalizeZones(zones) {
-        const out = { red: [], green: [], blue: [], white: [] };
-        if (!zones || typeof zones !== "object") return out;
-        ["red", "green", "blue", "white"].forEach((zk) => {
-          const arr = Array.isArray(zones[zk]) ? zones[zk] : [];
-          out[zk] = arr.map((item) => {
-            const copy = Object.assign({}, item);
-            if (!copy.id) copy.id = uid();
-            copy.zone = zk;
-            if (Array.isArray(copy.moons)) {
-              copy.moons = copy.moons.map((m) => {
-                const mc = Object.assign({}, m);
-                if (!mc.id) mc.id = uid();
-                mc.zone = zk;
-                mc.landable = true;
-                return mc;
-              });
-            }
-            return copy;
+              <!-- Collapsible Description Panel -->
+              <div class="${isOpen ? "" : "hidden"} border-t border-hair/80 bg-inset/75 pl-5 pr-4 py-4 sm:pl-16 sm:pr-5 space-y-3">
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  ${m.description}
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px] text-slate-400">
+                  ${m.highlights.map((h) => `
+                    <div class="flex items-start gap-2">
+                      <span class="${st.accentText} shrink-0">&rsaquo;</span>
+                      <span>${h}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </li>
+          `;
+        }).join("");
+
+        list.querySelectorAll("[data-toggle-row]").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("a")) return;
+            const num = row.dataset.toggleRow;
+            if (openState.has(num)) openState.delete(num);
+            else openState.add(num);
+            renderDirectory();
           });
         });
-        return out;
       }
 
-      // =======================================================================
-      // 3. LOCAL GM OVERLAY & SHARED TIMELINE LOADER
-      // =======================================================================
-      async function loadTimelineEvents() {
-        const merged = new Map();
-        const canonRes = await fetchTvgOrJson("./data/timeline-data");
-        if (canonRes && canonRes.data) {
-          const list = Array.isArray(canonRes.data) ? canonRes.data : (Array.isArray(canonRes.data.events) ? canonRes.data.events : []);
-          list.forEach((ev) => {
-            if (ev && ev.id) merged.set(ev.id, ev);
-          });
+      // Filter pills
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-pill").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === activeFilter));
+          renderDirectory();
+        });
+      });
+
+      // Expand / Collapse All
+      document.getElementById("btn-expand-all").addEventListener("click", () => {
+        MODULES.forEach((m) => {
+          if (activeFilter === "all" || m.audience === activeFilter) openState.add(m.num);
+        });
+        renderDirectory();
+      });
+
+      document.getElementById("btn-collapse-all").addEventListener("click", () => {
+        openState.clear();
+        renderDirectory();
+      });
+
+      renderDirectory();
+
+      // =====================================================================
+      // LOCAL STORAGE DETECTORS (ALL 8 HUB STORES — AUDIENCE COLOR-CODED)
+      // =====================================================================
+      function showPill(pillId, textId, label) {
+        const bar = document.getElementById("local-pills-bar");
+        const pill = document.getElementById(pillId);
+        const txt = document.getElementById(textId);
+        if (bar) bar.classList.remove("hidden");
+        if (pill && txt) {
+          txt.textContent = label;
+          pill.classList.remove("hidden");
         }
-        try {
-          const rawDraft = localStorage.getItem(TIMELINE_DRAFT_KEY);
-          if (rawDraft) {
-            const parsed = JSON.parse(rawDraft);
-            const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.events) ? parsed.events : []);
-            list.forEach((ev) => {
-              if (ev && ev.id) merged.set(ev.id, ev);
-            });
-          }
-        } catch { /* ignore */ }
-        timelineEvents = Array.from(merged.values()).sort((a, b) => (Number(a.ny) || 0) - (Number(b.ny) || 0));
       }
 
-      function loadGMOverlay() {
-        try {
-          const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
-          if (rawV2) {
-            const parsed = JSON.parse(rawV2);
-            if (parsed && typeof parsed === "object") {
-              gmOverlay = {
-                version: 2,
-                generated: parsed.generated && typeof parsed.generated === "object" ? parsed.generated : {},
-                forkedCanon: parsed.forkedCanon && typeof parsed.forkedCanon === "object" ? parsed.forkedCanon : {},
-                notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {}
-              };
-              return;
-            }
+      // 1. Star Map Campaign (GM - Gold)
+      try {
+        const rawV2 = localStorage.getItem('asterism_rhapsody_campaign_v2');
+        let sysCount = 0;
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && typeof parsed === 'object') {
+            sysCount = (parsed.generated ? Object.keys(parsed.generated).length : 0)
+                     + (parsed.forkedCanon ? Object.keys(parsed.forkedCanon).length : 0);
           }
-
-          // Auto-migrate from legacy asterism_rhapsody_djinn_v1 if v2 is empty
-          const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        } else {
+          const rawV1 = localStorage.getItem('asterism_rhapsody_djinn_v1');
           if (rawV1) {
             const parsedV1 = JSON.parse(rawV1);
-            if (parsedV1 && typeof parsedV1 === "object") {
-              let migratedCount = 0;
-              Object.entries(parsedV1).forEach(([sysId, entry]) => {
-                if (!entry || typeof entry !== "object") return;
-                if (entry.notes) gmOverlay.notes[sysId] = String(entry.notes);
-                const master = systemById.get(sysId);
-                if (master && !master.canon && entry.zones) {
-                  gmOverlay.generated[sysId] = {
-                    status: entry.ascStatus || entry.status || "SURVEYED (Migrated)",
-                    arkStamp: entry.arkStamp || "A.0 / R.0 / K.0",
-                    primaryFaction: entry.axis || entry.primaryFaction || "Frontier Independent",
-                    triad: {
-                      relay: Boolean(entry.triad && entry.triad.relay && !String(entry.triad.relay).startsWith("None")),
-                      anchorage: Boolean(entry.triad && entry.triad.anchorage && !String(entry.triad.anchorage).startsWith("None")),
-                      traveler: Boolean(entry.triad && entry.triad.traveler && !String(entry.triad.traveler).startsWith("None")),
-                      sparkAccelerator: false
-                    },
-                    hook: entry.hook || "Migrated from v1 campaign archive.",
-                    zones: normalizeZones(entry.zones)
-                  };
-                  migratedCount++;
-                }
-              });
-              saveGMOverlay();
-              if (migratedCount > 0) {
-                showToast(`Migrated ${migratedCount} frontier system(s) from legacy v1 storage.`);
-              }
-            }
-          }
-        } catch (err) {
-          console.warn("Could not read localStorage:", err);
-        }
-      }
-
-      function saveGMOverlay() {
-        try {
-          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(gmOverlay));
-        } catch (err) {
-          showToast("Browser storage full — export your Campaign .tvg.");
-        }
-        updateClusterCounter();
-        refreshGeneratedRings();
-      }
-
-      async function tryMergeExternalCampaign() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const campUrl = params.get("campaign");
-          if (!campUrl) return;
-          const res = await fetch(campUrl);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const ext = await res.json();
-          if (ext && typeof ext === "object") {
-            if (ext.generated) Object.assign(gmOverlay.generated, ext.generated);
-            if (ext.forkedCanon) Object.assign(gmOverlay.forkedCanon, ext.forkedCanon);
-            if (ext.notes) Object.assign(gmOverlay.notes, ext.notes);
-            saveGMOverlay();
-            showToast("Merged external campaign overlay from URL.");
-          }
-        } catch (err) {
-          showToast("Failed to load ?campaign= overlay URL.");
-        }
-      }
-
-      function getEffectiveSystemData(sys) {
-        if (sys.canon) {
-          if (gmOverlay.forkedCanon[sys.id]) {
-            return { data: gmOverlay.forkedCanon[sys.id], isForked: true, isCanonLocked: false };
-          }
-          return {
-            data: {
-              status: sys.status || "OPEN (Canon)",
-              arkStamp: sys.arkStamp || "A.1 / R.1 / K.1",
-              primaryFaction: sys.primaryFaction || "Golden Path Directorate",
-              triad: sys.triad || { relay: true, anchorage: true, traveler: true, sparkAccelerator: false },
-              hook: sys.hook || "",
-              zones: sys._normZones
-            },
-            isForked: false,
-            isCanonLocked: true
-          };
-        }
-        if (gmOverlay.generated[sys.id]) {
-          return { data: gmOverlay.generated[sys.id], isForked: false, isCanonLocked: false };
-        }
-        return { data: null, isForked: false, isCanonLocked: false };
-      }
-
-      // =======================================================================
-      // 4. WORLD-LEVEL 5-'SPHERE CASCADE & PROCEDURAL FRONTIER GENERATOR
-      // =======================================================================
-      function rollWorldCascade(zone, isTidalMoon) {
-        const baseLitDM = (l) => (l <= 2 ? -3 : l <= 5 ? -1 : l >= 9 ? 1 : 0);
-        const baseAtmDM = (l, m) => (l <= 2 ? -4 : l >= 9 ? 1 : 0) + (m <= 2 ? -2 : 0);
-        const baseHydDM = (a, frost) => {
-          if (a <= 1) return frost ? -1 : -4;
-          if (a <= 3) return -2;
-          if (a >= 6 && a <= 10) return 1;
-          return 0;
-        };
-        const baseBioDM = (m, a, h, subGlacial) => {
-          let dm = 0;
-          if ((a <= 1 && !subGlacial) || h <= 1) dm -= 6;
-          if (m <= 2 || a >= 11) dm -= 2;
-          if (a >= 6 && a <= 8 && h >= 4 && h <= 9) dm += 1;
-          return dm;
-        };
-
-        let LIT, MAG, ATM, HYD, BIO, notes;
-
-        if (zone === "red") {
-          LIT = clamp(roll2d6(), 0, 12);
-          MAG = clamp(roll2d6() + baseLitDM(LIT), 0, 12);
-          ATM = clamp(roll2d6() + baseAtmDM(LIT, MAG), 0, 12);
-          HYD = clamp(roll2d6() + baseHydDM(ATM, false) - 3, 0, 12);
-          BIO = clamp(roll2d6() + baseBioDM(MAG, ATM, HYD, false) - 4, 0, 12);
-          notes = "Red Zone (HYD -3, BIO -4): High-flux inner orbit; solar boil-off & intense radiation.";
-        } else if (zone === "green") {
-          LIT = clamp(roll2d6(), 0, 12);
-          MAG = clamp(roll2d6() + baseLitDM(LIT), 0, 12);
-          ATM = clamp(roll2d6() + baseAtmDM(LIT, MAG), 0, 12);
-          HYD = clamp(roll2d6() + baseHydDM(ATM, false), 0, 12);
-          BIO = clamp(roll2d6() + baseBioDM(MAG, ATM, HYD, false), 0, 12);
-          notes = "Green Zone: Baseline 2d6 sequential 5-'Sphere Cascade.";
-        } else if (zone === "blue") {
-          const tidal = Boolean(isTidalMoon);
-          LIT = clamp(roll2d6() - 2, 0, 12);
-          MAG = clamp(roll2d6() + baseLitDM(LIT) - 1, 0, 12);
-          ATM = clamp(roll2d6() + baseAtmDM(LIT, MAG), 0, 12);
-          if (tidal) {
-            HYD = clamp(roll2d6() + baseHydDM(ATM, true) + 2, 0, 12);
-            BIO = clamp(roll2d6() + baseBioDM(MAG, ATM, HYD, true) + 1, 0, 12);
-            notes = "Blue Zone Moon (Tidal Heat: LIT -2, MAG -1, HYD +2, BIO +1): Sub-glacial ocean vents viable.";
-          } else {
-            HYD = clamp(roll2d6() + baseHydDM(ATM, true) - 1, 0, 12);
-            BIO = clamp(roll2d6() + baseBioDM(MAG, ATM, HYD, false) - 3, 0, 12);
-            notes = "Blue Zone Moon (LIT -2, MAG -1, HYD -1, BIO -3): Frozen outer-system satellite.";
-          }
-        } else {
-          LIT = clamp(roll2d6() - 3, 0, 12);
-          MAG = clamp(roll2d6() + baseLitDM(LIT) - 2, 0, 12);
-          ATM = clamp(roll2d6() + baseAtmDM(LIT, MAG) - 3, 0, 12);
-          HYD = clamp(roll2d6() + baseHydDM(ATM, true) - 1, 0, 12);
-          BIO = clamp(roll2d6() + baseBioDM(MAG, ATM, HYD, false) - 5, 0, 12);
-          notes = "White Zone Dwarf (LIT -3, MAG -2, ATM -3, HYD -1, BIO -5): Cryo-sterile Kuiper body.";
-        }
-
-        return { spheres: { LIT, MAG, ATM, HYD, BIO }, notes };
-      }
-
-      function getCepheusHooks(sp, zone, tidalHeat) {
-        const lit = sp.LIT <= 2
-          ? { base: "Micro-body (<0.1G) — Ferrous/silicate rubble;", warn: "WARNING: Zero-G rules apply.", tag: "MICRO-G" }
-          : sp.LIT <= 5
-            ? { base: "Low-G Dwarf/Moon (0.1G–0.4G) — +1 DM physical haul;", warn: "WARNING: -1 DM ranged/melee until acclimated.", tag: "LOW-G" }
-            : sp.LIT <= 8
-              ? { base: "Terrestrial Standard (0.7G–1.1G) — Heavy metals & rare earths (Voidborn -1 DM).", warn: "", tag: "" }
-              : sp.LIT <= 10
-                ? { base: "High-G (1.2G–1.6G) — Dense actinides/exotics (+1 DM trade);", warn: "WARNING: High-G fatigue (-1 DM physical for baseline; Void Marines ignore) & heavy lift penalty.", tag: "HIGH-G" }
-                : { base: "Extreme-G / Hyper-Tectonic (1.7G+) — Peak exotic extraction;", warn: "WARNING: -2 DM physical, Exosuit/Rigging mandatory, active volcanism/quakes.", tag: "EXTREME-G" };
-
-        const mag = sp.MAG <= 2
-          ? { base: "Dead / Unshielded —", warn: "WARNING: Daily END 8+ radiation check outside shields (1d6 rad dmg); -2 DM Telemetry during flares.", tag: "RADS" }
-          : sp.MAG <= 5
-            ? { base: "Weak / Patchy —", warn: "WARNING: Storm-shelter shielding needed during flares; -1 DM long-range passive optics/comms.", tag: "FLARES" }
-            : sp.MAG <= 9
-              ? { base: "Stable Dipole — Clean telemetry & natural radiation shielding.", warn: "", tag: "" }
-              : { base: "Super-Magnetosphere —", warn: "WARNING: Trapped low-orbit radiation belts (rad check on transit); -1 DM unshielded surface radio.", tag: "RAD BELTS" };
-
-        const atm = sp.ATM <= 1
-          ? { base: "Vacuum / Trace —", warn: "WARNING: Hard-Suit mandatory; immediate decompression damage if breached.", tag: "VACUUM" }
-          : sp.ATM <= 3
-            ? { base: "Very Thin / Tainted —", warn: "WARNING: Hard-Suit or Sealed Respirator mandatory (1d6 dmg/min on breach); -1 DM Pilot.", tag: "TAINTED ATM" }
-            : sp.ATM <= 5
-              ? { base: "Thin / Low-O2 or Trace Toxins —", warn: "WARNING: Filter Mask / Compressor required (-2 DM exertion without).", tag: "THIN ATM" }
-              : sp.ATM <= 8
-                ? { base: "Standard Breathable — Shirt-sleeve survivable (check BIO for spores/quarantine).", warn: "", tag: "" }
-                : sp.ATM <= 10
-                  ? { base: "Dense / High-Pressure —", warn: "WARNING: Pressure Respirator required; -1 DM shuttle Pilot entry.", tag: "DENSE ATM" }
-                  : { base: "Corrosive / Insidious —", warn: "WARNING: Armored Hard-Suit mandatory (EVA/Mechanic seal check every 4h); -2 DM Pilot entry.", tag: "CORROSIVE" };
-
-        const hyd = sp.HYD <= 1
-          ? { base: "Bone-Dry / Desert (<5%) —", warn: "WARNING: Strict closed-loop water rationing; water imports +50%; no wilderness skimming.", tag: "BONE-DRY" }
-          : sp.HYD <= 3
-            ? { base: "Arid / Subsurface Ice (10–30%) —", warn: "WARNING: Bore-mining required for water/deuterium; limited surplus.", tag: "ARID" }
-            : sp.HYD <= 6
-              ? { base: (zone === "blue" || zone === "white" ? "Cryo-Crust / Ice-Locked (40–60%) — Balanced ice/rock; supports local Deuterium cracking." : "Continental / Ice-Locked (40–60%) — Balanced water/land; supports local Deuterium cracking."), warn: "", tag: "" }
-              : sp.HYD <= 9
-                ? { base: (zone === "blue" || zone === "white" ? "Deep Sub-Glacial Ocean (70–90%) — Wilderness fuel skimming enabled (no Anchorage fees)." : "Oceanic / Archipelago (70–90%) — Wilderness fuel skimming enabled (no Anchorage fees)."), warn: "", tag: "" }
-                : { base: "Pelagic / Supercritical Ocean (95%+) —", warn: "WARNING: No natural landmass; orbital Spires, floating rigs, or abyssal domes required.", tag: "PELAGIC" };
-
-        const bio = sp.BIO <= 1
-          ? { base: "Sterile — Zero native life; 100% closed-loop algae/hydroponics; no wilderness encounters.", warn: "", tag: "" }
-          : sp.BIO <= 4
-            ? { base: (zone === "blue" && tidalHeat ? "Sub-Glacial Microbial / Extremophile —" : "Microbial / Extremophile —"), warn: "WARNING: Life Sciences 8+ decon required on airlock cycle to prevent seal fouling/quarantine.", tag: "DECON" }
-            : sp.BIO <= 7
-              ? { base: "Primitive Flora / Fauna — Simple ecosystem; partial local food synthesis; standard encounters.", warn: "", tag: "" }
-              : sp.BIO <= 10
-                ? { base: "Complex / Incompatible —", warn: "WARNING: Strict Axis A quarantine; native proteins often toxic (Medicine/Life Sciences to forage).", tag: "QUARANTINE" }
-                : { base: "Hyper-Aggressive / Adaptive —", warn: "WARNING: Hostile megafauna/invasive spores; Survival -2 DM & sealed perimeter mandatory.", tag: "BIO-HAZARD" };
-
-        return { lit, mag, atm, hyd, bio };
-      }
-
-      function pillSeverity(key, val) {
-        if (key === "LIT") return (val <= 2 || val >= 11) ? "sev-haz" : (val >= 6 && val <= 8) ? "sev-ok" : "sev-warn";
-        if (key === "MAG") return val <= 2 ? "sev-haz" : (val >= 6 && val <= 9) ? "sev-ok" : "sev-warn";
-        if (key === "ATM") return (val <= 3 || val >= 11) ? "sev-haz" : (val >= 6 && val <= 8) ? "sev-ok" : "sev-warn";
-        if (key === "HYD") return val <= 1 ? "sev-haz" : (val >= 4 && val <= 9) ? "sev-ok" : "sev-warn";
-        if (key === "BIO") return val >= 11 ? "sev-haz" : (val <= 1 || (val >= 5 && val <= 7)) ? "sev-ok" : "sev-warn";
-        return "";
-      }
-
-      function generateFrontierSystem(sys) {
-        const roman = ["I", "II", "III", "IV", "V", "VI"];
-        let orbitIdx = 0;
-        const nextName = () => `${sys.name} ${roman[orbitIdx++] || orbitIdx}`;
-        const zones = { red: [], green: [], blue: [], white: [] };
-
-        const redSlots = Math.floor(Math.random() * 3);
-        for (let i = 0; i < redSlots; i++) {
-          if (Math.random() < 0.5) {
-            const c = rollWorldCascade("red", false);
-            zones.red.push({ id: uid(), zone: "red", landable: true, name: nextName(), type: "Scorched Terrestrial", spheres: c.spheres, notes: c.notes });
-          } else {
-            zones.red.push({ id: uid(), zone: "red", landable: false, name: `${sys.name} Inner Belt`, type: "Asteroid Belt", notes: "Sun-baked metallic rubble; rich in heavy ores, extreme thermal load." });
+            if (parsedV1 && typeof parsedV1 === 'object') sysCount = Object.keys(parsedV1).length;
           }
         }
+        if (sysCount > 0) showPill('local-campaign-pill', 'local-campaign-text', `Map: ${sysCount} system${sysCount === 1 ? '' : 's'}`);
+      } catch (e) { /* ignore */ }
 
-        const greenSlots = Math.floor(Math.random() * 3);
-        for (let i = 0; i < greenSlots; i++) {
-          if (Math.random() < 0.62) {
-            const c = rollWorldCascade("green", false);
-            zones.green.push({ id: uid(), zone: "green", landable: true, name: nextName(), type: "Terrestrial", spheres: c.spheres, notes: c.notes });
-          } else {
-            zones.green.push({ id: uid(), zone: "green", landable: false, name: `${sys.name} Debris Band`, type: "Debris Belt", notes: "Non-landable rocky fragments & micro-debris; salvage hazard." });
-          }
+      // 2. Crew Roster (Player - Cyan)
+      try {
+        const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_roster_v1') || 'null');
+        if (Array.isArray(arr) && arr.length > 0) showPill('local-roster-pill', 'local-roster-text', `Roster: ${arr.length} PC${arr.length === 1 ? '' : 's'}`);
+      } catch (e) { /* ignore */ }
+
+      // 3. Custom Fleet (Shared - Emerald)
+      try {
+        const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_fleet_v1') || 'null');
+        if (Array.isArray(arr) && arr.length > 0) showPill('local-fleet-pill', 'local-fleet-text', `Fleet: ${arr.length} hull${arr.length === 1 ? '' : 's'}`);
+      } catch (e) { /* ignore */ }
+
+      // 4. Custom Lore (Player - Cyan)
+      try {
+        const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_lore_v1') || 'null');
+        if (Array.isArray(arr) && arr.length > 0) showPill('local-lore-pill', 'local-lore-text', `Lore: ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'}`);
+      } catch (e) { /* ignore */ }
+
+      // 5. Live Session (Shared - Emerald)
+      try {
+        const p = JSON.parse(localStorage.getItem('asterism_rhapsody_session_v1') || 'null');
+        if (p && Array.isArray(p.crew) && p.crew.length > 0) showPill('local-session-pill', 'local-session-text', `Session: ${p.crew.length} on bridge`);
+      } catch (e) { /* ignore */ }
+
+      // 6. Colony Simulation (GM - Gold)
+      try {
+        const p = JSON.parse(localStorage.getItem('asterism_rhapsody_colonies_v1') || 'null');
+        const pols = Array.isArray(p) ? p : (p && Array.isArray(p.polities) ? p.polities : []);
+        if (pols.length > 0) showPill('local-colonies-pill', 'local-colonies-text', `Colonies: ${pols.length} polit${pols.length === 1 ? 'y' : 'ies'}`);
+      } catch (e) { /* ignore */ }
+
+      // 7. Timeline Draft (GM - Gold)
+      try {
+        const p = JSON.parse(localStorage.getItem('asterism_rhapsody_timeline_draft_v1') || 'null');
+        const evs = Array.isArray(p) ? p : (p && Array.isArray(p.events) ? p.events : []);
+        if (evs.length > 0) showPill('local-timeline-pill', 'local-timeline-text', `Timeline: ${evs.length} draft event${evs.length === 1 ? '' : 's'}`);
+      } catch (e) { /* ignore */ }
+
+      // 8. Phenotypes & Ecosystems (GM - Gold)
+      try {
+        const p = JSON.parse(localStorage.getItem('asterism_rhapsody_phenotypes_v1') || 'null');
+        if (p && typeof p === 'object') {
+          const keys = Object.keys(p).filter((k) => Array.isArray(p[k]) && p[k].length > 0);
+          const count = keys.reduce((sum, k) => sum + p[k].length, 0);
+          if (count > 0) showPill('local-phenotypes-pill', 'local-phenotypes-text', `Phenotypes: ${count} species (${keys.length} world${keys.length === 1 ? '' : 's'})`);
         }
-
-        const giantCount = Math.random() < 0.55 ? 1 : 2;
-        const moonLetters = ["a", "b", "c"];
-        for (let i = 0; i < giantCount; i++) {
-          const isIce = Math.random() < 0.5;
-          const gName = nextName();
-          const moonCount = Math.floor(Math.random() * 3);
-          const moons = [];
-          for (let m = 0; m < moonCount; m++) {
-            const tidalHeat = Math.random() < 0.42;
-            const c = rollWorldCascade("blue", tidalHeat);
-            moons.push({ id: uid(), zone: "blue", landable: true, name: `${gName}-${moonLetters[m]}`, type: "Explorable Moon", tidalHeat, spheres: c.spheres, notes: c.notes });
-          }
-          zones.blue.push({
-            id: uid(), zone: "blue", landable: false, name: gName, type: isIce ? "Ice Giant (Ringed)" : "Gas Giant",
-            notes: isIce ? "Ring-ice & deuterium-rich upper atmosphere; prime D-D Skimmer well." : "Deep gravity well with dense He-3 bands & high-radiation belt.",
-            moons
-          });
-        }
-
-        const wfRoll = Math.random();
-        zones.white.push({
-          id: uid(), zone: "white", landable: false,
-          name: wfRoll < 0.6 ? `${sys.name} Kuiper Fringe` : wfRoll < 0.85 ? "Dark Generational Wreck" : "Blackflag Supply Cache",
-          type: wfRoll < 0.6 ? "Comet Belt" : wfRoll < 0.85 ? "Nephilim Signal" : "Hidden Depot",
-          notes: wfRoll < 0.6
-            ? "Volatile-rich ice bodies; standard Cairn water-ice harvesting zone."
-            : wfRoll < 0.85
-              ? "Unlogged sub-light hulk drifting at <0.01G. Faint passive optics return."
-              : "Cold-soaked derelict fuel bladders & unlogged transponder buoy."
-        });
-        if (Math.random() < 0.35) {
-          const c = rollWorldCascade("white", false);
-          zones.white.push({ id: uid(), zone: "white", landable: true, name: nextName(), type: "Cryo-Dwarf", spheres: c.spheres, notes: c.notes });
-        }
-
-        const r = roll2d6() + (sys.group === "FS" ? -3 : 0);
-        let status, triad, hook;
-        if (r >= 9) {
-          status = "SURVEYED (Cairn Outpost)";
-          triad = { relay: true, anchorage: true, traveler: false, sparkAccelerator: false };
-          hook = "Active Cairn-class ice-rigger anchorage and intermittent 15-minute FTLc Relay.";
-        } else if (r >= 6) {
-          status = "SURVEYED (Beacon / Skimmer)";
-          triad = { relay: false, anchorage: true, traveler: false, sparkAccelerator: false };
-          hook = "Unmanned fuel cache or independent Blackflag skimmer rig; off the FTLc network.";
-        } else {
-          status = sys.group === "FS" ? "UNCHARTED (Far Shroud)" : "UNCHARTED (Frontier)";
-          triad = { relay: false, anchorage: false, traveler: false, sparkAccelerator: false };
-          hook = "Dark, unopened system. Wilderness skimming or Cairn seed-ship support required.";
-        }
-
-        const arkChoices = [
-          { stamp: "A.1 / R.1 / K.1", fac: "ASC Survey Corps / Independent Riggers" },
-          { stamp: "A.0 / R.0 / K.0", fac: "Unaligned Frontier / Blackflag" },
-          { stamp: "A.1 / R.2 / K.0", fac: "Logistics Clan / Grafter Outpost" },
-          { stamp: "A.0 / R.1 / K.2", fac: "Solar Corona Prospectors" }
-        ];
-        const ark = arkChoices[Math.floor(Math.random() * arkChoices.length)];
-
-        return { status, arkStamp: ark.stamp, primaryFaction: ark.fac, triad, hook, zones };
-      }
-
-      // =======================================================================
-      // 5. THREE.JS SCENE SETUP (r128 NON-MODULE)
-      // =======================================================================
-      const canvasWrap = document.getElementById("canvas-wrap");
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x070b12, 0.0032);
-
-      const camera = new THREE.PerspectiveCamera(48, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 650);
-      const DEFAULT_TARGET = new THREE.Vector3(2.0, 0.0, 0.0);
-      const DEFAULT_CAM = new THREE.Vector3(-14, 28, 48);
-      camera.position.copy(DEFAULT_CAM);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
-      canvasWrap.appendChild(renderer.domElement);
-
-      const controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.07;
-      controls.minDistance = 2.4;
-      controls.maxDistance = 220;
-      controls.target.copy(DEFAULT_TARGET);
-      controls.update();
-
-      // Background Starfield
-      (function buildStarfield() {
-        const count = 1350;
-        const pos = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-          pos[i * 3] = (Math.random() - 0.5) * 340;
-          pos[i * 3 + 1] = (Math.random() - 0.5) * 260;
-          pos[i * 3 + 2] = (Math.random() - 0.5) * 340;
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-        scene.add(new THREE.Points(geo, new THREE.PointsMaterial({
-          color: 0x64748b, size: 0.30, transparent: true, opacity: 0.44, depthWrite: false
-        })));
-      })();
-
-      // Faint Y = 0 Reference Grid
-      (function buildGrid() {
-        const pts = [];
-        const ext = 25;
-        for (let i = -ext; i <= ext; i += 5) {
-          pts.push(i, 0, -ext, i, 0, ext);
-          pts.push(-ext, 0, i, ext, 0, i);
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-        scene.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
-          color: 0x1e2d42, transparent: true, opacity: 0.34
-        })));
-      })();
-
-      // Scene Layer Groups
-      const layers = {
-        djinn: new THREE.Group(),
-        orion: new THREE.Group(),
-        sightline: new THREE.Group(),
-        starsGP: new THREE.Group(),
-        starsIC: new THREE.Group(),
-        starsFW: new THREE.Group(),
-        starsFS: new THREE.Group(),
-        labelsGP: new THREE.Group(),
-        labelsIC: new THREE.Group(),
-        labelsFW: new THREE.Group(),
-        labelsFS: new THREE.Group(),
-        links: new THREE.Group(),
-        activeLinks: new THREE.Group(),
-        genRings: new THREE.Group()
-      };
-      Object.values(layers).forEach((g) => scene.add(g));
-
-      // Selection & Hover Reticles
-      const hoverReticle = new THREE.Mesh(
-        new THREE.RingGeometry(0.52, 0.62, 32),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.90, fog: false })
-      );
-      hoverReticle.visible = false;
-      scene.add(hoverReticle);
-
-      const selectRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.66, 0.80, 36),
-        new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.96, fog: false })
-      );
-      selectRing.visible = false;
-      scene.add(selectRing);
-
-      // Texture Helpers
-      const glowCache = new Map();
-      function getGlowTexture(hex) {
-        if (glowCache.has(hex)) return glowCache.get(hex);
-        const size = 64;
-        const c = document.createElement("canvas");
-        c.width = size; c.height = size;
-        const ctx = c.getContext("2d");
-        const col = new THREE.Color(hex);
-        const r = Math.round(col.r * 255), g = Math.round(col.g * 255), b = Math.round(col.b * 255);
-        const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-        grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
-        grad.addColorStop(0.35, `rgba(${r},${g},${b},0.55)`);
-        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-        const tex = new THREE.CanvasTexture(c);
-        glowCache.set(hex, tex);
-        return tex;
-      }
-
-      // Organic multi-lobe procedural nebula puff texture
-      const nebTexCache = new Map();
-      function getNebulaPuffTexture(key, stops, lobes) {
-        if (nebTexCache.has(key)) return nebTexCache.get(key);
-        const size = 256;
-        const c = document.createElement("canvas");
-        c.width = size; c.height = size;
-        const ctx = c.getContext("2d");
-
-        lobes.forEach(([ox, oy, rad, alphaScale]) => {
-          const cx = size * (0.5 + ox);
-          const cy = size * (0.5 + oy);
-          const r = size * rad;
-          const g = ctx.createRadialGradient(cx, cy, r * 0.04, cx, cy, r);
-          stops.forEach(([pos, rgba]) => {
-            if (alphaScale !== 1) {
-              const m = rgba.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
-              if (m) {
-                g.addColorStop(pos, `rgba(${m[1]},${m[2]},${m[3]},${(parseFloat(m[4]) * alphaScale).toFixed(3)})`);
-                return;
-              }
-            }
-            g.addColorStop(pos, rgba);
-          });
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, size, size);
-        });
-
-        const tex = new THREE.CanvasTexture(c);
-        nebTexCache.set(key, tex);
-        return tex;
-      }
-
-      function makeLabelSprite(text, color, opts) {
-        const o = opts || {};
-        const c = document.createElement("canvas");
-        c.width = o.width || 256; c.height = 64;
-        const ctx = c.getContext("2d");
-        ctx.font = o.font || "600 22px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillStyle = color || "#cbd5e1";
-        ctx.fillText(text, c.width / 2, 38);
-        const tex = new THREE.CanvasTexture(c);
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: tex, transparent: true, depthWrite: false, opacity: o.opacity ?? 0.85, fog: o.fog !== undefined ? o.fog : true
-        }));
-        sp.scale.set(o.scaleX || 3.2, o.scaleY || 0.8, 1);
-        return sp;
-      }
-
-      function createAccretionTexture() {
-        const size = 256;
-        const c = document.createElement("canvas");
-        c.width = size; c.height = size;
-        const ctx = c.getContext("2d");
-        const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.22, size / 2, size / 2, size * 0.5);
-        g.addColorStop(0.0, "rgba(255, 232, 163, 0.0)");
-        g.addColorStop(0.18, "rgba(245, 176, 65, 0.95)");
-        g.addColorStop(0.46, "rgba(245, 140, 42, 0.52)");
-        g.addColorStop(0.78, "rgba(180, 72, 24, 0.16)");
-        g.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, size, size);
-        return new THREE.CanvasTexture(c);
-      }
-
-      let hitboxes = [];
-      let billboardRings = [];
-      let pulsars = [];
-      let orionPulseSprites = [];
-      let accretionDisk = null;
-      let photonRing = null;
-
-      function clearGroup(grp) {
-        while (grp.children.length) {
-          const obj = grp.children[0];
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-            else obj.material.dispose();
-          }
-          grp.remove(obj);
-        }
-      }
-
-      // =======================================================================
-      // 5B. BUILD 1:1 ORION NEBULA (M42), TRAPEZIUM & SOL <-> ORION AXIS
-      // =======================================================================
-      function buildOrionAndSightline(hitMat) {
-        clearGroup(layers.orion);
-        clearGroup(layers.sightline);
-        orionPulseSprites = [];
-
-        // Compute exact axis from Enki (FS-03) through The Djinn [0,0,0]
-        const enkiSys = systemById.get("FS-03");
-        const enkiCoords = enkiSys ? enkiSys.coords : [-16.5, 0.2, -2.5];
-        const eMag = Math.hypot(enkiCoords[0], enkiCoords[1], enkiCoords[2]) || 1;
-        // Unit vector toward Sol (from Djinn -> Enki)
-        const uSol = new THREE.Vector3(enkiCoords[0] / eMag, enkiCoords[1] / eMag, enkiCoords[2] / eMag);
-        // Unit vector toward Orion / Trapezium (opposite direction through cluster)
-        const uOri = uSol.clone().negate();
-
-        const trapCenter = uOri.clone().multiplyScalar(60.0); // [+59.3, -0.7, +9.0]
-        const solMarkerPos = uSol.clone().multiplyScalar(32.0); // [-31.6, +0.4, -4.8]
-
-        // Build orthonormal basis (right, up) perpendicular to uOri for sculpted M42 wings
-        const worldUp = new THREE.Vector3(0, 1, 0);
-        const basisRight = new THREE.Vector3().crossVectors(worldUp, uOri).normalize();
-        const basisUp = new THREE.Vector3().crossVectors(uOri, basisRight).normalize();
-
-        const placeRel = (depth, rOff, uOff) => trapCenter.clone()
-          .addScaledVector(uOri, depth)
-          .addScaledVector(basisRight, rOff)
-          .addScaledVector(basisUp, uOff);
-
-        // Textures for M42 emission layers (fog: false so distant nebula stays luminous)
-        const texHAlphaRose = getNebulaPuffTexture("m42_rose", [
-          [0.0, "rgba(244, 114, 182, 0.42)"],
-          [0.35, "rgba(219, 39, 119, 0.24)"],
-          [0.70, "rgba(126, 34, 206, 0.09)"],
-          [1.0, "rgba(0, 0, 0, 0.0)"]
-        ], [[0, 0, 0.44, 1], [0.12, -0.08, 0.32, 0.75], [-0.14, 0.09, 0.30, 0.7]]);
-
-        const texHAlphaPlum = getNebulaPuffTexture("m42_plum", [
-          [0.0, "rgba(192, 132, 252, 0.30)"],
-          [0.42, "rgba(147, 51, 234, 0.16)"],
-          [0.78, "rgba(76, 29, 149, 0.05)"],
-          [1.0, "rgba(0, 0, 0, 0.0)"]
-        ], [[0, 0, 0.46, 1], [-0.15, -0.10, 0.34, 0.8]]);
-
-        const texOIII = getNebulaPuffTexture("m42_oiii", [
-          [0.0, "rgba(224, 242, 254, 0.78)"],
-          [0.24, "rgba(56, 189, 248, 0.48)"],
-          [0.55, "rgba(45, 212, 191, 0.22)"],
-          [1.0, "rgba(0, 0, 0, 0.0)"]
-        ], [[0, 0, 0.44, 1], [0.09, 0.06, 0.28, 0.7]]);
-
-        const texDust = getNebulaPuffTexture("m42_dust", [
-          [0.0, "rgba(4, 7, 14, 0.62)"],
-          [0.55, "rgba(7, 11, 20, 0.30)"],
-          [1.0, "rgba(7, 11, 20, 0.0)"]
-        ], [[0, 0, 0.42, 1], [0.12, -0.06, 0.30, 0.7]]);
-
-        // 1. Sculpted Outer H-Alpha Veil (~25 ly span — sweeping bat-wings + outer shroud)
-        const outerPuffs = [
-          // [depth, right, up, scale, opacity, tex]
-          [ 2.5,  0.0,  0.0, 32, 0.42, texHAlphaPlum],
-          [ 1.0, -5.8,  4.2, 22, 0.46, texHAlphaRose],
-          [ 1.2,  6.2,  3.6, 21, 0.44, texHAlphaRose],
-          [-0.8, -7.8, -2.5, 20, 0.38, texHAlphaPlum],
-          [-0.5,  7.4, -3.4, 21, 0.40, texHAlphaRose],
-          [ 3.8, -2.4, -6.8, 19, 0.36, texHAlphaRose],
-          [ 3.4,  2.8,  7.2, 18, 0.34, texHAlphaPlum],
-          [-2.2, -3.5,  1.2, 16, 0.48, texHAlphaRose],
-          [-1.6,  3.8, -1.0, 16, 0.45, texHAlphaRose],
-          [ 0.5,  0.4,  5.6, 15, 0.42, texHAlphaRose],
-          [ 1.5, -1.2, -4.6, 15, 0.44, texHAlphaRose],
-          // M43 (De Mairan's Nebula) detached northern lobe
-          [ 0.8, -3.6, 10.6, 11, 0.38, texHAlphaRose]
-        ];
-
-        outerPuffs.forEach(([d, r, u, sc, op, tex]) => {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: tex, transparent: true, opacity: op,
-            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-          }));
-          sp.position.copy(placeRel(d, r, u));
-          sp.scale.set(sc, sc * 0.86, 1);
-          layers.orion.add(sp);
-        });
-
-        // 2. Dark Dust Cleft ("Fish Mouth" silhouette flanking the Huygens core)
-        const dustPuffs = [
-          [-2.8,  2.4,  2.1, 7.5, 0.52],
-          [-2.4,  4.2,  3.8, 6.2, 0.42]
-        ];
-        dustPuffs.forEach(([d, r, u, sc, op]) => {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: texDust, transparent: true, opacity: op,
-            blending: THREE.NormalBlending, depthWrite: false, fog: false
-          }));
-          sp.position.copy(placeRel(d, r, u));
-          sp.scale.set(sc, sc * 0.72, 1);
-          layers.orion.add(sp);
-        });
-
-        // 3. Luminous O-III Huygens Core (~4 ly bright teal/blue-white heart)
-        const corePuffs = [
-          [-0.4,  0.0,  0.0, 12.5, 0.68],
-          [ 0.3, -1.4, -0.7,  8.5, 0.58],
-          [-0.6,  1.2, -0.9,  7.8, 0.54],
-          [ 0.0,  0.0,  0.0,  5.6, 0.82]
-        ];
-        corePuffs.forEach(([d, r, u, sc, op], idx) => {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: texOIII, transparent: true, opacity: op,
-            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-          }));
-          sp.position.copy(placeRel(d, r, u));
-          sp.scale.set(sc, sc, 1);
-          layers.orion.add(sp);
-          if (idx === 3) orionPulseSprites.push({ sprite: sp, base: sc, amp: 0.06, speed: 1.4 });
-        });
-
-        // 4. The Four Primary Trapezium Stars (1.5 ly asterism inside the core)
-        const trapStars = [
-          // Theta1 Ori C (brightest O6Vp, mag -1.6 from Djinn), A, B, D
-          { name: "Theta1 Ori C", pos: placeRel(-0.3,  0.0,  0.0), r: 0.34, col: "#e0f2fe", glow: 3.4, pulse: true },
-          { name: "Theta1 Ori A", pos: placeRel( 0.2, -0.62, 0.22), r: 0.22, col: "#bae6fd", glow: 2.1, pulse: false },
-          { name: "Theta1 Ori B", pos: placeRel(-0.1, -0.18, 0.68), r: 0.20, col: "#9bb8ff", glow: 1.9, pulse: false },
-          { name: "Theta1 Ori D", pos: placeRel( 0.35, 0.66, 0.34), r: 0.24, col: "#dbeafe", glow: 2.3, pulse: false }
-        ];
-        const starGeo = new THREE.SphereGeometry(1, 14, 14);
-        trapStars.forEach((st) => {
-          const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(st.col), fog: false }));
-          m.position.copy(st.pos);
-          m.scale.setScalar(st.r);
-          layers.orion.add(m);
-
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: getGlowTexture(st.col), transparent: true, opacity: 0.95,
-            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-          }));
-          sp.position.copy(st.pos);
-          sp.scale.setScalar(st.glow);
-          layers.orion.add(sp);
-          if (st.pulse) orionPulseSprites.push({ sprite: sp, base: st.glow, amp: 0.14, speed: 2.8 });
-        });
-
-        // 5. Orion Nebula Cluster (ONC) — ~260 embedded young stars
-        const oncCount = 260;
-        const oncPos = new Float32Array(oncCount * 3);
-        const oncCol = new Float32Array(oncCount * 3);
-        // Deterministic pseudo-random so the cluster looks consistent every load
-        let seed = 4219;
-        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-        for (let i = 0; i < oncCount; i++) {
-          const u = rand() * 2 - 1;
-          const th = rand() * Math.PI * 2;
-          // Concentrate more densely near the core
-          const rad = Math.pow(rand(), 1.65) * 13.5;
-          const s = Math.sqrt(1 - u * u);
-          oncPos[i * 3]     = trapCenter.x + rad * s * Math.cos(th);
-          oncPos[i * 3 + 1] = trapCenter.y + rad * u * 0.85;
-          oncPos[i * 3 + 2] = trapCenter.z + rad * s * Math.sin(th);
-
-          const tint = rand();
-          const c = tint < 0.55 ? new THREE.Color("#cde4ff") : tint < 0.82 ? new THREE.Color("#fbcfe8") : new THREE.Color("#fef3c7");
-          oncCol[i * 3] = c.r; oncCol[i * 3 + 1] = c.g; oncCol[i * 3 + 2] = c.b;
-        }
-        const oncGeo = new THREE.BufferGeometry();
-        oncGeo.setAttribute("position", new THREE.BufferAttribute(oncPos, 3));
-        oncGeo.setAttribute("color", new THREE.BufferAttribute(oncCol, 3));
-        layers.orion.add(new THREE.Points(oncGeo, new THREE.PointsMaterial({
-          size: 0.42, vertexColors: true, transparent: true, opacity: 0.82,
-          blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-        })));
-
-        // 6. Nebula Label & Clickable Hitbox
-        const orionLbl = makeLabelSprite("ORION NEBULA (M42) · 60 LY", "#fbcfe8", {
-          width: 420, font: "700 20px 'JetBrains Mono', monospace", scaleX: 11.5, scaleY: 1.75, opacity: 0.92, fog: false
-        });
-        orionLbl.position.copy(placeRel(0, 0, 13.5));
-        layers.orion.add(orionLbl);
-
-        orionEntity = {
-          id: "M42",
-          name: "Orion Nebula & Trapezium",
-          coords: [Number(trapCenter.x.toFixed(1)), Number(trapCenter.y.toFixed(1)), Number(trapCenter.z.toFixed(1))],
-          type: "Diffuse H II Star-Forming Region // OB Association",
-          isLandmark: true,
-          landmarkKind: "orion",
-          distToDjinn: 60.0,
-          uOri: uOri.clone(),
-          uSol: uSol.clone()
-        };
-
-        const orionHit = new THREE.Mesh(new THREE.SphereGeometry(10.5, 14, 14), hitMat);
-        orionHit.position.copy(trapCenter);
-        orionHit.userData = { system: orionEntity };
-        layers.orion.add(orionHit);
-        hitboxes.push(orionHit);
-
-        // 7. Sol <-> Enki <-> The Djinn <-> Orion Astrometric Sightline
-        const lineStart = uSol.clone().multiplyScalar(32.0);
-        const lineEnd = trapCenter.clone();
-        const lineGeo = new THREE.BufferGeometry().setFromPoints([lineStart, lineEnd]);
-        const lineMat = new THREE.LineDashedMaterial({
-          color: 0xf472b6,
-          dashSize: 1.8,
-          gapSize: 1.2,
-          transparent: true,
-          opacity: 0.42,
-          fog: false
-        });
-        const axisLine = new THREE.Line(lineGeo, lineMat);
-        axisLine.computeLineDistances();
-        layers.sightline.add(axisLine);
-
-        // Sol-direction diamond beacon & label beyond Enki/Nammu
-        const solBeacon = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.65, 0),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.85, fog: false })
-        );
-        solBeacon.position.copy(solMarkerPos);
-        layers.sightline.add(solBeacon);
-
-        const solLbl = makeLabelSprite("← SOL SYSTEM · 1,600 LY", "#bae6fd", {
-          width: 380, font: "700 19px 'JetBrains Mono', monospace", scaleX: 8.8, scaleY: 1.45, opacity: 0.88, fog: false
-        });
-        solLbl.position.copy(solMarkerPos).add(new THREE.Vector3(0, 2.2, 0));
-        layers.sightline.add(solLbl);
-
-        solVectorEntity = {
-          id: "SOL-VEC",
-          name: "Sol Vector Bearing",
-          coords: [Number(solMarkerPos.x.toFixed(1)), Number(solMarkerPos.y.toFixed(1)), Number(solMarkerPos.z.toFixed(1))],
-          type: "Galactic Astrometric Bearing // 1,600 ly to Old Sol",
-          isLandmark: true,
-          landmarkKind: "sol",
-          distToDjinn: 1600.0
-        };
-
-        const solHit = new THREE.Mesh(new THREE.SphereGeometry(2.8, 10, 10), hitMat);
-        solHit.position.copy(solMarkerPos);
-        solHit.userData = { system: solVectorEntity };
-        layers.sightline.add(solHit);
-        hitboxes.push(solHit);
-      }
-
-      // Build 3D Objects from loaded cluster-data.tvg
-      function buildClusterScene() {
-        Object.values(layers).forEach(clearGroup);
-        hitboxes = [];
-        billboardRings = [];
-        pulsars = [];
-
-        const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-
-        // 1. THE DJINN at [0,0,0]
-        const sing = Object.assign({}, (clusterMeta && clusterMeta.singularity) || {
-          id: "DJINN", name: "The Djinn", coords: [0, 0, 0],
-          type: "Stellar-Mass Black Hole Singularity", notes: "Central anchor of the cluster."
-        });
-        sing.isBlackHole = true;
-        singEntity = sing;
-
-        layers.djinn.add(new THREE.Mesh(
-          new THREE.SphereGeometry(0.95, 32, 32),
-          new THREE.MeshBasicMaterial({ color: 0x000000 })
-        ));
-        photonRing = new THREE.Mesh(
-          new THREE.TorusGeometry(1.08, 0.055, 16, 64),
-          new THREE.MeshBasicMaterial({ color: 0xf5b041, transparent: true, opacity: 0.95 })
-        );
-        layers.djinn.add(photonRing);
-
-        accretionDisk = new THREE.Mesh(
-          new THREE.RingGeometry(1.15, 2.95, 64),
-          new THREE.MeshBasicMaterial({
-            map: createAccretionTexture(),
-            color: 0xf5b041,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.85,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-          })
-        );
-        accretionDisk.rotation.x = Math.PI * 0.36;
-        accretionDisk.rotation.y = Math.PI * 0.12;
-        layers.djinn.add(accretionDisk);
-
-        const bhLbl = makeLabelSprite("THE DJINN [0,0,0]", "#f5b041");
-        bhLbl.position.set(0, 2.1, 0);
-        layers.djinn.add(bhLbl);
-
-        const bhHit = new THREE.Mesh(new THREE.SphereGeometry(2.3, 14, 14), hitMat);
-        bhHit.userData = { system: sing };
-        layers.djinn.add(bhHit);
-        hitboxes.push(bhHit);
-
-        // 2. ALL 100 STARS
-        const starGeo = new THREE.SphereGeometry(1, 16, 16);
-        masterSystems.forEach((sys) => {
-          const pos = new THREE.Vector3(sys.coords[0], sys.coords[1], sys.coords[2]);
-          const isSpire = sys.role && sys.role.startsWith("Spire ");
-          const radius = isSpire ? 0.34 : (sys.group === "GP" ? 0.25 : sys.group === "IC" ? 0.23 : 0.20);
-          const starLayer = layers["stars" + sys.group] || layers.starsFW;
-          const labelLayer = layers["labels" + sys.group] || layers.labelsFW;
-
-          const mesh = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(sys.colorHex) }));
-          mesh.position.copy(pos);
-          mesh.scale.setScalar(radius);
-          starLayer.add(mesh);
-
-          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: getGlowTexture(sys.colorHex),
-            transparent: true,
-            opacity: isSpire ? 0.90 : 0.65,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-          }));
-          sprite.position.copy(pos);
-          sprite.scale.setScalar(radius * 5.0);
-          starLayer.add(sprite);
-
-          if (sys.spectral && sys.spectral.startsWith("PSR")) {
-            pulsars.push({ sprite, base: radius });
-          }
-
-          if (sys.isBinary) {
-            const compCol = sys.isWhiteDwarf ? 0xe0f2fe : 0xff7b66;
-            const comp = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: compCol }));
-            comp.position.set(pos.x + radius * 1.45, pos.y + radius * 0.65, pos.z);
-            comp.scale.setScalar(radius * 0.45);
-            starLayer.add(comp);
-          }
-
-          if (sys.canon && isSpire) {
-            const ring = new THREE.Mesh(
-              new THREE.RingGeometry(radius * 1.6, radius * 2.05, 32),
-              new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.94 })
-            );
-            ring.position.copy(pos);
-            starLayer.add(ring);
-            billboardRings.push(ring);
-          }
-
-          const lblColor = sys.group === "GP" ? "#fde68a" : sys.group === "IC" ? "#bae6fd" : sys.group === "FW" ? "#a7f3d0" : "#ddd6fe";
-          const lbl = makeLabelSprite(sys.name, lblColor);
-          lbl.position.set(pos.x, pos.y + radius + 0.42, pos.z);
-          labelLayer.add(lbl);
-
-          const collider = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.6, 12, 12), hitMat);
-          collider.position.copy(pos);
-          collider.userData = { system: sys };
-          starLayer.add(collider);
-          hitboxes.push(collider);
-        });
-
-        // 3. ORION NEBULA (M42) & SOL <-> ORION ASTROMETRIC SIGHTLINE
-        buildOrionAndSightline(hitMat);
-
-        refreshGeneratedRings();
-        syncLayerVisibility();
-      }
-
-      function refreshGeneratedRings() {
-        clearGroup(layers.genRings);
-        masterSystems.forEach((sys) => {
-          if (!sys.canon && gmOverlay.generated[sys.id] && layerFlags[sys.group]) {
-            const ring = new THREE.Mesh(
-              new THREE.RingGeometry(0.38, 0.48, 24),
-              new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
-            );
-            ring.position.set(sys.coords[0], sys.coords[1], sys.coords[2]);
-            layers.genRings.add(ring);
-          }
-        });
-      }
-
-      function rebuildLinksLayer() {
-        clearGroup(layers.links);
-        if (!layerFlags.links) return;
-
-        const buckets = { GP: [], IC: [], FW: [], FS: [] };
-        uniqueLinks.forEach(({ a, b }) => {
-          if (!layerFlags[a.group] || !layerFlags[b.group]) return;
-          let key = "FW";
-          if (a.group === "FS" || b.group === "FS") key = "FS";
-          else if (a.group === "IC" || b.group === "IC") key = "IC";
-          else if (a.group === "GP" && b.group === "GP") key = "GP";
-          buckets[key].push(a.coords[0], a.coords[1], a.coords[2], b.coords[0], b.coords[1], b.coords[2]);
-        });
-
-        const styles = {
-          GP: { color: 0xf5b041, opacity: 0.45 },
-          IC: { color: 0x38bdf8, opacity: 0.28 },
-          FW: { color: 0x34d399, opacity: 0.20 },
-          FS: { color: 0xa78bfa, opacity: 0.36 }
-        };
-
-        Object.entries(buckets).forEach(([k, pts]) => {
-          if (!pts.length) return;
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-          layers.links.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
-            color: styles[k].color,
-            transparent: true,
-            opacity: styles[k].opacity
-          })));
-        });
-      }
-
-      function syncLayerVisibility() {
-        ["GP", "IC", "FW", "FS"].forEach((g) => {
-          layers["stars" + g].visible = layerFlags[g];
-          layers["labels" + g].visible = layerFlags[g] && layerFlags.labels;
-        });
-        layers.orion.visible = layerFlags.orion;
-        layers.sightline.visible = layerFlags.sightline;
-        rebuildLinksLayer();
-        refreshGeneratedRings();
-      }
-
-      // =======================================================================
-      // 6. SELECTION & CAMERA FLY-TO
-      // =======================================================================
-      const fly = { active: false, target: new THREE.Vector3(), cam: new THREE.Vector3() };
-      function flyTo(tVec, cVec) {
-        fly.active = true;
-        fly.target.copy(tVec);
-        fly.cam.copy(cVec);
-      }
-      controls.addEventListener("start", () => { fly.active = false; });
-
-      function selectEntity(entity, shouldFly) {
-        selectedEntity = entity;
-        const pos = new THREE.Vector3(entity.coords[0], entity.coords[1], entity.coords[2]);
-        clearGroup(layers.activeLinks);
-
-        if (entity.isBlackHole) {
-          selectRing.visible = false;
-          if (shouldFly) flyTo(pos, new THREE.Vector3(-4.5, 4.5, 9.0));
-        } else if (entity.isLandmark) {
-          selectRing.visible = false;
-          if (shouldFly) {
-            if (entity.landmarkKind === "orion") {
-              // Frame M42 looking from the Golden Path rim so the cluster sits in the foreground!
-              flyTo(pos, new THREE.Vector3(14, 14, 34));
-            } else {
-              flyTo(pos, pos.clone().add(new THREE.Vector3(-8, 7, 14)));
-            }
-          }
-        } else {
-          selectRing.position.copy(pos);
-          selectRing.visible = true;
-
-          if (entity.neighbors && entity.neighbors.length > 0) {
-            const pts = [];
-            entity.neighbors.forEach((n) => {
-              pts.push(entity.coords[0], entity.coords[1], entity.coords[2], n.system.coords[0], n.system.coords[1], n.system.coords[2]);
-            });
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-            layers.activeLinks.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
-              color: 0xf5b041, transparent: true, opacity: 0.92
-            })));
-          }
-
-          if (shouldFly) {
-            const offset = camera.position.clone().sub(controls.target);
-            if (offset.lengthSq() < 0.01) offset.set(0, 5, 10);
-            offset.normalize().multiplyScalar(Math.min(Math.max(offset.length(), 8.5), 13.5));
-            flyTo(pos, pos.clone().add(offset));
-          }
-        }
-
-        renderDossier(entity);
-      }
-
-      // =======================================================================
-      // 7. RIGHT DOSSIER SIDEBAR, LANDMARKS, SYSTEM HISTORY & WORLD CARDS
-      // =======================================================================
-      const dossierEl = document.getElementById("dossier");
-      const dBadges = document.getElementById("d-badges");
-      const dName = document.getElementById("d-name");
-      const dRole = document.getElementById("d-role");
-      const dBody = document.getElementById("d-body");
-
-      function renderSystemHistoryHTML(sysId) {
-        const hits = timelineEvents.filter((ev) => ev.systemId === sysId || ev.originSystemId === sysId);
-        const catColor = (cat) => {
-          const c = String(cat || "").toLowerCase();
-          if (c.includes("zakrep") || c.includes("spirefall")) return "tl-gold";
-          if (c.includes("osvoy") || c.includes("scope")) return "tl-emerald";
-          if (c.includes("mishap") || c.includes("crisis")) return "tl-crimson";
-          if (c.includes("lore") || c.includes("manual")) return "tl-violet";
-          return "";
-        };
-
-        let body = "";
-        if (!hits.length) {
-          body = `<div class="tl-empty">No chronicle events recorded for this system yet. Run Smeny in colonies.html or add lore in timeline.html.</div>`;
-        } else {
-          body = `<div class="tl-list">` + hits.slice(0, 12).map((ev) => `
-            <div class="tl-item ${catColor(ev.category)}">
-              <div class="tl-top">
-                <span class="tl-ny">${ev.ny} NY</span>
-                <span class="tl-cat">${esc(String(ev.category || "event").replace(/_/g, " "))}</span>
-              </div>
-              <div class="tl-title">${esc(ev.title || "Chronicle Entry")}</div>
-              ${ev.summary ? `<div class="tl-summary">${esc(ev.summary)}</div>` : ""}
-            </div>
-          `).join("") + `</div>`;
-        }
-
-        return `
-          <div>
-            <div class="sec-head">
-              <h3 class="sec-title" style="color:var(--cyan)">System History (${hits.length})</h3>
-              <a href="timeline.html?system=${encodeURIComponent(sysId)}" class="btn btn-cyan btn-sm">Open in Timeline &rarr;</a>
-            </div>
-            ${body}
-          </div>
-        `;
-      }
-
-      function renderLandmarkDossier(entity) {
-        if (entity.landmarkKind === "orion") {
-          dBadges.innerHTML = `<span class="badge b-rose">M42 // NEBULA</span><span class="badge b-id">60 LY</span>`;
-          dName.textContent = entity.name;
-          dRole.textContent = entity.type;
-
-          const angDeg = (diam, d) => (2 * Math.atan(diam / (2 * d)) * 180 / Math.PI);
-          const vantages = [
-            { label: "Dushara (GP-10 Rim)", id: "GP-10", fallback: [10.7, -0.6, 1.2] },
-            { label: "The Djinn (Center)",  id: "DJINN", fallback: [0, 0, 0] },
-            { label: "Shams (GP-01)",       id: "GP-01", fallback: [-5.7, 6.2, -13.9] },
-            { label: "Enki (FS-03)",        id: "FS-03", fallback: [-16.5, 0.2, -2.5] }
-          ];
-
-          const rows = vantages.map((v) => {
-            const sys = v.id === "DJINN" ? singEntity : systemById.get(v.id);
-            const c = sys ? sys.coords : v.fallback;
-            const d = dist3D(c, entity.coords);
-            const fullA = angDeg(25.0, d);
-            const coreA = angDeg(4.0, d);
-            const magC = (5.13 + 5 * Math.log10(d / 1344.0)).toFixed(1);
-            return `
-              <tr>
-                <td style="color:#f8fafc;font-weight:600">${esc(v.label)}</td>
-                <td>${d.toFixed(1)} ly</td>
-                <td style="color:#fbcfe8;font-weight:700">${fullA.toFixed(1)}&deg;</td>
-                <td style="color:#bae6fd">${coreA.toFixed(1)}&deg;</td>
-                <td style="color:#fde68a">${magC}</td>
-              </tr>
-            `;
-          }).join("");
-
-          dBody.innerHTML = `
-            <div class="metrics-grid">
-              <div class="metric wide">
-                <div class="metric-k">Cluster Coordinates (1:1 Scale)</div>
-                <div class="metric-v">[${fmtCoord(entity.coords[0])}, ${fmtCoord(entity.coords[1])}, ${fmtCoord(entity.coords[2])}] ly</div>
-              </div>
-              <div class="metric">
-                <div class="metric-k">Physical Span (M42)</div>
-                <div class="metric-v">~25 ly Veil / ~4 ly Core</div>
-              </div>
-              <div class="metric">
-                <div class="metric-k">Trapezium Asterism</div>
-                <div class="metric-v">4 OB Stars (1.5 ly)</div>
-              </div>
-            </div>
-
-            <div class="panel-box" style="font-size:11.5px;line-height:1.5;color:#cbd5e1;">
-              <strong style="color:var(--rose);font-family:var(--font-mono);">REAL-UNIVERSE ANCHOR:</strong><br />
-              Extending the galactic sightline from <strong>Old Sol (1,600 ly)</strong> through <strong>Enki (FS-03)</strong> and <strong>The Djinn</strong> points directly into the glowing heart of M42, 60 light-years beyond the singularity.
-              <div style="margin-top:7px;">
-                <strong style="color:var(--cyan);font-family:var(--font-mono);">NAKED-EYE APPEARANCE:</strong><br />
-                Because extended-object surface brightness is conserved with distance, M42 does not blind the sky like a saturated photograph—instead it hangs as a colossal, ghostly <strong>silver-green and rose veil spanning 20&deg;&ndash;29&deg;</strong> (wider than an outstretched hand) around the blazing blue-white diamond of the Trapezium, whose lead star <strong>Theta&sup1; Ori C</strong> outshines Sirius.
-              </div>
-            </div>
-
-            <div>
-              <div class="sec-head"><h3 class="sec-title" style="color:var(--rose)">Apparent Sky Size Across the Cluster</h3></div>
-              <table class="lm-table">
-                <thead>
-                  <tr><th>Vantage</th><th>Dist</th><th>M42</th><th>Core</th><th>&theta;&sup1;C Mag</th></tr>
-                </thead>
-                <tbody>${rows}</tbody>
-              </table>
-            </div>
-
-            <div class="panel-box" style="border-color:var(--rose-border);background:rgba(244,114,182,0.06);font-size:11.5px;line-height:1.45;color:#fbcfe8;">
-              <strong style="font-family:var(--font-mono);font-size:10px;color:var(--rose);">TABLETOP SENSOR HOOK (OPTICAL CLUTTER):</strong><br />
-              Along the +X Golden Path rim (<em>Suwa, Dushara, Almaqah</em>), M42's bright H-alpha/O-III emission wall degrades passive optical silhouettes. <em>Blackflag</em> runners approaching out of the Orion vector gain <strong>+1 DM</strong> to cold-drift stealth until crossing Vane Line gradiometer range.
-            </div>
-
-            <div>
-              <div class="sec-head"><h3 class="sec-title">Sightline Anchors</h3></div>
-              <div class="neighbors-list" id="lm-anchors"></div>
-            </div>
-          `;
-        } else {
-          // Sol Vector Landmark
-          dBadges.innerHTML = `<span class="badge b-id">SOL-VEC</span><span class="badge b-canon">GALACTIC BEARING</span>`;
-          dName.textContent = entity.name;
-          dRole.textContent = entity.type;
-
-          dBody.innerHTML = `
-            <div class="metrics-grid">
-              <div class="metric wide">
-                <div class="metric-k">True Distance to Old Sol</div>
-                <div class="metric-v">~1,600 Light-Years (3,200+ yrs @ 0.5c)</div>
-              </div>
-              <div class="metric wide">
-                <div class="metric-k">Sightline Alignment</div>
-                <div class="metric-v">Sol &larr; Enki (FS-03) &larr; The Djinn &rarr; M42 Trapezium</div>
-              </div>
-            </div>
-            <div class="panel-box" style="font-size:12px;line-height:1.5;color:#cbd5e1;">
-              A ray drawn from <strong>The Djinn</strong> through the Far Shroud star <strong>Enki (FS-03)</strong> points directly back toward Earth and the Sol System, 1,600 light-years away. Looking along the opposite bearing through the cluster reveals the <strong>Orion Nebula (M42)</strong> just 60 light-years beyond the singularity.
-            </div>
-            <div>
-              <div class="sec-head"><h3 class="sec-title">Sightline Anchors</h3></div>
-              <div class="neighbors-list" id="lm-anchors"></div>
-            </div>
-          `;
-        }
-
-        const wrap = document.getElementById("lm-anchors");
-        if (wrap) {
-          const targets = [
-            { label: "Dushara (GP-10)", sub: "Closest Golden Path Rim to M42", entity: systemById.get("GP-10") },
-            { label: "The Djinn [0,0,0]", sub: "Cluster Singularity Origin", entity: singEntity },
-            { label: "Enki (FS-03)", sub: "Sol-Vector Far Shroud Anchor", entity: systemById.get("FS-03") },
-            { label: "Orion Nebula (M42)", sub: "Trapezium Core (60 ly)", entity: orionEntity }
-          ].filter((t) => t.entity && t.entity.id !== entity.id);
-
-          targets.forEach((t) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "nb-btn";
-            btn.innerHTML = `
-              <div><div class="nb-name">${esc(t.label)}</div><div class="nb-meta">${esc(t.sub)}</div></div>
-              <div class="nb-right"><div class="nb-dist">Focus &rarr;</div></div>
-            `;
-            btn.addEventListener("click", () => selectEntity(t.entity, true));
-            wrap.appendChild(btn);
-          });
-        }
-
-        dossierEl.classList.add("is-open");
-      }
-
-      function renderWorldCardHTML(world, tier, isEditable) {
-        const sp = world.spheres || {};
-        const isExp = expandedWorlds.has(world.id);
-        const zb = `zb-${world.zone || "green"}`;
-
-        const cell = (k) => {
-          if (tier === 0) {
-            if (k === "LIT") {
-              const est = sp.LIT !== undefined ? `~${Math.max(0, sp.LIT - 1)}-${Math.min(12, sp.LIT + 1)}` : "?";
-              return `<div class="sp-pill sev-warn"><span class="sp-k">LIT</span><span class="sp-v">${est}</span></div>`;
-            }
-            return `<div class="sp-pill sev-locked"><span class="sp-k">${k}</span><span class="sp-v">?</span></div>`;
-          }
-          if (tier === 1 && k === "BIO") {
-            return `<div class="sp-pill sev-locked"><span class="sp-k">BIO</span><span class="sp-v">REQ.</span></div>`;
-          }
-          const v = sp[k] !== undefined ? sp[k] : 0;
-          return `<div class="sp-pill ${pillSeverity(k, v)}"><span class="sp-k">${k}</span><span class="sp-v">${v}</span></div>`;
-        };
-
-        const hooks = getCepheusHooks(sp, world.zone, world.tidalHeat);
-
-        const renderHookRow = (key, val, hookObj) => {
-          const sev = pillSeverity(key, val);
-          const badge = sev === "sev-haz"
-            ? `<span class="hook-pill hp-haz">HAZARD</span>`
-            : sev === "sev-warn"
-              ? `<span class="hook-pill hp-warn">CAUTION</span>`
-              : "";
-          const warnSpan = hookObj.warn ? ` <span class="warn-text">${esc(hookObj.warn)}</span>` : "";
-          return `<div class="hook-row ${sev}"><strong>${key} (${val}):</strong>${badge}${esc(hookObj.base)}${warnSpan}</div>`;
-        };
-
-        const headerTags = [];
-        if (tier >= 1) {
-          [["LIT", sp.LIT, hooks.lit], ["MAG", sp.MAG, hooks.mag], ["ATM", sp.ATM, hooks.atm], ["HYD", sp.HYD, hooks.hyd]].forEach(([k, v, h]) => {
-            const sev = pillSeverity(k, v);
-            if (h.tag && (sev === "sev-warn" || sev === "sev-haz")) {
-              headerTags.push(`<span class="w-badge ${sev === "sev-haz" ? "wb-haz" : "wb-warn"}">${esc(h.tag)}</span>`);
-            }
-          });
-          if (tier >= 2) {
-            const bSev = pillSeverity("BIO", sp.BIO);
-            if (hooks.bio.tag && (bSev === "sev-warn" || bSev === "sev-haz")) {
-              headerTags.push(`<span class="w-badge ${bSev === "sev-haz" ? "wb-haz" : "wb-warn"}">${esc(hooks.bio.tag)}</span>`);
-            }
-          }
-        }
-
-        return `
-          <div class="world-card ${zb} ${isExp ? "is-expanded" : ""}" data-world-id="${esc(world.id)}">
-            <div class="world-card-head" data-action="toggle-world" data-world-id="${esc(world.id)}">
-              <div class="world-title-row">
-                <input type="text" class="world-name-input" data-action="rename-world" data-world-id="${esc(world.id)}" value="${esc(world.name)}" ${isEditable ? "" : "readonly"} />
-                <div class="world-badges">
-                  ${world.tidalHeat ? '<span class="w-badge wb-tidal">TIDAL HEAT</span>' : ""}
-                  ${headerTags.join("")}
-                  <span class="w-badge wb-type">${esc(world.type || "World")}</span>
-                  <span class="wb-chevron">${isExp ? "&#9662;" : "&#9656;"}</span>
-                </div>
-              </div>
-              <div class="sphere-pills">
-                ${cell("LIT")}${cell("MAG")}${cell("ATM")}${cell("HYD")}${cell("BIO")}
-              </div>
-            </div>
-            <div class="world-card-details">
-              ${tier === 0
-                ? `<div class="hook-list"><div class="hook-row"><strong>Tier 0 Remote Astrometry:</strong> Only approximate mass/LIT is visible from light-years away. System Ingress required for MAG/ATM/HYD.</div></div>`
-                : `
-                  <div class="hook-list">
-                    ${renderHookRow("LIT", sp.LIT, hooks.lit)}
-                    ${renderHookRow("MAG", sp.MAG, hooks.mag)}
-                    ${renderHookRow("ATM", sp.ATM, hooks.atm)}
-                    ${renderHookRow("HYD", sp.HYD, hooks.hyd)}
-                    ${tier >= 2
-                      ? renderHookRow("BIO", sp.BIO, hooks.bio)
-                      : `<div class="hook-row"><strong>BIO:</strong><em>[RECON REQ.] Close to Vane Line for Tier 2 Biosphere scan.</em></div>`
-                    }
-                  </div>
-                  ${world.notes ? `<div class="world-note-line">${esc(world.notes)}</div>` : ""}
-                `
-              }
-              ${isEditable ? `
-                <div class="world-actions">
-                  <button type="button" class="btn btn-gold btn-sm" data-action="reroll-world" data-world-id="${esc(world.id)}">Re-roll World</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete-world" data-world-id="${esc(world.id)}">Delete World</button>
-                </div>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }
-
-      function renderDossier(entity) {
-        if (entity.isBlackHole) {
-          renderSingularityDossier(entity);
-          return;
-        }
-        if (entity.isLandmark) {
-          renderLandmarkDossier(entity);
-          return;
-        }
-
-        const isPlayerMode = Boolean(playerShareState && playerShareState.sysId === entity.id);
-        const tier = isPlayerMode ? playerShareState.tier : 2;
-        const resolved = isPlayerMode
-          ? { data: playerShareState.data, isForked: false, isCanonLocked: true }
-          : getEffectiveSystemData(entity);
-
-        const sysData = resolved.data;
-        const isEditable = !isPlayerMode && Boolean(sysData) && !resolved.isCanonLocked;
-
-        dBadges.innerHTML = `<span class="badge b-id">${esc(entity.id)}</span>`;
-        if (entity.canon && !resolved.isForked) dBadges.innerHTML += `<span class="badge b-canon">CANON</span>`;
-        if (resolved.isForked) dBadges.innerHTML += `<span class="badge b-forked">FORKED CANON</span>`;
-        dBadges.innerHTML += `<span class="badge b-${entity.group.toLowerCase()}">${esc(entity.region)}</span>`;
-        if (!entity.canon && sysData && !isPlayerMode) dBadges.innerHTML += `<span class="badge b-gen">GENERATED</span>`;
-
-        dName.textContent = entity.name;
-        dRole.textContent = entity.role;
-
-        // Calculate live distance & M42 apparent angular width from this star
-        const distToM42 = orionEntity ? dist3D(entity.coords, orionEntity.coords) : null;
-        const m42Ang = distToM42 ? (2 * Math.atan(25.0 / (2 * distToM42)) * 180 / Math.PI) : null;
-
-        let html = `
-          <div class="metrics-grid">
-            <div class="metric wide">
-              <div class="metric-k">3D Coordinates (Origin: The Djinn)</div>
-              <div class="metric-v">[${fmtCoord(entity.coords[0])}, ${fmtCoord(entity.coords[1])}, ${fmtCoord(entity.coords[2])}] ly</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">Spectral Class</div>
-              <div class="metric-v">${esc(entity.spectral)}</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">Dist. to The Djinn</div>
-              <div class="metric-v">${entity.distToDjinn.toFixed(2)} ly</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">Est. Heliopause</div>
-              <div class="metric-v">${esc(entity.heliopause)}</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">M42 Sky Span</div>
-              <div class="metric-v" style="color:#fbcfe8">${m42Ang ? `${m42Ang.toFixed(1)}&deg; (${distToM42.toFixed(1)} ly)` : "—"}</div>
-            </div>
-          </div>
-        `;
-
-        html += `<div>`;
-        html += `<div class="sec-head"><h3 class="sec-title">Orbital Zones &amp; Landable Worlds</h3>`;
-        if (!isPlayerMode) {
-          if (entity.canon && !resolved.isForked) {
-            html += `<button type="button" class="btn btn-gold btn-sm" id="btn-fork-canon">Unlock &amp; Fork Canon</button>`;
-          } else if (entity.canon && resolved.isForked) {
-            html += `<button type="button" class="btn btn-danger btn-sm" id="btn-revert-canon">Revert to Canon</button>`;
-          } else {
-            html += `<button type="button" class="btn btn-gold btn-sm" id="btn-gen-sys">${sysData ? "Re-roll System" : "Generate System"}</button>`;
-          }
-        }
-        html += `</div>`;
-
-        if (!sysData) {
-          html += `
-            <div class="panel-box" style="font-size:12px;line-height:1.5;color:#cbd5e1;">
-              <strong style="color:var(--cyan);font-family:var(--font-mono);">UNCHARTED FRONTIER</strong><br />
-              Only Tier 0 remote astrometry is logged for <strong>${esc(entity.name)}</strong>. Click <strong>Generate System</strong> to roll its Red/Green/Blue/White orbital slots, Blue Zone Triad, and zone-adjusted <strong>5-'Sphere Cascades</strong> for all landable worlds and moons.
-            </div>
-          `;
-        } else {
-          if (tier >= 1) {
-            const tr = sysData.triad || {};
-            html += `
-              <div class="panel-box" style="margin-bottom:10px;">
-                <div style="font-family:var(--font-mono);font-size:10px;color:var(--emerald);margin-bottom:4px;">
-                  ${esc(sysData.status || "SURVEYED")}${tier >= 2 && sysData.arkStamp ? ` // ARK ${esc(sysData.arkStamp)}` : ""}
-                </div>
-                ${tier >= 2 && sysData.primaryFaction ? `<div style="font-size:11.5px;color:#e2e8f0;margin-bottom:4px;"><strong>Primary Faction:</strong> ${esc(sysData.primaryFaction)}</div>` : ""}
-                ${tier >= 2 && sysData.hook ? `<div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;margin-bottom:6px;">${esc(sysData.hook)}</div>` : ""}
-                <div class="triad-pills">
-                  <span class="t-pill ${tr.relay ? "is-on" : ""}">RELAY ${tr.relay ? "ONLINE" : "NONE"}</span>
-                  <span class="t-pill ${tr.anchorage ? "is-on" : ""}">ANCHORAGE ${tr.anchorage ? "ACTIVE" : "NONE"}</span>
-                  <span class="t-pill ${tr.traveler ? "is-on" : ""}">TRAVELER ${tr.traveler ? "OPEN" : "NONE"}</span>
-                  ${tr.sparkAccelerator ? `<span class="t-pill is-spark">RED ZONE SPARK ACCELERATOR</span>` : ""}
-                </div>
-              </div>
-            `;
-          } else {
-            html += `
-              <div class="panel-box" style="margin-bottom:10px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">
-                BLUE ZONE TRIAD &amp; FACTION DATA: [HIDDEN — TIER 1 INGRESS REQUIRED]
-              </div>
-            `;
-          }
-
-          const zoneDefs = [
-            { key: "red", title: "RED ZONE — High-Flux Inner", cls: "z-red" },
-            { key: "green", title: "GREEN ZONE — Habitable Band", cls: "z-green" },
-            { key: "blue", title: "BLUE ZONE — Giants & Moons", cls: "z-blue" },
-            { key: "white", title: "WHITE ZONE — Kuiper / Oort Fringe", cls: "z-white" }
-          ];
-
-          zoneDefs.forEach(({ key, title, cls }) => {
-            const items = (sysData.zones && sysData.zones[key]) || [];
-            html += `<div class="zone-block"><div class="zone-hdr"><span class="${cls}">${title}</span><span style="color:var(--text-dim)">${items.length} Slot${items.length === 1 ? "" : "s"}</span></div><div class="zone-content">`;
-            if (!items.length) {
-              html += `<div class="empty-zone">No charted orbital bodies in this zone.</div>`;
-            } else {
-              items.forEach((item) => {
-                if (item.landable) {
-                  html += renderWorldCardHTML(item, tier, isEditable);
-                } else {
-                  const moons = Array.isArray(item.moons) ? item.moons : [];
-                  html += `
-                    <div class="nonland-row">
-                      <div class="nonland-top">
-                        <span class="nonland-name">${esc(item.name)}</span>
-                        <span class="nonland-tag">${esc(item.type || "Non-Landable")}</span>
-                      </div>
-                      ${item.notes ? `<div class="nonland-desc">${esc(item.notes)}</div>` : ""}
-                      ${moons.length ? `<div class="nested-moons">${moons.map((m) => renderWorldCardHTML(m, tier, isEditable)).join("")}</div>` : ""}
-                    </div>
-                  `;
-                }
-              });
-            }
-            html += `</div></div>`;
-          });
-
-          if (isEditable) {
-            html += `
-              <div class="add-world-box">
-                <div style="font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:var(--cyan);letter-spacing:0.06em;">+ ADD CUSTOM LANDABLE WORLD / MOON</div>
-                <div class="add-world-row">
-                  <input type="text" id="add-world-name" class="form-input" style="flex:1;min-width:120px;" placeholder="World / Moon name..." />
-                  <select id="add-world-zone" class="form-select">
-                    <option value="green">Green Terrestrial</option>
-                    <option value="red">Red Terrestrial</option>
-                    <option value="blue">Blue Zone Moon</option>
-                    <option value="white">White Cryo-Dwarf</option>
-                  </select>
-                </div>
-                <div class="add-world-row" style="justify-content:space-between;">
-                  <label class="tidal-check" id="add-tidal-wrap" style="display:none;">
-                    <input type="checkbox" id="add-world-tidal" checked /> Tidal Heat (HYD +2 / BIO +1)
-                  </label>
-                  <button type="button" class="btn btn-cyan btn-sm" id="btn-add-world" style="margin-left:auto;">Add World</button>
-                </div>
-              </div>
-            `;
-          }
-        }
-        html += `</div>`;
-
-        // System History / Timeline Panel (Shown in GM view or Tier 2 Player Recon)
-        if (!isPlayerMode || tier >= 2) {
-          html += renderSystemHistoryHTML(entity.id);
-        }
-
-        if (!isPlayerMode) {
-          const noteVal = gmOverlay.notes[entity.id] || "";
-          html += `
-            <div>
-              <div class="sec-head"><h3 class="sec-title">GM Campaign Notes (Local Auto-Save)</h3></div>
-              <textarea id="gm-notes-input" class="gm-notes" placeholder="Private campaign hooks, faction agendas, or party rumors...">${esc(noteVal)}</textarea>
-            </div>
-          `;
-        }
-
-        if (!isPlayerMode && sysData) {
-          html += `
-            <div>
-              <div class="sec-head"><h3 class="sec-title">Share Player Link (Fog of War)</h3></div>
-              <div class="share-bar">
-                <select id="share-tier-select" class="form-select" style="flex:1;">
-                  <option value="0">Tier 0 — Remote Astrometry</option>
-                  <option value="1" selected>Tier 1 — System Ingress</option>
-                  <option value="2">Tier 2 — Vane Line Recon</option>
-                </select>
-                <button type="button" class="btn btn-cyan" id="btn-copy-share">Copy Share Link</button>
-              </div>
-            </div>
-          `;
-        }
-
-        html += `
-          <div>
-            <div class="sec-head">
-              <h3 class="sec-title">Jump Links (&le; 5.00 ly)</h3>
-              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">${entity.neighbors.length} Link${entity.neighbors.length === 1 ? "" : "s"}</span>
-            </div>
-            <div class="neighbors-list" id="d-neighbors"></div>
-          </div>
-        `;
-
-        if (entity.nearestBeyond) {
-          const nb = entity.nearestBeyond.system;
-          const d = entity.nearestBeyond.dist;
-          const tYrs = Math.ceil(d / 0.5) + 1;
-          html += `
-            <div>
-              <div class="sec-head">
-                <h3 class="sec-title" style="color:var(--violet)">Nearest Long-Burn (&gt; 5.00 ly)</h3>
-              </div>
-              <div class="neighbors-list">
-                <button type="button" class="nb-btn is-longburn" id="btn-nearest-beyond">
-                  <div>
-                    <div class="nb-name">${esc(nb.name)}</div>
-                    <div class="nb-meta">${esc(nb.id)} &middot; ${esc(nb.spectral)}</div>
-                  </div>
-                  <div class="nb-right">
-                    <div class="nb-dist" style="color:var(--violet)">${d.toFixed(2)} ly</div>
-                    <div class="nb-time">${tYrs} yrs @ 0.5c</div>
-                  </div>
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
-        dBody.innerHTML = html;
-        wireDossierEvents(entity, isPlayerMode, resolved, isEditable);
-        dossierEl.classList.add("is-open");
-      }
-
-      function renderSingularityDossier(sing) {
-        dBadges.innerHTML = `<span class="badge b-canon">SINGULARITY</span><span class="badge b-id">ORIGIN</span>`;
-        dName.textContent = sing.name || "The Djinn";
-        dRole.textContent = sing.type || "Stellar-Mass Black Hole Singularity";
-
-        const closest = masterSystems.slice().sort((a, b) => a.distToDjinn - b.distToDjinn).slice(0, 6);
-        dBody.innerHTML = `
-          <div class="metrics-grid">
-            <div class="metric wide">
-              <div class="metric-k">Cluster Origin Coordinates</div>
-              <div class="metric-v">[+0.0, +0.0, +0.0] ly</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">Sol Bearing (via Enki)</div>
-              <div class="metric-v">1,600 ly</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">Orion Nebula (M42)</div>
-              <div class="metric-v" style="color:#fbcfe8">60 ly (23.5&deg; sky)</div>
-            </div>
-            <div class="metric wide">
-              <div class="metric-k">Cluster Network</div>
-              <div class="metric-v">${masterSystems.length} Systems // ${uniqueLinks.length} Jump Links (&le; 5.00 ly)</div>
-            </div>
-          </div>
-          <div class="panel-box" style="font-size:12px;line-height:1.5;color:#cbd5e1;">
-            ${esc(sing.notes || "Gravitational anchor of the 100-system cluster and site of ARK-Alpha's 0.6c slingshot.")}
-          </div>
-          <div>
-            <div class="sec-head"><h3 class="sec-title">Closest Bound Stars</h3></div>
-            <div class="neighbors-list" id="d-bh-closest"></div>
-          </div>
-        `;
-        const wrap = document.getElementById("d-bh-closest");
-        closest.forEach((s) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "nb-btn";
-          btn.innerHTML = `
-            <div><div class="nb-name">${esc(s.name)}</div><div class="nb-meta">${esc(s.id)} &middot; ${esc(s.spectral)}</div></div>
-            <div class="nb-right"><div class="nb-dist">${s.distToDjinn.toFixed(2)} ly</div><div class="nb-time">${esc(s.group)}</div></div>
-          `;
-          btn.addEventListener("click", () => selectEntity(s, true));
-          wrap.appendChild(btn);
-        });
-        dossierEl.classList.add("is-open");
-      }
-
-      function findWorldInZones(zones, worldId) {
-        for (const zk of ["red", "green", "blue", "white"]) {
-          const arr = zones[zk] || [];
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].id === worldId) return { parentArr: arr, index: i, world: arr[i] };
-            if (Array.isArray(arr[i].moons)) {
-              for (let m = 0; m < arr[i].moons.length; m++) {
-                if (arr[i].moons[m].id === worldId) return { parentArr: arr[i].moons, index: m, world: arr[i].moons[m] };
-              }
-            }
-          }
-        }
-        return null;
-      }
-
-      function wireDossierEvents(entity, isPlayerMode, resolved, isEditable) {
-        dBody.querySelectorAll('[data-action="toggle-world"]').forEach((el) => {
-          el.addEventListener("click", (e) => {
-            if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
-            const wid = el.dataset.worldId;
-            if (expandedWorlds.has(wid)) expandedWorlds.delete(wid);
-            else expandedWorlds.add(wid);
-            const card = el.closest(".world-card");
-            if (card) {
-              card.classList.toggle("is-expanded", expandedWorlds.has(wid));
-              const chev = card.querySelector(".wb-chevron");
-              if (chev) chev.innerHTML = expandedWorlds.has(wid) ? "&#9662;" : "&#9656;";
-            }
-          });
-        });
-
-        if (!isPlayerMode) {
-          const forkBtn = document.getElementById("btn-fork-canon");
-          if (forkBtn) {
-            forkBtn.addEventListener("click", () => {
-              gmOverlay.forkedCanon[entity.id] = JSON.parse(JSON.stringify(resolved.data));
-              saveGMOverlay();
-              renderDossier(entity);
-              showToast(`Unlocked local fork of ${entity.name}.`);
-            });
-          }
-
-          const revBtn = document.getElementById("btn-revert-canon");
-          if (revBtn) {
-            revBtn.addEventListener("click", () => {
-              delete gmOverlay.forkedCanon[entity.id];
-              saveGMOverlay();
-              renderDossier(entity);
-              showToast(`Reverted ${entity.name} to Master Canon.`);
-            });
-          }
-
-          const genBtn = document.getElementById("btn-gen-sys");
-          if (genBtn) {
-            genBtn.addEventListener("click", () => {
-              gmOverlay.generated[entity.id] = generateFrontierSystem(entity);
-              saveGMOverlay();
-              renderDossier(entity);
-              showToast(`Generated & saved ${entity.name} (${entity.id}).`);
-            });
-          }
-
-          const notesEl = document.getElementById("gm-notes-input");
-          if (notesEl) {
-            notesEl.addEventListener("input", () => {
-              gmOverlay.notes[entity.id] = notesEl.value;
-              saveGMOverlay();
-            });
-          }
-
-          const shareBtn = document.getElementById("btn-copy-share");
-          if (shareBtn) {
-            shareBtn.addEventListener("click", () => {
-              const tierVal = parseInt(document.getElementById("share-tier-select").value, 10);
-              copyPlayerShareLink(entity, resolved.data, tierVal);
-            });
-          }
-
-          if (isEditable && resolved.data) {
-            const targetBucket = entity.canon ? gmOverlay.forkedCanon[entity.id] : gmOverlay.generated[entity.id];
-
-            dBody.querySelectorAll('[data-action="rename-world"]').forEach((inp) => {
-              inp.addEventListener("input", () => {
-                const found = findWorldInZones(targetBucket.zones, inp.dataset.worldId);
-                if (found) {
-                  found.world.name = inp.value;
-                  saveGMOverlay();
-                }
-              });
-            });
-
-            dBody.querySelectorAll('[data-action="reroll-world"]').forEach((btn) => {
-              btn.addEventListener("click", () => {
-                const found = findWorldInZones(targetBucket.zones, btn.dataset.worldId);
-                if (!found) return;
-                const c = rollWorldCascade(found.world.zone, found.world.tidalHeat);
-                found.world.spheres = c.spheres;
-                found.world.notes = c.notes;
-                saveGMOverlay();
-                renderDossier(entity);
-                showToast(`Re-rolled ${found.world.name}.`);
-              });
-            });
-
-            dBody.querySelectorAll('[data-action="delete-world"]').forEach((btn) => {
-              btn.addEventListener("click", () => {
-                const found = findWorldInZones(targetBucket.zones, btn.dataset.worldId);
-                if (!found) return;
-                const removed = found.world.name;
-                found.parentArr.splice(found.index, 1);
-                expandedWorlds.delete(btn.dataset.worldId);
-                saveGMOverlay();
-                renderDossier(entity);
-                showToast(`Deleted ${removed}.`);
-              });
-            });
-
-            const zoneSel = document.getElementById("add-world-zone");
-            const tidalWrap = document.getElementById("add-tidal-wrap");
-            if (zoneSel && tidalWrap) {
-              zoneSel.addEventListener("change", () => {
-                tidalWrap.style.display = zoneSel.value === "blue" ? "inline-flex" : "none";
-              });
-            }
-
-            const addBtn = document.getElementById("btn-add-world");
-            if (addBtn && zoneSel) {
-              addBtn.addEventListener("click", () => {
-                const z = zoneSel.value;
-                const customName = (document.getElementById("add-world-name")?.value || "").trim();
-                const tidal = z === "blue" ? Boolean(document.getElementById("add-world-tidal")?.checked) : false;
-                const typeMap = { red: "Scorched Terrestrial", green: "Terrestrial", blue: "Explorable Moon", white: "Cryo-Dwarf" };
-                const c = rollWorldCascade(z, tidal);
-                const newId = uid();
-                const newWorld = {
-                  id: newId, zone: z, landable: true,
-                  name: customName || `${entity.name} New ${z === "blue" ? "Moon" : "World"}`,
-                  type: typeMap[z], tidalHeat: tidal, spheres: c.spheres, notes: c.notes
-                };
-                if (z === "blue") {
-                  const giant = targetBucket.zones.blue.find((b) => !b.landable);
-                  if (giant) {
-                    if (!Array.isArray(giant.moons)) giant.moons = [];
-                    giant.moons.push(newWorld);
-                  } else {
-                    targetBucket.zones.blue.push(newWorld);
-                  }
-                } else {
-                  targetBucket.zones[z].push(newWorld);
-                }
-                expandedWorlds.add(newId);
-                saveGMOverlay();
-                renderDossier(entity);
-                showToast(`Added ${newWorld.name}.`);
-              });
-            }
-          }
-        }
-
-        const nbWrap = document.getElementById("d-neighbors");
-        if (nbWrap) {
-          entity.neighbors.forEach(({ system: nb, dist }) => {
-            const tYrs = Math.ceil(dist / 0.5) + 1;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "nb-btn";
-            btn.innerHTML = `
-              <div>
-                <div class="nb-name">${esc(nb.name)}</div>
-                <div class="nb-meta">${esc(nb.id)} &middot; ${esc(nb.spectral)}</div>
-              </div>
-              <div class="nb-right">
-                <div class="nb-dist">${dist.toFixed(2)} ly</div>
-                <div class="nb-time">${tYrs} yrs @ 0.5c &middot; 2 Spark</div>
-              </div>
-            `;
-            btn.addEventListener("click", () => selectEntity(nb, true));
-            nbWrap.appendChild(btn);
-          });
-        }
-
-        const beyondBtn = document.getElementById("btn-nearest-beyond");
-        if (beyondBtn && entity.nearestBeyond) {
-          beyondBtn.addEventListener("click", () => selectEntity(entity.nearestBeyond.system, true));
-        }
-      }
-
-      // =======================================================================
-      // 8. FOG-OF-WAR SHARING (#share=<base64>)
-      // =======================================================================
-      function filterWorldForTier(w, tier) {
-        const copy = {
-          id: w.id || uid(), zone: w.zone, landable: true,
-          name: w.name, type: w.type, tidalHeat: tier >= 1 ? Boolean(w.tidalHeat) : false
-        };
-        if (tier === 0) {
-          copy.spheres = { LIT: w.spheres ? w.spheres.LIT : 0 };
-        } else if (tier === 1) {
-          copy.spheres = { LIT: w.spheres.LIT, MAG: w.spheres.MAG, ATM: w.spheres.ATM, HYD: w.spheres.HYD };
-          copy.notes = w.notes;
-        } else {
-          copy.spheres = Object.assign({}, w.spheres);
-          copy.notes = w.notes;
-        }
-        return copy;
-      }
-
-      function copyPlayerShareLink(sys, data, tier) {
-        const zones = { red: [], green: [], blue: [], white: [] };
-        ["red", "green", "blue", "white"].forEach((zk) => {
-          zones[zk] = ((data.zones && data.zones[zk]) || []).map((item) => {
-            if (item.landable) return filterWorldForTier(item, tier);
-            return {
-              id: item.id || uid(), zone: zk, landable: false,
-              name: item.name, type: item.type,
-              notes: tier >= 1 ? item.notes : "Orbital body detected via remote astrometry.",
-              moons: Array.isArray(item.moons) ? item.moons.map((m) => filterWorldForTier(m, tier)) : undefined
-            };
-          });
-        });
-
-        const payload = {
-          id: sys.id, tier,
-          data: {
-            status: tier >= 1 ? data.status : undefined,
-            arkStamp: tier >= 2 ? data.arkStamp : undefined,
-            primaryFaction: tier >= 2 ? data.primaryFaction : undefined,
-            hook: tier >= 2 ? data.hook : undefined,
-            triad: tier >= 1 ? data.triad : undefined,
-            zones
-          }
-        };
-
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-        const shareUrl = `${window.location.href.split("#")[0]}#share=${encoded}`;
-
-        const ta = document.createElement("textarea");
-        ta.value = shareUrl;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast(`Copied Tier ${tier} Player Link for ${sys.name}!`);
-        } catch (err) {
-          showToast("Could not copy link automatically.");
-        }
-        document.body.removeChild(ta);
-      }
-
-      function checkShareHash() {
-        const hash = window.location.hash || "";
-        if (!hash.startsWith("#share=")) return;
-        try {
-          const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice("#share=".length)))));
-          const sys = systemById.get(decoded.id);
-          if (!sys) return;
-          playerShareState = { sysId: sys.id, tier: decoded.tier, data: decoded.data };
-          document.getElementById("pb-tier-pill").textContent = `PLAYER VIEW (TIER ${decoded.tier})`;
-          document.getElementById("pb-desc").textContent = `Read-Only Survey: ${sys.name} (${sys.id})`;
-          document.getElementById("player-banner").classList.add("is-visible");
-          document.querySelectorAll(".gm-only-btn").forEach((b) => (b.style.display = "none"));
-          selectEntity(sys, true);
-        } catch (err) {
-          console.warn("Invalid share hash:", err);
-        }
-      }
-
-      const btnExitPlayer = document.getElementById("btn-exit-player");
-      if (btnExitPlayer) {
-        btnExitPlayer.addEventListener("click", () => {
-          playerShareState = null;
-          document.getElementById("player-banner").classList.remove("is-visible");
-          document.querySelectorAll(".gm-only-btn").forEach((b) => (b.style.display = ""));
-          history.replaceState(null, "", window.location.pathname + window.location.search);
-          if (selectedEntity) renderDossier(selectedEntity);
-          showToast("Returned to GM Mode.");
-        });
-      }
-
-      // =======================================================================
-      // 9. SEARCH, LAYERS, RAYCASTING & CAMPAIGN EXPORT/IMPORT/RESET
-      // =======================================================================
-      function wireToolbarAndUI() {
-        const searchInput = document.getElementById("search-input");
-        const searchResults = document.getElementById("search-results");
-
-        if (searchInput && searchResults) {
-          searchInput.addEventListener("input", () => {
-            const q = searchInput.value.trim().toLowerCase();
-            if (!q) {
-              searchResults.classList.remove("is-open");
-              return;
-            }
-            const extraLandmarks = [singEntity, orionEntity, solVectorEntity].filter(Boolean);
-            const matches = [];
-            extraLandmarks.forEach((lm) => {
-              if (`${lm.name} ${lm.id} trapezium nebula orion sol djinn`.toLowerCase().includes(q) &&
-                  (lm.name.toLowerCase().includes(q) || lm.id.toLowerCase().includes(q) || (lm.landmarkKind === "orion" && ("trapezium".includes(q) || "nebula".includes(q))))) {
-                matches.push({ id: lm.id, name: lm.name, spec: lm.isBlackHole ? "Singularity" : (lm.landmarkKind === "orion" ? "Nebula · 60 ly" : "Bearing · 1,600 ly"), entity: lm });
-              }
-            });
-            masterSystems.forEach((s) => {
-              if (s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) {
-                matches.push({ id: s.id, name: s.name, spec: s.spectral, entity: s });
-              }
-            });
-            const top = matches.slice(0, 12);
-
-            if (!top.length) {
-              searchResults.innerHTML = `<div style="padding:8px 10px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">No matching systems or landmarks.</div>`;
-            } else {
-              searchResults.innerHTML = top.map((m, idx) => `
-                <button type="button" class="sr-item" data-match-idx="${idx}">
-                  <span><strong>${esc(m.name)}</strong> <span class="sr-id">${esc(m.id)}</span></span>
-                  <span class="sr-spec">${esc(m.spec)}</span>
-                </button>
-              `).join("");
-              searchResults.querySelectorAll(".sr-item").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                  const hit = top[parseInt(btn.dataset.matchIdx, 10)];
-                  if (hit && hit.entity) selectEntity(hit.entity, true);
-                  searchResults.classList.remove("is-open");
-                  searchInput.value = "";
-                });
-              });
-            }
-            searchResults.classList.add("is-open");
-          });
-
-          document.addEventListener("click", (e) => {
-            if (!e.target.closest(".search-wrap")) searchResults.classList.remove("is-open");
-          });
-        }
-
-        // Layer Toggles
-        const lcToggle = document.getElementById("lc-toggle");
-        if (lcToggle) {
-          lcToggle.addEventListener("click", () => {
-            const el = document.getElementById("layer-console");
-            const collapsed = el.classList.toggle("is-collapsed");
-            document.getElementById("lc-chev").innerHTML = collapsed ? "&#9656;" : "&#9662;";
-          });
-        }
-
-        const chkMap = [
-          ["chk-gp", "GP"], ["chk-ic", "IC"], ["chk-fw", "FW"],
-          ["chk-fs", "FS"], ["chk-orion", "orion"], ["chk-sightline", "sightline"],
-          ["chk-links", "links"], ["chk-labels", "labels"]
-        ];
-        chkMap.forEach(([id, key]) => {
-          const el = document.getElementById(id);
-          if (el) {
-            el.addEventListener("change", (e) => {
-              layerFlags[key] = e.target.checked;
-              syncLayerVisibility();
-            });
-          }
-        });
-
-        const btnFocusOrion = document.getElementById("btn-focus-orion");
-        if (btnFocusOrion) {
-          btnFocusOrion.addEventListener("click", () => {
-            if (orionEntity) {
-              if (!layerFlags.orion) {
-                layerFlags.orion = true;
-                const chk = document.getElementById("chk-orion");
-                if (chk) chk.checked = true;
-                syncLayerVisibility();
-              }
-              selectEntity(orionEntity, true);
-            }
-          });
-        }
-
-        const btnFocusDjinn = document.getElementById("btn-focus-djinn");
-        if (btnFocusDjinn) {
-          btnFocusDjinn.addEventListener("click", () => {
-            if (singEntity) selectEntity(singEntity, true);
-          });
-        }
-
-        const btnResetView = document.getElementById("btn-reset-view");
-        if (btnResetView) {
-          btnResetView.addEventListener("click", () => flyTo(DEFAULT_TARGET, DEFAULT_CAM));
-        }
-
-        const btnCloseDos = document.getElementById("btn-close-dossier");
-        if (btnCloseDos) {
-          btnCloseDos.addEventListener("click", () => dossierEl.classList.remove("is-open"));
-        }
-
-        // Export Campaign (.tvg)
-        const btnExport = document.getElementById("btn-export-campaign");
-        if (btnExport) {
-          btnExport.addEventListener("click", () => {
-            const blob = new Blob([JSON.stringify(gmOverlay, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `asterism_campaign_${new Date().toISOString().slice(0, 10)}.tvg`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("Exported local GM campaign overlay (.tvg).");
-          });
-        }
-
-        // Import Campaign (.tvg / .json)
-        const fileImportCamp = document.getElementById("file-import-campaign");
-        const btnImport = document.getElementById("btn-import-campaign");
-        if (btnImport && fileImportCamp) {
-          btnImport.addEventListener("click", () => fileImportCamp.click());
-          fileImportCamp.addEventListener("change", (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              try {
-                const parsed = JSON.parse(String(reader.result));
-                if (!parsed || typeof parsed !== "object") throw new Error("Invalid");
-                if (parsed.generated) Object.assign(gmOverlay.generated, parsed.generated);
-                if (parsed.forkedCanon) Object.assign(gmOverlay.forkedCanon, parsed.forkedCanon);
-                if (parsed.notes) Object.assign(gmOverlay.notes, parsed.notes);
-                saveGMOverlay();
-                if (selectedEntity && !selectedEntity.isBlackHole && !selectedEntity.isLandmark) renderDossier(selectedEntity);
-                showToast("Imported GM campaign overlay successfully.");
-              } catch (err) {
-                showToast("Invalid Campaign .tvg / .json file.");
-              }
-            };
-            reader.readAsText(file);
-            fileImportCamp.value = "";
-          });
-        }
-
-        // Reset Local Campaign (Custom Modal)
-        const resetModal = document.getElementById("reset-modal");
-        const btnReset = document.getElementById("btn-reset-campaign");
-        if (btnReset && resetModal) {
-          btnReset.addEventListener("click", () => resetModal.classList.add("is-open"));
-          document.getElementById("btn-cancel-reset").addEventListener("click", () => resetModal.classList.remove("is-open"));
-          document.getElementById("btn-confirm-reset").addEventListener("click", () => {
-            gmOverlay = { version: 2, generated: {}, forkedCanon: {}, notes: {} };
-            saveGMOverlay();
-            resetModal.classList.remove("is-open");
-            if (selectedEntity && !selectedEntity.isBlackHole && !selectedEntity.isLandmark) renderDossier(selectedEntity);
-            showToast("Local GM campaign reset.");
-          });
-        }
-      }
-
-      // Raycasting (Hover & Click)
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2(-999, -999);
-      const tooltipEl = document.getElementById("tooltip");
-      const ttId = document.getElementById("tt-id");
-      const ttName = document.getElementById("tt-name");
-      const ttSub = document.getElementById("tt-sub");
-      let downPos = { x: 0, y: 0 };
-
-      function getHit(clientX, clientY) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        const active = hitboxes.filter((h) => h.parent && h.parent.visible);
-        const hits = raycaster.intersectObjects(active, false);
-        return hits.length > 0 ? hits[0].object.userData.system : null;
-      }
-
-      renderer.domElement.addEventListener("pointermove", (e) => {
-        const entity = getHit(e.clientX, e.clientY);
-        if (entity) {
-          renderer.domElement.style.cursor = "pointer";
-          hoverReticle.position.set(entity.coords[0], entity.coords[1], entity.coords[2]);
-          hoverReticle.scale.setScalar(entity.isBlackHole ? 2.5 : entity.isLandmark ? (entity.landmarkKind === "orion" ? 12.0 : 2.2) : 1.0);
-          hoverReticle.visible = true;
-          ttId.textContent = entity.id;
-          ttName.textContent = entity.name;
-          ttSub.textContent = entity.isBlackHole || entity.isLandmark ? (entity.type || "Astronomical Landmark") : `${entity.spectral} // ${entity.role}`;
-          tooltipEl.style.left = `${e.clientX + 14}px`;
-          tooltipEl.style.top = `${e.clientY - 14}px`;
-          tooltipEl.classList.add("is-visible");
-        } else {
-          renderer.domElement.style.cursor = "grab";
-          hoverReticle.visible = false;
-          tooltipEl.classList.remove("is-visible");
-        }
-      });
-
-      renderer.domElement.addEventListener("pointerdown", (e) => {
-        downPos = { x: e.clientX, y: e.clientY };
-      });
-
-      renderer.domElement.addEventListener("pointerup", (e) => {
-        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) >= 5) return;
-        const entity = getHit(e.clientX, e.clientY);
-        if (entity) selectEntity(entity, true);
-      });
-
-      // =======================================================================
-      // 10. DATA INGESTION & INITIALIZATION
-      // =======================================================================
-      function updateClusterCounter() {
-        const el = document.getElementById("cluster-counter");
-        if (!el) return;
-        const total = masterSystems.length;
-        const canonCount = masterSystems.filter((s) => s.canon).length;
-        const genCount = Object.keys(gmOverlay.generated).length;
-        el.textContent = `${total} SYSTEMS • ${canonCount} CANON • ${genCount} GEN`;
-      }
-
-      async function ingestClusterData(json) {
-        if (!json || !Array.isArray(json.systems)) {
-          showToast("Invalid cluster-data.tvg format.");
-          return;
-        }
-        clusterMeta = json.meta || { jumpRangeLy: 5.0 };
-        const jumpRange = clusterMeta.jumpRangeLy || 5.0;
-
-        masterSystems = json.systems.map((s) => {
-          const copy = Object.assign({}, s);
-          copy.neighbors = [];
-          copy.nearestBeyond = null;
-          copy.distToDjinn = dist3D(copy.coords, [0, 0, 0]);
-          copy.heliopause = estimateHeliopause(copy.spectral);
-          copy.colorHex = getSpectralColorHex(copy.spectral);
-          copy.isBinary = Boolean(copy.spectral && copy.spectral.includes("/"));
-          copy.isWhiteDwarf = Boolean(copy.spectral && copy.spectral.includes("DA"));
-          if (copy.canon && copy.zones) copy._normZones = normalizeZones(copy.zones);
-          return copy;
-        });
-
-        systemById.clear();
-        masterSystems.forEach((s) => systemById.set(s.id, s));
-
-        uniqueLinks = [];
-        for (let i = 0; i < masterSystems.length; i++) {
-          for (let j = i + 1; j < masterSystems.length; j++) {
-            const d = dist3D(masterSystems[i].coords, masterSystems[j].coords);
-            if (d <= jumpRange) {
-              uniqueLinks.push({ a: masterSystems[i], b: masterSystems[j], dist: d });
-              masterSystems[i].neighbors.push({ system: masterSystems[j], dist: d });
-              masterSystems[j].neighbors.push({ system: masterSystems[i], dist: d });
-            } else {
-              if (!masterSystems[i].nearestBeyond || d < masterSystems[i].nearestBeyond.dist) {
-                masterSystems[i].nearestBeyond = { system: masterSystems[j], dist: d };
-              }
-              if (!masterSystems[j].nearestBeyond || d < masterSystems[j].nearestBeyond.dist) {
-                masterSystems[j].nearestBeyond = { system: masterSystems[i], dist: d };
-              }
-            }
-          }
-        }
-        masterSystems.forEach((s) => s.neighbors.sort((x, y) => x.dist - y.dist));
-
-        document.getElementById("cnt-gp").textContent = masterSystems.filter((s) => s.group === "GP").length;
-        document.getElementById("cnt-ic").textContent = masterSystems.filter((s) => s.group === "IC").length;
-        document.getElementById("cnt-fw").textContent = masterSystems.filter((s) => s.group === "FW").length;
-        document.getElementById("cnt-fs").textContent = masterSystems.filter((s) => s.group === "FS").length;
-
-        loadGMOverlay();
-        await Promise.all([tryMergeExternalCampaign(), loadTimelineEvents()]);
-        updateClusterCounter();
-        buildClusterScene();
-        checkShareHash();
-      }
-
-      // Offline file picker fallback
-      const fileLoadCluster = document.getElementById("file-load-cluster");
-      const btnLoadDisk = document.getElementById("btn-load-disk");
-      if (btnLoadDisk && fileLoadCluster) {
-        btnLoadDisk.addEventListener("click", () => fileLoadCluster.click());
-        fileLoadCluster.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(String(reader.result));
-              document.getElementById("offline-banner").classList.remove("is-visible");
-              ingestClusterData(parsed);
-              showToast("Loaded cluster-data from disk.");
-            } catch (err) {
-              showToast("Failed to parse cluster-data .tvg / .json.");
-            }
-          };
-          reader.readAsText(file);
-          fileLoadCluster.value = "";
-        });
-      }
-
-      // =======================================================================
-      // 11. RESIZE & ANIMATION LOOP
-      // =======================================================================
-      function handleResize() {
-        const w = canvasWrap.clientWidth;
-        const h = canvasWrap.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-      window.addEventListener("resize", handleResize);
-
-      const clock = new THREE.Clock();
-      function animate() {
-        requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
-
-        if (fly.active) {
-          controls.target.lerp(fly.target, 0.08);
-          camera.position.lerp(fly.cam, 0.08);
-          if (controls.target.distanceTo(fly.target) < 0.05 && camera.position.distanceTo(fly.cam) < 0.08) {
-            fly.active = false;
-          }
-        }
-
-        controls.update();
-
-        if (accretionDisk) accretionDisk.rotation.z = t * 0.14;
-        if (photonRing) photonRing.quaternion.copy(camera.quaternion);
-        billboardRings.forEach((r) => r.quaternion.copy(camera.quaternion));
-        layers.genRings.children.forEach((r) => r.quaternion.copy(camera.quaternion));
-        if (hoverReticle.visible) hoverReticle.quaternion.copy(camera.quaternion);
-        if (selectRing.visible) {
-          selectRing.quaternion.copy(camera.quaternion);
-          selectRing.scale.setScalar(1 + Math.sin(t * 3.5) * 0.07);
-        }
-        pulsars.forEach((p) => {
-          p.sprite.scale.setScalar(p.base * 5.4 * (1 + Math.sin(t * 5.0) * 0.25));
-        });
-        orionPulseSprites.forEach((o) => {
-          o.sprite.scale.setScalar(o.base * (1 + Math.sin(t * o.speed) * o.amp));
-        });
-
-        renderer.render(scene, camera);
-      }
-
-      window.onload = async function () {
-        syncTopbarHeight();
-        wireToolbarAndUI();
-        handleResize();
-        animate();
-
-        const loaded = await fetchTvgOrJson("./data/cluster-data");
-        if (loaded && loaded.data) {
-          await ingestClusterData(loaded.data);
-        } else {
-          document.getElementById("offline-banner").classList.add("is-visible");
-          const el = document.getElementById("cluster-counter");
-          if (el) el.textContent = "OFFLINE — LOAD cluster-data.tvg";
-        }
-      };
+      } catch (e) { /* ignore */ }
     })();
   </script>
 </body>
 </html>
-
-print("Wrote starmap.html:", len(starmap_html), "bytes")
