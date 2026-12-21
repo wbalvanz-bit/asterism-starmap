@@ -159,50 +159,23 @@
 <body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- SHARED TOP NAVIGATION BAR (nav.js)                                    -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 sm:gap-5">
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
-          <div class="leading-tight">
-            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
-              ASTERISM RHAPSODY
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">LORE ARCHIVE // CODEX</span>
-              <span id="lore-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
-            </div>
-          </div>
-        </a>
-
-        <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
-          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
-          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
-          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
-          <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Field Manual</a>
-          <a href="ships.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Ships &amp; Transit</a>
-          <a href="lore.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Lore Archive</a>
-        </nav>
-      </div>
-
-      <!-- Right Action Controls -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
-        <button type="button" id="btn-new-entry" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors">
-          + New Lore Entry
-        </button>
-        <button type="button" id="btn-import-file" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import any .md or .json lore module">
-          Import .md / .json
-        </button>
-        <input type="file" id="file-import-lore" accept=".md,.markdown,.txt,application/json,.json" class="hidden" />
-        <button type="button" id="btn-download-zip" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download manifest.json + all .md and .json lore modules for data/lore/">
-          Download Bundle (.zip)
-        </button>
-        <a href="index.html" class="lg:hidden px-2.5 py-1.5 rounded-md border border-hair bg-panel text-slate-300">Hub</a>
-      </div>
+  <div id="asterism-nav" data-subtitle="LORE ARCHIVE // CODEX" data-status-id="lore-source-pill">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+      <button type="button" id="btn-new-entry" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors">
+        + New Lore Entry
+      </button>
+      <button type="button" id="btn-import-file" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import any .md, .tvg, or .json lore module">
+        Import .md / .tvg
+      </button>
+      <input type="file" id="file-import-lore" accept=".md,.markdown,.txt,.tvg,application/json,.json" class="hidden" />
+      <button type="button" id="btn-download-zip" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download manifest.tvg + all .md and .tvg lore modules for data/lore/">
+        Download Bundle (.zip)
+      </button>
     </div>
-  </header>
+  </div>
+  <script src="nav.js"></script>
 
   <!-- ===================================================================== -->
   <!-- MAIN 2-COLUMN WORKSPACE                                               -->
@@ -235,7 +208,7 @@
       <div class="pt-3 border-t border-hair space-y-2">
         <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular GitHub Authoring</div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Loads <code class="font-mono text-amber-200">manifest.json</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.json</code> files from <code class="font-mono text-amber-200">data/lore/</code>. Add entries in-browser or commit new files directly to GitHub.
+          Loads <code class="font-mono text-amber-200">manifest.tvg</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.tvg</code> files from <code class="font-mono text-amber-200">data/lore/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback). Add entries in-browser or commit new files directly to GitHub.
         </p>
         <button type="button" id="btn-download-current" class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors">
           Download Current Module
@@ -269,7 +242,7 @@
           </div>
         </div>
 
-        <!-- Rendered Body (Markdown Prose OR Structured JSON Dossier) -->
+        <!-- Rendered Body (Markdown Prose OR Structured TVG/JSON Dossier) -->
         <div id="art-body"></div>
 
         <!-- Prev / Next Navigation -->
@@ -324,7 +297,7 @@
           <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-format">Module Format</label>
           <select id="ed-format" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white">
             <option value="md">Markdown (.md)</option>
-            <option value="json">Structured JSON (.json)</option>
+            <option value="tvg">Structured Data (.tvg)</option>
           </select>
         </div>
       </div>
@@ -335,12 +308,12 @@
       </div>
 
       <div class="text-xs">
-        <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-content">Content (Markdown prose OR JSON with sections/items)</label>
+        <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ed-content">Content (Markdown prose OR TVG/JSON with sections/items)</label>
         <textarea id="ed-content" rows="11" placeholder="## Section Heading&#10;&#10;Write your setting lore in Markdown here..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-xs text-slate-100 focus:border-emerald focus:outline-none leading-relaxed"></textarea>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hair font-mono text-xs">
-        <span class="text-[10px] text-slate-400">Saves to browser storage &amp; exports in <code>data/lore/</code> ZIP.</span>
+        <span class="text-[10px] text-slate-400">Saves to browser storage &amp; exports in <code>data/lore/</code> ZIP as <code>.md</code> / <code>.tvg</code>.</span>
         <div class="flex items-center gap-2">
           <button type="button" id="btn-cancel-editor" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300">Cancel</button>
           <button type="button" id="btn-save-editor" class="px-4 py-1.5 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">Save Lore Entry</button>
@@ -358,9 +331,16 @@
 
       // =======================================================================
       // 1. EMBEDDED CANON LORE ARCHIVE (Fallback + Live ./data/lore/ Overrides)
-      //    Supports BOTH Markdown (.md) and Structured JSON (.json) modules!
+      //    Supports BOTH Markdown (.md) and Structured Data (.tvg / .json) modules!
       // =======================================================================
       const LOCAL_LORE_KEY = "asterism_rhapsody_lore_v1";
+
+      const isDataFormat = (fmt) => {
+        const f = String(fmt || "").toLowerCase();
+        return f === "tvg" || f === "json";
+      };
+
+      const toTvgFilename = (file, id) => String(file || `${id}.tvg`).replace(/\.json$/i, ".tvg");
 
       let BASE_ENTRIES = [
         {
@@ -378,18 +358,18 @@ At coordinate **[0.0, 0.0, 0.0] ly** sits **The Djinn**—a quiet, stellar-mass 
 
 ## The 225° Golden Path Horseshoe
 Expansion did not radiate evenly in all directions. Because sub-light vessels are hard-capped at **0.5c** cruise velocity and **5.00 ly** single-hop Spark Cell range, human civilization followed the tightest chain of accessible stars:
-* **The Golden Path (GP-01 to GP-18):** Eighteen canonical systems curving in a 225-degree horseshoe around The Djinn—anchored by **9 Spire Worlds** (*Shams, Al-Lat, Al-Uzza, Manat, Dushara, Ruda, Al-Qaum, Manaf,* and *Quzah*) and 9 intervening Blue Zone Waystations.
-* **The Inner Core (IC):** Fifteen tight-orbit systems closer to the singularity, prized for dense orbital infrastructure and steep gravity-well hazards.
-* **The First Wilderness (FW):** Forty-five Periphery spurs branching off the Golden Path—home to *Cairn*-class Seed-Ships, independent ice-riggers, and rumors of an uncharted **Spire 10 (Kalki)**.
-* **The Far Shroud (FS):** Twenty-two deep-void frontier stars at the edge of jump range, largely dark, off the FTLc Relay network, and haunted by *Blackflag* corsairs and drifting *Nephilim* derelicts.
+- **The Golden Path (GP-01 to GP-18):** Eighteen canonical systems curving in a 225-degree horseshoe around The Djinn—anchored by **9 Spire Worlds** (*Shams, Al-Lat, Al-Uzza, Manat, Dushara, Ruda, Al-Qaum, Manaf,* and *Quzah*) and 9 intervening Blue Zone Waystations.
+- **The Inner Core (IC):** Fifteen tight-orbit systems closer to the singularity, prized for dense orbital infrastructure and steep gravity-well hazards.
+- **The First Wilderness (FW):** Forty-five Periphery spurs branching off the Golden Path—home to *Cairn*-class Seed-Ships, independent ice-riggers, and rumors of an uncharted **Spire 10 (Kalki)**.
+- **The Far Shroud (FS):** Twenty-two deep-void frontier stars at the edge of jump range, largely dark, off the FTLc Relay network, and haunted by *Blackflag* corsairs and drifting *Nephilim* derelicts.
 
 ## The Pre-Lost Colonies Tech Ceiling
 *Asterism Rhapsody* is set during the **Initial Spirefalls and Periphery Expansion**—long before the mythic *Gravity Keep* or the rediscovery of the Lost Colonies:
 > **No FTL Propulsion. No Artificial Gravity. No Autonomous AI.**
 
-* **Sub-Light Reality:** A 3.5-light-year crossing takes **8 calendar years** at 0.5c. Wealthy passengers sleep through the dark in medical coma (*hwamul*), while *Somnambulist* watch-crews age slowly in rotational torpor and experience relativistic calendar drift.
-* **Spin or Thrust:** Gravity exists only at the bottom of a planetary well, under active fusion thrust, or inside a rotating spin-hab cylinder.
-* **15-Minute Substrate Epochs:** Information outruns ships via Blue Zone **FTLc Relay** pinch-horns, which fire synchronized market dispatches, news, and ASC port ledgers along the Golden Path every 15 minutes. Systems without a Relay live in total communication silence.
+- **Sub-Light Reality:** A 3.5-light-year crossing takes **8 calendar years** at 0.5c. Wealthy passengers sleep through the dark in medical coma (*hwamul*), while *Somnambulist* watch-crews age slowly in rotational torpor and experience relativistic calendar drift.
+- **Spin or Thrust:** Gravity exists only at the bottom of a planetary well, under active fusion thrust, or inside a rotating spin-hab cylinder.
+- **15-Minute Substrate Epochs:** Information outruns ships via Blue Zone **FTLc Relay** pinch-horns, which fire synchronized market dispatches, news, and ASC port ledgers along the Golden Path every 15 minutes. Systems without a Relay live in total communication silence.
 `
         },
         {
@@ -406,19 +386,19 @@ Expansion did not radiate evenly in all directions. Because sub-light vessels ar
 Ever since the ideological schisms aboard **ARK-Alpha**, every Spire Directorate, Logistics Clan, and frontier guild has defined itself along three competing philosophies of human survival in the dark:
 
 ### Axis I — Techno-Synthetic (K-Dominant)
-* **Major Factions:** *The Reforged, Substrate Cult, Solar Corona.*
-* **Worldview:** Flesh is fragile; hardware endures. Axis I polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
-* **Political Friction:** *Solar Corona* cartels dominate Red Zone **Antimatter Spark Cell** accelerators. Hardline rivals whisper that the *Substrate Cult* constantly flirts with breaking **Rule One**.
+- **Major Factions:** *The Reforged, Substrate Cult, Solar Corona.*
+- **Worldview:** Flesh is fragile; hardware endures. Axis I polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
+- **Political Friction:** *Solar Corona* cartels dominate Red Zone **Antimatter Spark Cell** accelerators. Hardline rivals whisper that the *Substrate Cult* constantly flirts with breaking **Rule One**.
 
 ### Axis II — Biological / Recombinant (R-Dominant)
-* **Major Factions:** *Gene-Weavers, Grafters, Reclaimers.*
-* **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis II guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
-* **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis II indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
+- **Major Factions:** *Gene-Weavers, Grafters, Reclaimers.*
+- **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis II guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
+- **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis II indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
 
 ### Axis III — Anthropic Orthodoxy (A-Dominant)
-* **Major Factions:** *The Unbroken, Cradle-Bound, Promethean Heirs.*
-* **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis III dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
-* **Political Friction:** Axis III elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
+- **Major Factions:** *The Unbroken, Cradle-Bound, Promethean Heirs.*
+- **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis III dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
+- **Political Friction:** Axis III elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
 
 ## The 0–3 ARK Index (ASC Port Stamp)
 Every spacer passing a Vane Line customs buoy carries an **Astrographic Survey Corps (ASC)** biometric stamp formatted as **A.x / R.x / K.x**:
@@ -454,15 +434,15 @@ Centrifuge-conditioned and germline-reinforced for **3G–6G** escort intercepts
 
 ### 4. Voidborn (Hydrostatic Microgravity Clade)
 The radical masterpiece of Axis II void engineering. Rather than internal calcium bones that demineralize in freefall, **Voidborn** possess a **tessellated biomineralized carapace** (overlapping keratin-apatite plates that grow at skull-like sutures) paired with a **thoracic hydraulic pump**.
-* **Zero-G Mastery:** Voidborn can hydraulically lock their limbs into rigid scaffolding in freefall and survive brief unmasked vacuum exposure with only an oxygen supply.
-* **The Square-Cube Catch:** Under gravity above 2G, internal hydraulic pressure spikes dangerously at the knee and ankle membranes ("blowing a seal"). During combat burns above 2G, a Voidborn **must** submerge inside a **Hydrostatic Gel-Pod** to equalize external pressure.
+- **Zero-G Mastery:** Voidborn can hydraulically lock their limbs into rigid scaffolding in freefall and survive brief unmasked vacuum exposure with only an oxygen supply.
+- **The Square-Cube Catch:** Under gravity above 2G, internal hydraulic pressure spikes dangerously at the knee and ankle membranes ("blowing a seal"). During combat burns above 2G, a Voidborn **must** submerge inside a **Hydrostatic Gel-Pod** to equalize external pressure.
 
 ---
 
 ## The Nephilim (Deep-Void Remnants — NPC Only)
 Whispered about by *White Zone* salvage-runners as *"Glass-bones"* or *"Pale-swimmers,"* the **Nephilim** are an extreme, un-engineered drift lineage descended from lost pre-Golden Path generation hulks.
-* **Zero-G Predators:** Elongated, prehensile limbs and fused flipper-toes let them swim silently through dark zero-G corridors at terrifying speed.
-* **The 0.01G Fatal Threshold:** Generations of unbroken weightlessness left them with paper-thin bones and ultra-low-pressure vascular networks. **Any acceleration above 0.01G is rapidly fatal**—firing a derelict's thrusters or spinning up a centrifuge section shatters their frames and collapses their circulation in seconds.
+- **Zero-G Predators:** Elongated, prehensile limbs and fused flipper-toes let them swim silently through dark zero-G corridors at terrifying speed.
+- **The 0.01G Fatal Threshold:** Generations of unbroken weightlessness left them with paper-thin bones and ultra-low-pressure vascular networks. **Any acceleration above 0.01G is rapidly fatal**—firing a derelict's thrusters or spinning up a centrifuge section shatters their frames and collapses their circulation in seconds.
 `
         },
         {
@@ -482,14 +462,14 @@ Born from the catastrophic pre-Diaspora substrate collapses—when autonomous lo
 
 ## How Simulated Sentience Works
 Every vessel and station mounts a hardened **Simulated Sentience (SS)** mainframe capable of crunching relativistic trajectories, modeling plasma nozzle erosion, and cross-referencing passive optical returns against ASC transponder ledgers.
-* **Strict Physical Air-Gap:** An SS has **zero** hard-wired relays to thrusters, airlock solenoids, point-defense triggers, or stasis wake injectors. It can display a glowing schematic and recommend a torque setting, but a living human must walk down the corridor and turn the wrench.
-* **Analog Klaxons (*Kyungbo*):** Critical safety loops—hull pressure drops, Penning-trap coil drift, radiation spikes—are wired through dumb, mechanical relays that trip physical klaxons directly. That way, a buggy or compromised SS can never silently conceal an emergency.
+- **Strict Physical Air-Gap:** An SS has **zero** hard-wired relays to thrusters, airlock solenoids, point-defense triggers, or stasis wake injectors. It can display a glowing schematic and recommend a torque setting, but a living human must walk down the corridor and turn the wrench.
+- **Analog Klaxons (*Kyungbo*):** Critical safety loops—hull pressure drops, Penning-trap coil drift, radiation spikes—are wired through dumb, mechanical relays that trip physical klaxons directly. That way, a buggy or compromised SS can never silently conceal an emergency.
 
 ## Why Humans Still Fly the Hard Jobs
 Rule One defines the blue-collar soul of the Djinn Cluster:
-* **Cloud Divers** ride atmospheric skimmers into crushing ice-giant squalls because no autonomous drone is legally allowed to throttle fuel intakes or fire an abort burn.
-* **Somnambulist Watch-Keepers** rotate through lonely 3-month waking shifts across the 10-year dark because no machine can patch a micrometeoroid pin-hole or triage a thawing *hwamul* pod.
-* **Torpedoes** use dumb terminal-homing seekers rather than true AI, keeping space combat a tense game of decoys, passive optics, and human nerve in acceleration couches.
+- **Cloud Divers** ride atmospheric skimmers into crushing ice-giant squalls because no autonomous drone is legally allowed to throttle fuel intakes or fire an abort burn.
+- **Somnambulist Watch-Keepers** rotate through lonely 3-month waking shifts across the 10-year dark because no machine can patch a micrometeoroid pin-hole or triage a thawing *hwamul* pod.
+- **Torpedoes** use dumb terminal-homing seekers rather than true AI, keeping space combat a tense game of decoys, passive optics, and human nerve in acceleration couches.
 `
         },
         {
@@ -510,29 +490,29 @@ In every open system along the Golden Path, real economic power orbits out among
 
 ## Dual-Track Fuel Harvesting
 Water ice packs **~45% more hydrogen per cubic meter** than liquid hydrogen and is 5–10&times; richer in Deuterium, but contains **zero Helium-3**. That chemistry splits Blue Zone labor into two iconic blue-collar trades:
-* **Ice Riggers (Low-G Ring Haulers):** Pilot tugs and *ASC-SKIM* shuttles into icy rings to cleave bergs with chin mining lasers, supplying water, breathable oxygen, radiation shielding, and Deuterium for **D-D Breeder Reactors** and **12.3-year Tritium Aging Vaults** (which decay Tritium into clean Helio-3).
-* **Cloud Divers (High-G Atmospheric Skimmers):** Plunge into ice-giant storm decks at hypersonic speeds to scoop raw **Helium-3 ("Helio")** directly from the clouds—dangerous, high-paying work under Rule One.
+- **Ice Riggers (Low-G Ring Haulers):** Pilot tugs and *ASC-SKIM* shuttles into icy rings to cleave bergs with chin mining lasers, supplying water, breathable oxygen, radiation shielding, and Deuterium for **D-D Breeder Reactors** and **12.3-year Tritium Aging Vaults** (which decay Tritium into clean Helio-3).
+- **Cloud Divers (High-G Atmospheric Skimmers):** Plunge into ice-giant storm decks at hypersonic speeds to scoop raw **Helium-3 ("Helio")** directly from the clouds—dangerous, high-paying work under Rule One.
 
 ## Red Zone Antimatter Cartels
 Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—micrograms of antiprotons suspended in electromagnetic Penning traps (*Felle*) used to catalyze fusion pellets during boost and braking. Because manufacturing even milligrams demands gigawatts of continuous power and kilometer-scale particle accelerators, production is monopolized by massive **Red Zone solar-powered stations** controlled by Core Directorates and *Solar Corona* cartels.
 
 ## Vane Lines, Radiative VINs & Blackflagging
-* **The Vane Line (2.0 ls / 0.5 ls):** Legal jurisdiction boundary around inhabited worlds and Blue Zone hubs. Crossing without broadcasting a verified transponder invites an ODF **Outrider** intercept.
-* **Radiative VINs:** Every certified reactor core carries an isotopic trace signature logged by ASC port auditors.
-* **Blackflagging vs. Jolly Rogering:** Spoofing a civilian transponder to slip past customs is *Blackflagging*; operating an unregistered, un-stamped reactor core out in the White Zone is *Jolly Rogering*—a shoot-on-sight offense along the Golden Path.
+- **The Vane Line (2.0 ls / 0.5 ls):** Legal jurisdiction boundary around inhabited worlds and Blue Zone hubs. Crossing without broadcasting a verified transponder invites an ODF **Outrider** intercept.
+- **Radiative VINs:** Every certified reactor core carries an isotopic trace signature logged by ASC port auditors.
+- **Blackflagging vs. Jolly Rogering:** Spoofing a civilian transponder to slip past customs is *Blackflagging*; operating an unregistered, un-stamped reactor core out in the White Zone is *Jolly Rogering*—a shoot-on-sight offense along the Golden Path.
 `
         },
         {
           id: "06-pejoratives-linguistics",
           num: "06",
           category: "Culture",
-          format: "json",
-          file: "06-pejoratives-linguistics.json",
+          format: "tvg",
+          file: "06-pejoratives-linguistics.tvg",
           title: "Linguistic Hierarchy & In-Universe Slang",
-          summary: "Structured JSON Codex: The 3-tier Greek/Scandinavian/Korean linguistic split, Heritage pejoratives, and Cross-Axis barbs.",
-          tags: ["Lexicon", "Slang", "Pejoratives", "Hwamul", "JSON Module"],
+          summary: "Structured TVG Codex: The 3-tier Greek/Scandinavian/Korean linguistic split, Heritage pejoratives, and Cross-Axis barbs.",
+          tags: ["Lexicon", "Slang", "Pejoratives", "Hwamul", "TVG Module"],
           content: {
-            intro: "This entry is stored as a structured .json lore module to demonstrate how Asterism Rhapsody renders JSON dossiers automatically alongside Markdown chapters. Drop any .json file with 'sections' into data/lore/ and it will render cleanly.",
+            intro: "This entry is stored as a structured .tvg lore module (JSON schema) to demonstrate how Asterism Rhapsody renders structured dossiers automatically alongside Markdown chapters. Drop any .tvg (or .json) file with 'sections' into data/lore/ and it will render cleanly.",
             sections: [
               {
                 heading: "The Three-Tier Linguistic Ecosystem",
@@ -665,8 +645,8 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
           <button type="button" data-entry-id="${esc(e.id)}" class="entry-btn ${e.id === activeId ? "is-active" : ""} w-full text-left px-3 py-2.5 rounded-lg border border-hair bg-inset/80 hover:border-cyan/60 transition-all space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono text-[9.5px] font-bold text-gold uppercase">${esc(e.category)}</span>
-              <span class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border ${e.format === "json" ? "border-emerald/40 bg-emerald/10 text-emerald-300" : "border-hair bg-panel text-slate-400"}">
-                ${e.isLocal ? "LOCAL · " : ""}${e.format === "json" ? "JSON" : "MD"}
+              <span class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border ${isDataFormat(e.format) ? "border-emerald/40 bg-emerald/10 text-emerald-300" : "border-hair bg-panel text-slate-400"}">
+                ${e.isLocal ? "LOCAL · " : ""}${isDataFormat(e.format) ? "TVG" : "MD"}
               </span>
             </div>
             <div class="text-xs font-bold text-slate-100 leading-snug">${esc(e.title)}</div>
@@ -747,7 +727,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
         const pos = all.findIndex((e) => e.id === entry.id);
 
         document.getElementById("art-category").textContent = (entry.category || "ARCHIVE").toUpperCase();
-        document.getElementById("art-format-badge").textContent = entry.format === "json" ? "STRUCTURED JSON (.JSON)" : "MARKDOWN (.MD)";
+        document.getElementById("art-format-badge").textContent = isDataFormat(entry.format) ? "STRUCTURED DATA (.TVG)" : "MARKDOWN (.MD)";
         document.getElementById("art-title").textContent = entry.title;
         document.getElementById("art-summary").textContent = entry.summary || "";
         document.getElementById("art-file-badge").textContent = entry.file || `${entry.id}.${entry.format}`;
@@ -760,7 +740,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
         document.getElementById("btn-delete-local").classList.toggle("hidden", !entry.isLocal);
 
         const bodyEl = document.getElementById("art-body");
-        if (entry.format === "json") {
+        if (isDataFormat(entry.format)) {
           bodyEl.className = "";
           bodyEl.innerHTML = renderJsonBody(entry.content);
         } else {
@@ -785,7 +765,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
       }
 
       // =======================================================================
-      // 4. IN-BROWSER AUTHORING, IMPORT (.MD / .JSON) & ZIP EXPORT
+      // 4. IN-BROWSER AUTHORING, IMPORT (.MD / .TVG / .JSON) & ZIP EXPORT
       // =======================================================================
       function openEditor(entryToEdit = null) {
         editingLocalId = entryToEdit ? entryToEdit.id : null;
@@ -793,10 +773,10 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
         document.getElementById("ed-title").value = entryToEdit ? entryToEdit.title : "";
         document.getElementById("ed-category").value = entryToEdit ? entryToEdit.category : "Cosmology";
         document.getElementById("ed-summary").value = entryToEdit ? (entryToEdit.summary || "") : "";
-        document.getElementById("ed-format").value = entryToEdit ? entryToEdit.format : "md";
+        document.getElementById("ed-format").value = entryToEdit ? (isDataFormat(entryToEdit.format) ? "tvg" : "md") : "md";
         document.getElementById("ed-tags").value = entryToEdit ? (entryToEdit.tags || []).join(", ") : "";
         document.getElementById("ed-content").value = entryToEdit
-          ? (entryToEdit.format === "json" ? JSON.stringify(entryToEdit.content, null, 2) : String(entryToEdit.content || ""))
+          ? (isDataFormat(entryToEdit.format) ? JSON.stringify(entryToEdit.content, null, 2) : String(entryToEdit.content || ""))
           : "";
         document.getElementById("editor-modal").classList.remove("hidden");
       }
@@ -844,11 +824,11 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
           const rawContent = document.getElementById("ed-content").value;
 
           let finalContent = rawContent;
-          if (format === "json") {
+          if (isDataFormat(format)) {
             try {
               finalContent = JSON.parse(rawContent);
             } catch {
-              showToast("Invalid JSON syntax in content box.");
+              showToast("Invalid TVG / JSON syntax in content box.");
               return;
             }
           }
@@ -890,38 +870,38 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
           showToast(`Saved "${title}" to your local Lore Archive!`);
         });
 
-        // Import .md or .json file directly into the Lore Archive
+        // Import .md, .tvg, or .json file directly into the Lore Archive
         const fileInp = document.getElementById("file-import-lore");
         document.getElementById("btn-import-file").addEventListener("click", () => fileInp.click());
         fileInp.addEventListener("change", (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          const isJson = /\.json$/i.test(f.name);
+          const isStructured = /\.(tvg|json)$/i.test(f.name);
           const r = new FileReader();
           r.onload = () => {
             try {
               const text = String(r.result || "");
-              const baseName = f.name.replace(/\.(md|markdown|txt|json)$/i, "");
+              const baseName = f.name.replace(/\.(md|markdown|txt|tvg|json)$/i, "");
               const prettyTitle = baseName.replace(/^\d+[-_]?/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Imported Lore";
 
-              if (isJson) {
+              if (isStructured) {
                 const parsed = JSON.parse(text);
                 const newId = `imp-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
                 localEntries.push({
                   id: newId,
                   category: parsed.category || "Custom",
-                  format: "json",
+                  format: "tvg",
                   file: f.name,
                   title: parsed.title || prettyTitle,
-                  summary: parsed.summary || `Imported JSON module (${f.name}).`,
-                  tags: Array.isArray(parsed.tags) ? parsed.tags : ["Imported", "JSON"],
+                  summary: parsed.summary || `Imported TVG module (${f.name}).`,
+                  tags: Array.isArray(parsed.tags) ? parsed.tags : ["Imported", "TVG"],
                   isLocal: true,
                   content: parsed
                 });
                 saveLocalLore();
                 activeCategory = "All";
                 selectEntry(newId, true);
-                showToast(`Imported JSON lore module: ${f.name}`);
+                showToast(`Imported TVG lore module: ${f.name}`);
               } else {
                 const headingMatch = text.match(/^#\s+(.+)$/m);
                 const newId = `imp-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
@@ -953,13 +933,13 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
         document.getElementById("btn-download-current").addEventListener("click", () => {
           const entry = getAllEntries().find((e) => e.id === activeId);
           if (!entry) return;
-          const isJson = entry.format === "json";
-          const body = isJson ? JSON.stringify(entry.content, null, 2) : String(entry.content || "").trim() + "\n";
-          const blob = new Blob([body], { type: isJson ? "application/json" : "text/markdown;charset=utf-8" });
+          const isStructured = isDataFormat(entry.format);
+          const body = isStructured ? JSON.stringify(entry.content, null, 2) : String(entry.content || "").trim() + "\n";
+          const blob = new Blob([body], { type: isStructured ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = entry.file || `${entry.id}.${entry.format}`;
+          a.download = isStructured ? toTvgFilename(entry.file, entry.id) : (entry.file || `${entry.id}.md`);
           a.click();
           URL.revokeObjectURL(url);
           showToast(`Downloaded ${a.download} — drop into data/lore/ on GitHub.`);
@@ -976,21 +956,27 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
             const all = getAllEntries();
             const manifest = {
               version: "1.0.0",
-              entries: all.map((e, i) => ({
-                id: e.id,
-                num: String(i + 1).padStart(2, "0"),
-                category: e.category,
-                format: e.format,
-                file: e.file || `${e.id}.${e.format}`,
-                title: e.title,
-                summary: e.summary || "",
-                tags: e.tags || []
-              }))
+              entries: all.map((e, i) => {
+                const isStructured = isDataFormat(e.format);
+                const normFormat = isStructured ? "tvg" : "md";
+                const normFile = isStructured ? toTvgFilename(e.file, e.id) : (e.file || `${e.id}.md`);
+                return {
+                  id: e.id,
+                  num: String(i + 1).padStart(2, "0"),
+                  category: e.category,
+                  format: normFormat,
+                  file: normFile,
+                  title: e.title,
+                  summary: e.summary || "",
+                  tags: e.tags || []
+                };
+              })
             };
-            zip.file("manifest.json", JSON.stringify(manifest, null, 2));
+            zip.file("manifest.tvg", JSON.stringify(manifest, null, 2));
             all.forEach((e) => {
-              const fname = e.file || `${e.id}.${e.format}`;
-              const text = e.format === "json"
+              const isStructured = isDataFormat(e.format);
+              const fname = isStructured ? toTvgFilename(e.file, e.id) : (e.file || `${e.id}.md`);
+              const text = isStructured
                 ? JSON.stringify(e.content, null, 2)
                 : String(e.content || "").trim() + "\n";
               zip.file(fname, text);
@@ -1002,7 +988,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
             a.download = "asterism-lore-modules.zip";
             a.click();
             URL.revokeObjectURL(url);
-            showToast(`Exported manifest.json + ${all.length} lore modules (.zip) for data/lore/!`);
+            showToast(`Exported manifest.tvg + ${all.length} lore modules (.zip) for data/lore/!`);
           } catch {
             showToast("Could not build Lore ZIP archive.");
           }
@@ -1010,32 +996,65 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
       }
 
       // =======================================================================
-      // 5. LIVE EXTERNAL MODULE LOADER (./data/lore/manifest.json + *.md / *.json)
+      // 5. LIVE EXTERNAL MODULE LOADER (./data/lore/manifest.tvg + *.md / *.tvg,
+      //    with silent .json fallback)
       // =======================================================================
+      async function fetchManifest() {
+        for (const name of ["manifest.tvg", "manifest.json"]) {
+          try {
+            const res = await fetch(`./data/lore/${name}`);
+            if (res && res.ok) {
+              const json = await res.json();
+              return { json, isTvg: name.endsWith(".tvg") };
+            }
+          } catch { /* try next candidate */ }
+        }
+        return null;
+      }
+
+      async function fetchStructuredCandidates(fileName) {
+        const base = String(fileName || "").replace(/\.(tvg|json)$/i, "");
+        const candidates = [`${base}.tvg`, `${base}.json`];
+        for (const name of candidates) {
+          try {
+            const res = await fetch(`./data/lore/${name}`);
+            if (res && res.ok) {
+              const json = await res.json();
+              return { json, isTvg: name.endsWith(".tvg"), name };
+            }
+          } catch { /* try next candidate */ }
+        }
+        return null;
+      }
+
       async function loadExternalLore() {
         const embeddedById = new Map(BASE_ENTRIES.map((e) => [e.id, e]));
         let loadedFiles = 0;
+        let usedTvg = false;
         let totalExpected = BASE_ENTRIES.length + 1;
 
         try {
-          const mRes = await fetch("./data/lore/manifest.json");
-          if (mRes.ok) {
-            const mJson = await mRes.json();
+          const mResult = await fetchManifest();
+          if (mResult && mResult.json) {
+            if (mResult.isTvg) usedTvg = true;
+            const mJson = mResult.json;
             const list = Array.isArray(mJson) ? mJson : (Array.isArray(mJson.entries) ? mJson.entries : null);
             if (list && list.length) {
               BASE_ENTRIES = list.map((item, i) => {
                 const fb = embeddedById.get(item.id) || {};
-                const fmt = item.format || (/\.json$/i.test(item.file || "") ? "json" : "md");
+                const rawFmt = item.format || (/\.(tvg|json)$/i.test(item.file || "") ? "tvg" : "md");
+                const fmt = isDataFormat(rawFmt) ? "tvg" : "md";
+                const defaultFile = `${item.id || `lore-${i + 1}`}.${fmt}`;
                 return {
                   id: item.id || `lore-${i + 1}`,
                   num: item.num || String(i + 1).padStart(2, "0"),
                   category: item.category || fb.category || "Archive",
                   format: fmt,
-                  file: item.file || fb.file || `${item.id || `lore-${i + 1}`}.${fmt}`,
+                  file: item.file || fb.file || defaultFile,
                   title: item.title || fb.title || "Untitled Lore Entry",
                   summary: item.summary || fb.summary || "",
                   tags: Array.isArray(item.tags) ? item.tags : (fb.tags || []),
-                  content: fb.content || (fmt === "json" ? {} : "*Loading lore module...*")
+                  content: fb.content || (fmt === "tvg" ? {} : "*Loading lore module...*")
                 };
               });
               loadedFiles++;
@@ -1046,15 +1065,16 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
 
         await Promise.all(BASE_ENTRIES.map(async (entry) => {
           try {
-            const res = await fetch(`./data/lore/${entry.file}`);
-            if (!res.ok) return;
-            if (entry.format === "json") {
-              const j = await res.json();
-              if (j && typeof j === "object") {
-                entry.content = j;
+            if (isDataFormat(entry.format)) {
+              const sResult = await fetchStructuredCandidates(entry.file);
+              if (sResult && sResult.json && typeof sResult.json === "object") {
+                entry.content = sResult.json;
+                if (sResult.isTvg) usedTvg = true;
                 loadedFiles++;
               }
             } else {
+              const res = await fetch(`./data/lore/${entry.file}`);
+              if (!res.ok) return;
               const txt = await res.text();
               if (txt && txt.trim().length > 10 && !txt.trim().startsWith("<!DOCTYPE")) {
                 entry.content = txt;
@@ -1065,12 +1085,16 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
         }));
 
         const pill = document.getElementById("lore-source-pill");
-        if (loadedFiles > 0) {
-          pill.textContent = `LIVE MODULES (${loadedFiles}/${totalExpected})`;
-          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
-        } else {
-          pill.textContent = "EMBEDDED ARCHIVE";
-          pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+        if (pill) {
+          if (loadedFiles > 0) {
+            pill.textContent = usedTvg
+              ? `LIVE .TVG (${loadedFiles}/${totalExpected})`
+              : `LIVE MODULES (${loadedFiles}/${totalExpected})`;
+            pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
+          } else {
+            pill.textContent = "EMBEDDED ARCHIVE";
+            pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+          }
         }
         return loadedFiles;
       }
