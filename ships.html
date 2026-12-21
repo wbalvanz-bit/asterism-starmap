@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asterism Rhapsody // Ship Registry &amp; Transit Calculator</title>
 
-  <!-- Fonts matching index.html, starmap.html, chargen.html & rules.html -->
+  <!-- Fonts matching index.html, starmap.html, chargen.html, rules.html, lore.html & session.html -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -68,46 +68,20 @@
 <body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- SHARED TOP NAVIGATION BAR                                             -->
+  <!-- SHARED TOP NAVIGATION BAR (nav.js)                                    -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 border-b border-hair bg-void/95 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 sm:gap-5">
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <span class="w-3 h-3 rounded-full bg-void border-2 border-gold shadow-[0_0_8px_#f59e0b]"></span>
-          <div class="leading-tight">
-            <div class="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] text-slate-100 group-hover:text-gold transition-colors">
-              ASTERISM RHAPSODY
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-[9px] tracking-[0.08em] text-slate-400">SHIP REGISTRY // 0.5C ASTROGATION</span>
-              <span id="ships-source-pill" class="font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
-            </div>
-          </div>
-        </a>
-
-        <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
-          <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
-          <a href="starmap.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">3D Star Map</a>
-          <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
-          <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Field Manual</a>
-          <a href="ships.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">Ships &amp; Transit</a>
-        </nav>
-      </div>
-
-      <!-- Data Pack Import / Export Controls -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
-        <button type="button" id="btn-import-pack" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Load a single hull, custom modules, or a full ships-data.json pack">
-          Import Hull / Pack (.json)
-        </button>
-        <input type="file" id="file-import-pack" accept="application/json,.json" class="hidden" />
-        <button type="button" id="btn-export-pack" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download merged Compendium + Builder Modules as data/ships-data.json for GitHub">
-          Download ships-data.json
-        </button>
-        <a href="index.html" class="lg:hidden px-2.5 py-1.5 rounded-md border border-hair bg-panel text-slate-300">Hub</a>
-      </div>
+  <div id="asterism-nav" data-subtitle="SHIP REGISTRY // 0.5C ASTROGATION" data-status-id="ships-source-pill">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+      <button type="button" id="btn-import-pack" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Load a single hull, custom modules, or a full ships-data.tvg pack (also accepts legacy .json)">
+        Import Hull / Pack (.tvg)
+      </button>
+      <input type="file" id="file-import-pack" accept=".tvg,application/json,.json" class="hidden" />
+      <button type="button" id="btn-export-pack" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors" title="Download merged Compendium + Builder Modules as data/ships-data.tvg for GitHub">
+        Download ships-data.tvg
+      </button>
     </div>
-  </header>
+  </div>
+  <script src="nav.js"></script>
 
   <!-- ===================================================================== -->
   <!-- MAIN WORKSPACE                                                        -->
@@ -393,7 +367,7 @@
           <!-- 3C. Module Forge (Create New Builder Component) -->
           <div class="rounded-lg border border-dashed border-cyan/50 bg-inset p-4 space-y-3">
             <div class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-cyan">+ Forge New Ship Builder Module</div>
-            <p class="text-[11px] text-slate-400">Create custom components (e.g. Blackflag ECM Pod, Exo-Gantry, Tritium Vault). Saved locally and included in <code>ships-data.json</code> exports.</p>
+            <p class="text-[11px] text-slate-400">Create custom components (e.g. Blackflag ECM Pod, Exo-Gantry, Tritium Vault). Saved locally and included in <code>ships-data.tvg</code> exports.</p>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 font-mono text-xs">
               <input id="new-mod-name" type="text" placeholder="Module name..." class="sm:col-span-4 px-2.5 py-1.5 rounded border border-hair bg-panel text-white" />
               <select id="new-mod-cat" class="sm:col-span-3 px-2.5 py-1.5 rounded border border-hair bg-panel text-white">
@@ -474,7 +448,7 @@
             Save Hull to Compendium
           </button>
           <button type="button" id="btn-export-single-hull" class="w-full py-2 rounded-lg border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20 transition-colors">
-            Export This Hull (.json)
+            Export This Hull (.tvg)
           </button>
         </div>
       </aside>
@@ -657,7 +631,7 @@
         { id: "mod_breeder", name: "Cryo-Distillation & Tritium Vaults", cat: "Industrial & Hangar", dTons: 250, costMCr: 65.0, notes: "Refines Certified Helio-3 & ages Tritium over 12.3-year cycle." }
       ];
 
-      // Compact Golden Path fallback in case ./data/cluster-data.json is unavailable offline
+      // Compact Golden Path fallback in case ./data/cluster-data.tvg is unavailable offline
       const FALLBACK_CLUSTER = [
         { id: "GP-01", name: "Shams", coords: [-5.7, 6.2, -13.9], group: "GP", role: "Spire 01" },
         { id: "GP-02", name: "Hubal", coords: [-2.3, 6.5, -14.2], group: "GP", role: "Waystation" },
@@ -703,6 +677,7 @@
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById("toast");
+        if (!el) return;
         el.textContent = msg;
         el.classList.remove("opacity-0", "pointer-events-none");
         el.classList.add("opacity-100");
@@ -711,6 +686,22 @@
           el.classList.add("opacity-0", "pointer-events-none");
           el.classList.remove("opacity-100");
         }, 2800);
+      }
+
+      async function fetchTvgOrJson(basePath) {
+        for (const ext of [".tvg", ".json"]) {
+          try {
+            const res = await fetch(`${basePath}${ext}`);
+            if (!res || !res.ok) continue;
+            const txt = await res.text();
+            if (!txt || txt.trim().startsWith("<!DOCTYPE") || txt.trim().startsWith("<html")) continue;
+            const data = JSON.parse(txt);
+            if (data && typeof data === "object") {
+              return { data, ext };
+            }
+          } catch { /* silently try next extension */ }
+        }
+        return null;
       }
 
       function getAllHulls() {
@@ -741,7 +732,7 @@
           localStorage.setItem(FLEET_STORAGE_KEY, JSON.stringify(customHulls));
           localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(customModules));
         } catch {
-          showToast("Browser storage full — download ships-data.json to back up.");
+          showToast("Browser storage full — download ships-data.tvg to back up.");
         }
       }
 
@@ -886,7 +877,7 @@
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-hair font-mono text-[11px]">
               <button type="button" id="btn-dos-transit" class="px-3.5 py-2 rounded-lg bg-cyan text-void font-bold hover:bg-sky-300 transition-colors">Plot Route in Calculator &rarr;</button>
               <button type="button" id="btn-dos-clone" class="px-3 py-2 rounded-lg border border-emerald/50 bg-emerald/15 text-emerald-200 hover:bg-emerald/25 transition-colors">Clone to Builder</button>
-              <button type="button" id="btn-dos-export" class="px-3 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-gold hover:text-amber-200 transition-colors">Export Hull (.json)</button>
+              <button type="button" id="btn-dos-export" class="px-3 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-gold hover:text-amber-200 transition-colors">Export Hull (.tvg)</button>
               ${!h.canon ? `<button type="button" id="btn-dos-delete" class="ml-auto px-3 py-2 rounded-lg border border-crimson/50 bg-crimson/10 text-red-300 hover:bg-crimson/20 transition-colors">Delete Hull</button>` : ""}
             </div>
           </div>
@@ -913,7 +904,7 @@
           showToast(`Cloned ${h.name} into Ship Builder.`);
         });
 
-        document.getElementById("btn-dos-export").addEventListener("click", () => downloadHullJson(h));
+        document.getElementById("btn-dos-export").addEventListener("click", () => downloadHullFile(h));
 
         const delBtn = document.getElementById("btn-dos-delete");
         if (delBtn) {
@@ -927,16 +918,16 @@
         }
       }
 
-      function downloadHullJson(hullObj) {
-        const blob = new Blob([JSON.stringify(hullObj, null, 2)], { type: "application/json" });
+      function downloadHullFile(hullObj) {
+        const blob = new Blob([JSON.stringify(hullObj, null, 2)], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         const safe = (hullObj.name || "ship").toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        a.download = `${safe}_hull.json`;
+        a.download = `${safe}_hull.tvg`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`Exported ${hullObj.name} (.json).`);
+        showToast(`Exported ${hullObj.name} (.tvg).`);
       }
 
       // =======================================================================
@@ -1396,27 +1387,27 @@
         document.getElementById("btn-export-single-hull").addEventListener("click", () => {
           const draft = computeBuilderDraft();
           delete draft._meta;
-          downloadHullJson(draft);
+          downloadHullFile(draft);
         });
 
-        // Export Full Merged data/ships-data.json Pack
+        // Export Full Merged data/ships-data.tvg Pack
         document.getElementById("btn-export-pack").addEventListener("click", () => {
           const pack = {
-            meta: { name: "Asterism Rhapsody — Ship Registry & Builder Catalog", version: "1.0.0" },
+            meta: { name: "Asterism Rhapsody — Ship Registry & Builder Catalog", version: "1.1.0" },
             hulls: getAllHulls(),
             builderModules: getAllModules()
           };
-          const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "text/plain;charset=utf-8" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "ships-data.json";
+          a.download = "ships-data.tvg";
           a.click();
           URL.revokeObjectURL(url);
-          showToast(`Downloaded ships-data.json (${pack.hulls.length} hulls, ${pack.builderModules.length} modules) for data/ on GitHub!`);
+          showToast(`Downloaded ships-data.tvg (${pack.hulls.length} hulls, ${pack.builderModules.length} modules) for data/ on GitHub!`);
         });
 
-        // Import Single Hull, Custom Modules, or Full ships-data.json Pack
+        // Import Single Hull, Custom Modules, or Full ships-data.tvg / .json Pack
         const fileImp = document.getElementById("file-import-pack");
         document.getElementById("btn-import-pack").addEventListener("click", () => fileImp.click());
         fileImp.addEventListener("change", (e) => {
@@ -1454,14 +1445,14 @@
               }
 
               if (addedHulls === 0 && addedMods === 0) {
-                showToast("No new hulls or modules found in that JSON file.");
+                showToast("No new hulls or modules found in that .tvg / .json file.");
                 return;
               }
               saveLocalFleet();
               renderAll();
               showToast(`Imported ${addedHulls} hull(s) and ${addedMods} builder module(s)!`);
             } catch {
-              showToast("Invalid JSON file.");
+              showToast("Invalid .tvg / .json file.");
             }
           };
           r.readAsText(f);
@@ -1479,45 +1470,63 @@
       }
 
       // =======================================================================
-      // 7. STARTUP: FETCH LIVE ./data/ships-data.json & ./data/cluster-data.json
+      // 7. STARTUP: FETCH LIVE ./data/ships-data.tvg & ./data/cluster-data.tvg
+      //    (silent fallback to .json if legacy files exist)
       // =======================================================================
-      window.onload = async function () {
+      async function bootShips() {
         loadLocalFleet();
         wireEvents();
         renderAll();
 
         let liveShips = false;
+        let shipsExt = "";
+        let liveCluster = false;
+        let clusterExt = "";
+
         try {
           const [shRes, clRes] = await Promise.all([
-            fetch("./data/ships-data.json").catch(() => null),
-            fetch("./data/cluster-data.json").catch(() => null)
+            fetchTvgOrJson("./data/ships-data"),
+            fetchTvgOrJson("./data/cluster-data")
           ]);
-          if (shRes && shRes.ok) {
-            const shJson = await shRes.json();
-            if (shJson && Array.isArray(shJson.hulls) && shJson.hulls.length) {
-              canonHulls = shJson.hulls;
+          if (shRes && shRes.data) {
+            if (Array.isArray(shRes.data.hulls) && shRes.data.hulls.length) {
+              canonHulls = shRes.data.hulls;
               liveShips = true;
+              shipsExt = shRes.ext;
             }
-            if (shJson && Array.isArray(shJson.builderModules) && shJson.builderModules.length) {
-              baseModules = shJson.builderModules;
+            if (Array.isArray(shRes.data.builderModules) && shRes.data.builderModules.length) {
+              baseModules = shRes.data.builderModules;
             }
           }
-          if (clRes && clRes.ok) {
-            const clJson = await clRes.json();
-            if (clJson && Array.isArray(clJson.systems) && clJson.systems.length) {
-              clusterSystems = clJson.systems;
-            }
+          if (clRes && clRes.data && Array.isArray(clRes.data.systems) && clRes.data.systems.length) {
+            clusterSystems = clRes.data.systems;
+            liveCluster = true;
+            clusterExt = clRes.ext;
           }
         } catch { /* embedded fallbacks already active */ }
 
         const pill = document.getElementById("ships-source-pill");
-        pill.textContent = liveShips ? "LIVE JSON" : "EMBEDDED DATA";
-        pill.className = liveShips
-          ? "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300"
-          : "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+        if (pill) {
+          if (liveShips) {
+            pill.textContent = shipsExt === ".tvg" ? "LIVE .TVG" : "LIVE .JSON";
+            pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
+          } else if (liveCluster) {
+            pill.textContent = clusterExt === ".tvg" ? "CLUSTER .TVG" : "CLUSTER .JSON";
+            pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-cyan/50 bg-cyan/15 text-sky-200";
+          } else {
+            pill.textContent = "EMBEDDED DATA";
+            pill.className = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+          }
+        }
 
         renderAll();
-      };
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootShips);
+      } else {
+        bootShips();
+      }
     })();
   </script>
 </body>
