@@ -84,15 +84,37 @@
     /* Collapsible accordion chevron rotation */
     .mod-row[data-open="true"] .mod-chev {
       transform: rotate(180deg);
-      color: #f5b041;
     }
-    .mod-row[data-open="true"] {
-      border-color: rgba(56, 189, 248, 0.45);
+    .mod-row[data-open="true"][data-audience="player"] {
+      border-color: rgba(56, 189, 248, 0.5);
     }
-    .filter-pill.is-active {
+    .mod-row[data-open="true"][data-audience="gm"] {
+      border-color: rgba(245, 176, 65, 0.5);
+    }
+    .mod-row[data-open="true"][data-audience="shared"] {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    /* Audience-coded filter pills */
+    .filter-pill.is-active[data-filter="all"] {
+      background: rgba(226, 232, 240, 0.12);
+      border-color: rgba(226, 232, 240, 0.5);
+      color: #ffffff;
+    }
+    .filter-pill.is-active[data-filter="player"] {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #bae6fd;
+    }
+    .filter-pill.is-active[data-filter="gm"] {
       background: rgba(245, 176, 65, 0.16);
       border-color: rgba(245, 176, 65, 0.65);
       color: #fde68a;
+    }
+    .filter-pill.is-active[data-filter="shared"] {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #a7f3d0;
     }
   </style>
 </head>
@@ -113,7 +135,7 @@
 
     <!-- COMPACT HERO SECTION -->
     <section class="rounded-xl border border-hair bg-panel/85 backdrop-blur-md p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-emerald-400 opacity-80"></div>
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan via-gold to-emerald-400 opacity-85"></div>
 
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="max-w-2xl">
@@ -131,14 +153,14 @@
           </p>
         </div>
 
-        <!-- Focused Quick-Start Actions (Top 3 Most-Used Table Tools) -->
+        <!-- Focused Quick-Start Actions (1 per Audience: Player / GM / Shared) -->
         <div class="flex flex-wrap lg:flex-col gap-2 shrink-0 lg:w-56">
-          <a href="starmap.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-gold text-void font-mono text-xs font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(245,176,65,0.24)]">
-            <span>3D Star Map</span>
-            <span aria-hidden="true">&rarr;</span>
-          </a>
           <a href="chargen.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-100 font-mono text-xs font-bold tracking-wide hover:bg-cyan/25 hover:text-white transition-all">
             <span>Character Creator</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="starmap.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-gold text-void font-mono text-xs font-bold tracking-wide hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(245,176,65,0.24)]">
+            <span>3D Star Map</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
           <a href="session.html" class="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-xs font-bold tracking-wide hover:bg-emerald-500/25 hover:text-white transition-all">
@@ -152,29 +174,19 @@
       <div id="local-pills-bar" class="hidden mt-5 pt-4 border-t border-hair/80 flex flex-wrap items-center gap-2">
         <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mr-1">LOCAL DATA:</span>
 
-        <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          <span id="local-campaign-text"></span>
-        </a>
-
         <a id="local-roster-pill" href="chargen.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-[11px] transition-colors">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan pulse-dot"></span>
           <span id="local-roster-text"></span>
         </a>
 
-        <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
-          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
-          <span id="local-fleet-text"></span>
-        </a>
-
-        <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+        <a id="local-lore-pill" href="lore.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan pulse-dot"></span>
           <span id="local-lore-text"></span>
         </a>
 
-        <a id="local-session-pill" href="session.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+        <a id="local-campaign-pill" href="starmap.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
           <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
-          <span id="local-session-text"></span>
+          <span id="local-campaign-text"></span>
         </a>
 
         <a id="local-colonies-pill" href="colonies.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
@@ -182,14 +194,24 @@
           <span id="local-colonies-text"></span>
         </a>
 
-        <a id="local-timeline-pill" href="timeline.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 font-mono text-[11px] transition-colors">
-          <span class="w-1.5 h-1.5 rounded-full bg-cyan pulse-dot"></span>
+        <a id="local-timeline-pill" href="timeline.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
           <span id="local-timeline-text"></span>
         </a>
 
-        <a id="local-phenotypes-pill" href="phenotypes.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+        <a id="local-phenotypes-pill" href="phenotypes.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold pulse-dot"></span>
           <span id="local-phenotypes-text"></span>
+        </a>
+
+        <a id="local-fleet-pill" href="ships.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="local-fleet-text"></span>
+        </a>
+
+        <a id="local-session-pill" href="session.html" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-mono text-[11px] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="local-session-text"></span>
         </a>
       </div>
     </section>
@@ -204,7 +226,7 @@
             // ECOSYSTEM DIRECTORY (01&ndash;09)
           </h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Click any module row to inspect its capabilities, or launch directly from the right.
+            Color-coded by table role &mdash; <span class="text-cyan font-mono">Cyan</span> for Players, <span class="text-gold font-mono">Gold</span> for GM Worldbuilding, and <span class="text-emerald-300 font-mono">Emerald</span> for Shared Table tools.
           </p>
         </div>
 
@@ -219,19 +241,22 @@
         </div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]" role="tablist" aria-label="Filter modules by category">
-        <button type="button" class="filter-pill is-active px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="all">
-          All Modules (9)
+      <!-- Audience Filter Pills (Doubles as Color Key) -->
+      <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]" role="tablist" aria-label="Filter modules by audience">
+        <button type="button" class="filter-pill is-active inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="all">
+          <span>All Modules (9)</span>
         </button>
-        <button type="button" class="filter-pill px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="table">
-          Table &amp; Crew (3)
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-sky-200 transition-colors" data-filter="player">
+          <span class="w-2 h-2 rounded-full bg-cyan"></span>
+          <span>Player Tools (3)</span>
         </button>
-        <button type="button" class="filter-pill px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="world">
-          Cluster &amp; Sim (4)
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-amber-200 transition-colors" data-filter="gm">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          <span>GM Worldbuilding (4)</span>
         </button>
-        <button type="button" class="filter-pill px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-white transition-colors" data-filter="ref">
-          Rules &amp; Lore (2)
+        <button type="button" class="filter-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-hair bg-panel text-slate-300 hover:text-emerald-200 transition-colors" data-filter="shared">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Shared Table (2)</span>
         </button>
       </div>
 
@@ -255,7 +280,7 @@
         </p>
       </div>
       <div class="font-mono text-[11px] text-slate-500 shrink-0">
-        ARC-HUB // v1.5
+        ARC-HUB // v1.6
       </div>
     </div>
   </footer>
@@ -267,13 +292,17 @@
     (function () {
       "use strict";
 
+      // Audience Mapping:
+      //   player (Cyan)    -> Characters, Field Manual, Lore Archive
+      //   gm     (Gold)    -> 3D Star Map, Colony Builder, Master Timeline, Phenotypes
+      //   shared (Emerald) -> Ships & Transit, Live Session Bridge
       const MODULES = [
         {
           num: "01",
-          group: "world",
+          audience: "gm",
+          audienceLabel: "GM",
           tag: "CARTOGRAPHY",
           version: "v2",
-          accent: "cyan",
           title: "3D Star Map & World Gazetteer",
           href: "starmap.html",
           tagline: "Interactive WebGL map of the 100-system Djinn Cluster & 5-'Sphere planetary generator.",
@@ -282,10 +311,10 @@
         },
         {
           num: "02",
-          group: "table",
+          audience: "player",
+          audienceLabel: "PLAYER",
           tag: "PERSONNEL",
           version: "v1",
-          accent: "cyan",
           title: "Lifepath Character Creator",
           href: "chargen.html",
           tagline: "4-year Cepheus 2d6 career lifepath, Origin World scanner, Outfitting Store & foldable PDF.",
@@ -294,10 +323,10 @@
         },
         {
           num: "03",
-          group: "ref",
+          audience: "player",
+          audienceLabel: "PLAYER",
           tag: "REFERENCE",
           version: "v1",
-          accent: "emerald",
           title: "Online Field Manual",
           href: "rules.html",
           tagline: "Modular 7-chapter SRD-Lite, 35-skill filter, 4-root Lexicon & Transit Klaxon roller.",
@@ -306,10 +335,10 @@
         },
         {
           num: "04",
-          group: "table",
+          audience: "shared",
+          audienceLabel: "SHARED",
           tag: "ASTROGATION",
           version: "v1",
-          accent: "gold",
           title: "Ship Registry & Transit Calculator",
           href: "ships.html",
           tagline: "Signature hull compendium, 0.5c multi-hop router, Zone burn planner & Ship Builder.",
@@ -318,10 +347,10 @@
         },
         {
           num: "05",
-          group: "ref",
+          audience: "player",
+          audienceLabel: "PLAYER",
           tag: "SETTING CODEX",
           version: "v1",
-          accent: "gold",
           title: "Lore Archive & Modular Codex",
           href: "lore.html",
           tagline: "Canon setting background with in-browser authoring and modular .md / .tvg support.",
@@ -330,10 +359,10 @@
         },
         {
           num: "06",
-          group: "table",
+          audience: "shared",
+          audienceLabel: "SHARED",
           tag: "LIVE TABLE",
           version: "v1",
-          accent: "emerald",
           title: "Live Session Tracker & GM Bridge",
           href: "session.html",
           tagline: "Screen-shareable Zoom/Meet cockpit for crew vitals, Suit O₂, ship telemetry & initiative.",
@@ -342,10 +371,10 @@
         },
         {
           num: "07",
-          group: "world",
+          audience: "gm",
+          audienceLabel: "GM",
           tag: "POLITY SIM",
           version: "v1",
-          accent: "gold",
           title: "Nation & Colony Builder",
           href: "colonies.html",
           tagline: "Press-your-luck Smena turn engine, SCOPE TL 7–12 upgrades & 0.5c Osvoy expeditions.",
@@ -354,10 +383,10 @@
         },
         {
           num: "08",
-          group: "world",
+          audience: "gm",
+          audienceLabel: "GM",
           tag: "CHRONOLOGY",
           version: "v1",
-          accent: "cyan",
           title: "Master Cluster Timeline",
           href: "timeline.html",
           tagline: "Unified NY Calendar chronicle from -27 NY to Present with interactive NY scrubber.",
@@ -366,10 +395,10 @@
         },
         {
           num: "09",
-          group: "world",
+          audience: "gm",
+          audienceLabel: "GM",
           tag: "XENOBIOLOGY",
           version: "v1",
-          accent: "emerald",
           title: "Phenotype & Ecosystem Studio",
           href: "phenotypes.html",
           tagline: "Drop any charted world to design native Cepheus 2d6 creatures & 4-species trophic webs.",
@@ -378,55 +407,66 @@
         }
       ];
 
-      const ACCENT_STYLES = {
-        cyan: {
-          num: "text-cyan border-cyan/40 bg-cyan/10",
+      const AUDIENCE_STYLES = {
+        player: {
+          num: "text-cyan border-cyan/45 bg-cyan/10",
+          badge: "text-sky-200 border-cyan/40 bg-cyan/10",
           btn: "border-cyan/50 bg-cyan/15 text-sky-100 hover:bg-cyan/25 hover:text-white",
-          tag: "text-cyan"
+          accentText: "text-cyan",
+          bar: "bg-cyan"
         },
-        gold: {
-          num: "text-amber-200 border-gold/40 bg-gold/10",
+        gm: {
+          num: "text-amber-200 border-gold/45 bg-gold/10",
+          badge: "text-amber-200 border-gold/40 bg-gold/10",
           btn: "border-gold/50 bg-gold/15 text-amber-100 hover:bg-gold/25 hover:text-white",
-          tag: "text-gold"
+          accentText: "text-gold",
+          bar: "bg-gold"
         },
-        emerald: {
-          num: "text-emerald-300 border-emerald-400/40 bg-emerald-500/10",
+        shared: {
+          num: "text-emerald-300 border-emerald-400/45 bg-emerald-500/10",
+          badge: "text-emerald-200 border-emerald-400/40 bg-emerald-500/10",
           btn: "border-emerald-400/50 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25 hover:text-white",
-          tag: "text-emerald-300"
+          accentText: "text-emerald-300",
+          bar: "bg-emerald-400"
         }
       };
 
       let activeFilter = "all";
-      const openState = new Set(); // tracks expanded module numbers (collapsed by default for scannability)
+      const openState = new Set();
 
       function renderDirectory() {
         const list = document.getElementById("module-directory");
-        const visible = MODULES.filter((m) => activeFilter === "all" || m.group === activeFilter);
+        const visible = MODULES.filter((m) => activeFilter === "all" || m.audience === activeFilter);
 
         list.innerHTML = visible.map((m) => {
-          const st = ACCENT_STYLES[m.accent] || ACCENT_STYLES.cyan;
+          const st = AUDIENCE_STYLES[m.audience] || AUDIENCE_STYLES.player;
           const isOpen = openState.has(m.num);
           return `
-            <li class="mod-row rounded-xl border border-hair bg-panel/90 backdrop-blur-sm transition-colors overflow-hidden" data-num="${m.num}" data-open="${isOpen}">
-              <div class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 cursor-pointer hover:bg-white/[0.02] transition-colors" data-toggle-row="${m.num}">
+            <li class="mod-row relative rounded-xl border border-hair bg-panel/90 backdrop-blur-sm transition-colors overflow-hidden" data-num="${m.num}" data-audience="${m.audience}" data-open="${isOpen}">
+              <!-- Subtle Left Audience Rail -->
+              <span class="absolute left-0 top-0 bottom-0 w-1 ${st.bar} opacity-75" aria-hidden="true"></span>
+
+              <div class="flex items-center justify-between gap-3 pl-5 pr-4 py-3.5 sm:pl-6 sm:pr-5 cursor-pointer hover:bg-white/[0.02] transition-colors" data-toggle-row="${m.num}">
                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
                   <!-- Ordered Number Badge -->
                   <span class="font-mono text-xs font-bold w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${st.num}">
                     ${m.num}
                   </span>
 
-                  <!-- Title + Tag + One-Line Summary -->
+                  <!-- Title + Audience Pill + Domain Tag + One-Line Summary -->
                   <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <h3 class="text-sm sm:text-base font-bold text-white leading-snug">
                         ${m.title}
                       </h3>
-                      <span class="font-mono text-[10px] tracking-wider uppercase ${st.tag} hidden sm:inline">
+                      <span class="font-mono text-[9.5px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded border ${st.badge}">
+                        ${m.audienceLabel}
+                      </span>
+                      <span class="font-mono text-[10px] tracking-wider uppercase text-slate-400 hidden sm:inline">
                         ${m.tag}
                       </span>
-                      <span class="inline-flex items-center gap-1 font-mono text-[9.5px] text-emerald-300/90">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        ${m.version}
+                      <span class="font-mono text-[9.5px] text-slate-500 hidden md:inline">
+                        &middot; ${m.version}
                       </span>
                     </div>
                     <p class="text-xs text-slate-400 truncate mt-0.5">
@@ -444,7 +484,7 @@
                     aria-label="Toggle description for ${m.title}"
                     data-toggle-btn="${m.num}"
                   >
-                    <svg class="mod-chev w-4 h-4 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <svg class="mod-chev w-4 h-4 transition-transform duration-200 ${isOpen ? st.accentText : ""}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                       <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                     </svg>
                   </button>
@@ -459,14 +499,14 @@
               </div>
 
               <!-- Collapsible Description Panel -->
-              <div class="${isOpen ? "" : "hidden"} border-t border-hair/80 bg-inset/75 px-4 py-4 sm:px-5 sm:pl-16 space-y-3">
+              <div class="${isOpen ? "" : "hidden"} border-t border-hair/80 bg-inset/75 pl-5 pr-4 py-4 sm:pl-16 sm:pr-5 space-y-3">
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   ${m.description}
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px] text-slate-400">
                   ${m.highlights.map((h) => `
                     <div class="flex items-start gap-2">
-                      <span class="${st.tag} shrink-0">&rsaquo;</span>
+                      <span class="${st.accentText} shrink-0">&rsaquo;</span>
                       <span>${h}</span>
                     </div>
                   `).join("")}
@@ -476,7 +516,6 @@
           `;
         }).join("");
 
-        // Wire row toggles
         list.querySelectorAll("[data-toggle-row]").forEach((row) => {
           row.addEventListener("click", (e) => {
             if (e.target.closest("a")) return;
@@ -500,7 +539,7 @@
       // Expand / Collapse All
       document.getElementById("btn-expand-all").addEventListener("click", () => {
         MODULES.forEach((m) => {
-          if (activeFilter === "all" || m.group === activeFilter) openState.add(m.num);
+          if (activeFilter === "all" || m.audience === activeFilter) openState.add(m.num);
         });
         renderDirectory();
       });
@@ -513,7 +552,7 @@
       renderDirectory();
 
       // =====================================================================
-      // LOCAL STORAGE DETECTORS (ALL 8 HUB STORES)
+      // LOCAL STORAGE DETECTORS (ALL 8 HUB STORES — AUDIENCE COLOR-CODED)
       // =====================================================================
       function showPill(pillId, textId, label) {
         const bar = document.getElementById("local-pills-bar");
@@ -526,7 +565,7 @@
         }
       }
 
-      // 1. Star Map Campaign
+      // 1. Star Map Campaign (GM - Gold)
       try {
         const rawV2 = localStorage.getItem('asterism_rhapsody_campaign_v2');
         let sysCount = 0;
@@ -546,45 +585,45 @@
         if (sysCount > 0) showPill('local-campaign-pill', 'local-campaign-text', `Map: ${sysCount} system${sysCount === 1 ? '' : 's'}`);
       } catch (e) { /* ignore */ }
 
-      // 2. Crew Roster
+      // 2. Crew Roster (Player - Cyan)
       try {
         const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_roster_v1') || 'null');
         if (Array.isArray(arr) && arr.length > 0) showPill('local-roster-pill', 'local-roster-text', `Roster: ${arr.length} PC${arr.length === 1 ? '' : 's'}`);
       } catch (e) { /* ignore */ }
 
-      // 3. Custom Fleet
+      // 3. Custom Fleet (Shared - Emerald)
       try {
         const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_fleet_v1') || 'null');
         if (Array.isArray(arr) && arr.length > 0) showPill('local-fleet-pill', 'local-fleet-text', `Fleet: ${arr.length} hull${arr.length === 1 ? '' : 's'}`);
       } catch (e) { /* ignore */ }
 
-      // 4. Custom Lore
+      // 4. Custom Lore (Player - Cyan)
       try {
         const arr = JSON.parse(localStorage.getItem('asterism_rhapsody_lore_v1') || 'null');
         if (Array.isArray(arr) && arr.length > 0) showPill('local-lore-pill', 'local-lore-text', `Lore: ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'}`);
       } catch (e) { /* ignore */ }
 
-      // 5. Live Session
+      // 5. Live Session (Shared - Emerald)
       try {
         const p = JSON.parse(localStorage.getItem('asterism_rhapsody_session_v1') || 'null');
         if (p && Array.isArray(p.crew) && p.crew.length > 0) showPill('local-session-pill', 'local-session-text', `Session: ${p.crew.length} on bridge`);
       } catch (e) { /* ignore */ }
 
-      // 6. Colony Simulation
+      // 6. Colony Simulation (GM - Gold)
       try {
         const p = JSON.parse(localStorage.getItem('asterism_rhapsody_colonies_v1') || 'null');
         const pols = Array.isArray(p) ? p : (p && Array.isArray(p.polities) ? p.polities : []);
         if (pols.length > 0) showPill('local-colonies-pill', 'local-colonies-text', `Colonies: ${pols.length} polit${pols.length === 1 ? 'y' : 'ies'}`);
       } catch (e) { /* ignore */ }
 
-      // 7. Timeline Draft
+      // 7. Timeline Draft (GM - Gold)
       try {
         const p = JSON.parse(localStorage.getItem('asterism_rhapsody_timeline_draft_v1') || 'null');
         const evs = Array.isArray(p) ? p : (p && Array.isArray(p.events) ? p.events : []);
         if (evs.length > 0) showPill('local-timeline-pill', 'local-timeline-text', `Timeline: ${evs.length} draft event${evs.length === 1 ? '' : 's'}`);
       } catch (e) { /* ignore */ }
 
-      // 8. Phenotypes & Ecosystems
+      // 8. Phenotypes & Ecosystems (GM - Gold)
       try {
         const p = JSON.parse(localStorage.getItem('asterism_rhapsody_phenotypes_v1') || 'null');
         if (p && typeof p === 'object') {
