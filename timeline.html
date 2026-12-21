@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asterism Rhapsody // Master Cluster Timeline</title>
+
+  <!-- Fonts matching index.html, lore.html, rules.html, ships.html, chargen.html, session.html & starmap.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070b12', panel: '#0d1522', inset: '#080e18',
+            hair: '#1e2f4a', gold: '#f59e0b', cyan: '#38bdf8',
+            emerald: '#10b981', crimson: '#ef4444', violet: '#a78bfa'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b12; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    .cat-chip.is-active {
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .cat-chip.is-muted {
+      opacity: 0.4;
+      filter: grayscale(0.45);
+    }
+
+    .era-btn.is-active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fef3c7;
+    }
+
+    .view-btn.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+    }
+
+    @keyframes flash-card {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); border-color: #f59e0b; }
+      60% { box-shadow: 0 0 28px 2px rgba(245, 158, 11, 0.35); border-color: #f59e0b; }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .is-flashing {
+      animation: flash-card 1.8s ease-out;
+    }
+
+    .scrubber-dot {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .scrubber-dot:hover {
+      transform: translate(-50%, -50%) scale(1.65);
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SHARED TOP NAVIGATION BAR (mounted by nav.js)                         -->
+  <!-- ===================================================================== -->
+  <div id="asterism-nav" data-subtitle="MASTER TIMELINE // NY CHRONICLE" data-status-id="tl-source-pill">
+    <button type="button" id="btn-new-event" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap">+ Add Lore Event</button>
+    <button type="button" id="btn-import-tl" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 font-mono text-[11px] transition-colors whitespace-nowrap" title="Import timeline-data.tvg or legacy .json">Import .tvg</button>
+    <input type="file" id="file-import-tl" accept=".tvg,.json,application/json" class="hidden" />
+    <button type="button" id="btn-open-export" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap">Export Chronicle</button>
+  </div>
+  <script src="nav.js"></script>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+    <!-- 1. HERO KPI & INTERACTIVE CHRONOLOGICAL SCRUBBER STRIP -->
+    <section class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-emerald opacity-80"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-gold">
+            <span>// MODULE 08 // DJINN CLUSTER CHRONOLOGY</span>
+            <span id="inline-status-pill" class="px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px]">CANON EMBEDDED</span>
+            <span id="colony-sim-pill" class="hidden px-2 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 text-[9px]">Colony Sim Save Detected</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">Master Cluster Timeline &amp; Provenance Ledger</h1>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400">
+          Anchor: <strong class="text-gold">0 NY</strong> = First Harvest (<span class="text-slate-200">GP-01 Shams Zakrep</span>)
+        </div>
+      </div>
+
+      <!-- 5 Compact KPI Telemetry Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 font-mono">
+        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
+          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Showing Events</div>
+          <div id="kpi-showing" class="text-lg font-bold text-white mt-0.5">0 / 0</div>
+        </div>
+        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
+          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">NY Span</div>
+          <div id="kpi-span" class="text-lg font-bold text-gold mt-0.5">—</div>
+        </div>
+        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
+          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Active Systems</div>
+          <div id="kpi-systems" class="text-lg font-bold text-cyan mt-0.5">0</div>
+        </div>
+        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
+          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Polities Tracked</div>
+          <div id="kpi-polities" class="text-lg font-bold text-emerald mt-0.5">0</div>
+        </div>
+        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5 col-span-2 sm:col-span-1">
+          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Draft / Local Overlay</div>
+          <div id="kpi-drafts" class="text-lg font-bold text-violet mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Interactive Chronological Event Scrubber Bar -->
+      <div class="space-y-1.5 pt-1">
+        <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+          <span id="scrubber-min-lbl">-27 NY</span>
+          <span class="text-slate-500 uppercase tracking-wider hidden sm:inline">Interactive Epoch Scrubber — hover to preview, click to jump</span>
+          <span id="scrubber-max-lbl">158 NY</span>
+        </div>
+        <div id="scrubber-track" class="relative h-12 rounded-lg border border-hair bg-inset overflow-visible select-none">
+          <!-- Era bands rendered dynamically -->
+          <div id="scrubber-bands" class="absolute inset-0 rounded-lg overflow-hidden pointer-events-none"></div>
+          <!-- Horizontal rail -->
+          <div class="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-[2px] bg-hair pointer-events-none"></div>
+          <!-- Zero NY marker -->
+          <div id="scrubber-zero" class="hidden absolute top-0 bottom-0 w-[2px] bg-gold shadow-[0_0_10px_#f59e0b] pointer-events-none z-10">
+            <span class="absolute -top-4 -translate-x-1/2 left-1/2 font-mono text-[8.5px] font-bold text-gold bg-void/90 px-1 rounded border border-gold/40">0 NY</span>
+          </div>
+          <!-- Dots rendered dynamically -->
+          <div id="scrubber-dots" class="absolute left-3 right-3 top-0 bottom-0"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MAIN 2-COLUMN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT STICKY FILTER SIDEBAR -->
+      <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 rounded-xl border border-hair bg-panel/95 p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-hair pb-2.5">
+          <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// FILTER LEDGER</span>
+          <button type="button" id="btn-reset-filters" class="font-mono text-[10px] text-cyan hover:text-amber-200 transition-colors">Reset All</button>
+        </div>
+
+        <!-- Instant Search -->
+        <div>
+          <label class="block font-mono text-[9.5px] uppercase text-slate-400 mb-1" for="flt-search">Search Events</label>
+          <input
+            type="text"
+            id="flt-search"
+            placeholder="Title, summary, system, SCOPE, ARK..."
+            autocomplete="off"
+            class="w-full px-3 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white placeholder:text-slate-500 focus:border-cyan focus:outline-none"
+          />
+        </div>
+
+        <!-- System & Polity Dropdowns -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <div>
+            <label class="block font-mono text-[9.5px] uppercase text-slate-400 mb-1" for="flt-system">System</label>
+            <select id="flt-system" class="w-full px-2.5 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white focus:border-cyan focus:outline-none">
+              <option value="">All Systems</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[9.5px] uppercase text-slate-400 mb-1" for="flt-polity">Polity</label>
+            <select id="flt-polity" class="w-full px-2.5 py-1.5 rounded-lg border border-hair bg-inset font-mono text-xs text-white focus:border-cyan focus:outline-none">
+              <option value="">All Polities</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- NY Era Presets + Min/Max -->
+        <div class="space-y-2">
+          <div class="font-mono text-[9.5px] uppercase text-slate-400">NY Era Presets</div>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <button type="button" data-era="all" class="era-btn is-active px-2 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">All</button>
+            <button type="button" data-era="pre" class="era-btn px-2 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">&lt;0 NY</button>
+            <button type="button" data-era="old" class="era-btn px-2 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">0–69</button>
+            <button type="button" data-era="mid" class="era-btn px-2 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">70–125</button>
+            <button type="button" data-era="apex" class="era-btn px-2 py-1 rounded border border-hair bg-inset text-slate-300 hover:border-gold/60 transition-colors">126+</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div>
+              <label class="block text-[9px] text-slate-500 uppercase mb-0.5" for="flt-min-ny">Min NY</label>
+              <input id="flt-min-ny" type="number" step="0.25" placeholder="Any" class="w-full px-2.5 py-1 rounded border border-hair bg-inset text-white focus:border-cyan focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[9px] text-slate-500 uppercase mb-0.5" for="flt-max-ny">Max NY</label>
+              <input id="flt-max-ny" type="number" step="0.25" placeholder="Any" class="w-full px-2.5 py-1 rounded border border-hair bg-inset text-white focus:border-cyan focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Source Layer Checkboxes -->
+        <div class="space-y-1.5 pt-2 border-t border-hair font-mono text-[11px]">
+          <div class="text-[9.5px] uppercase text-slate-400 mb-1">Source Layers</div>
+          <label class="flex items-center justify-between gap-2 cursor-pointer text-slate-300 hover:text-white">
+            <span class="flex items-center gap-2"><input type="checkbox" id="src-canon" checked class="accent-gold" /> Master Canon</span>
+            <span id="cnt-src-canon" class="text-[10px] text-slate-500">0</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer text-slate-300 hover:text-white">
+            <span class="flex items-center gap-2"><input type="checkbox" id="src-draft" checked class="accent-cyan" /> Sim Draft (colonies.html)</span>
+            <span id="cnt-src-draft" class="text-[10px] text-slate-500">0</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer text-slate-300 hover:text-white">
+            <span class="flex items-center gap-2"><input type="checkbox" id="src-local" checked class="accent-violet" /> Manual Lore / Session</span>
+            <span id="cnt-src-local" class="text-[10px] text-slate-500">0</span>
+          </label>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="space-y-2 pt-2 border-t border-hair">
+          <div class="flex items-center justify-between font-mono text-[9.5px]">
+            <span class="uppercase text-slate-400">Categories</span>
+            <span class="flex items-center gap-2">
+              <button type="button" id="btn-cats-all" class="text-cyan hover:underline">All</button>
+              <button type="button" id="btn-cats-none" class="text-slate-400 hover:text-white hover:underline">None</button>
+            </span>
+          </div>
+          <div id="cat-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Sort & Clear Drafts -->
+        <div class="space-y-2.5 pt-2 border-t border-hair font-mono text-[10.5px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[9.5px] uppercase text-slate-400">Sort Order</span>
+            <select id="flt-sort" class="px-2 py-1 rounded border border-hair bg-inset text-white focus:border-cyan focus:outline-none">
+              <option value="asc">Oldest &rarr; Newest</option>
+              <option value="desc">Newest &rarr; Oldest</option>
+            </select>
+          </div>
+          <button type="button" id="btn-clear-drafts" class="w-full px-3 py-1.5 rounded-md border border-crimson/50 bg-crimson/10 hover:bg-crimson/20 text-red-300 font-semibold transition-colors">
+            Clear Local Drafts
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN CHRONICLE PANEL -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-4">
+        <!-- Toolbar: Active filter chips + count + view toggle -->
+        <div class="rounded-xl border border-hair bg-panel/95 p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="chronicle-count" class="font-mono text-xs font-bold text-slate-200 whitespace-nowrap">0 events</span>
+            <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]"></div>
+          </div>
+
+          <div class="flex items-center gap-1.5 font-mono text-[10.5px] shrink-0">
+            <button type="button" id="btn-view-spine" class="view-btn is-active px-2.5 py-1.5 rounded-md border border-hair bg-inset text-slate-300 hover:border-cyan transition-colors">Spine View</button>
+            <button type="button" id="btn-view-table" class="view-btn px-2.5 py-1.5 rounded-md border border-hair bg-inset text-slate-300 hover:border-cyan transition-colors">Ledger Table</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Events Container (Spine or Ledger Table) -->
+        <div id="events-container"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Scrubber Hover Tooltip -->
+  <div id="scrubber-tooltip" class="hidden fixed z-50 pointer-events-none max-w-xs rounded-lg border border-gold/60 bg-void/95 px-2.5 py-1.5 shadow-2xl font-mono text-[10.5px]"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT / FORK EVENT MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-xl border border-emerald/50 bg-panel p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-hair pb-2.5">
+        <div>
+          <h2 id="ev-modal-title" class="font-mono text-sm font-bold uppercase text-emerald-300">// Add Lore / Timeline Event</h2>
+          <p id="ev-modal-sub" class="text-[11px] text-slate-400 mt-0.5">Saved locally in your draft overlay; promote to Master Canon via Export Chronicle.</p>
+        </div>
+        <button type="button" id="btn-close-ev-modal" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="ev-form-error" class="hidden rounded-lg border border-crimson/60 bg-crimson/15 px-3 py-2 font-mono text-[11px] text-red-200"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-ny">NY Year</label>
+          <input id="ev-ny" type="number" step="0.25" value="158" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-cat">Category</label>
+          <select id="ev-cat" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-source">Layer Source</label>
+          <select id="ev-source" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none">
+            <option value="local">Manual Lore / Session</option>
+            <option value="draft">Sim Draft (colonies.html)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-system">System</label>
+          <select id="ev-system" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none"></select>
+        </div>
+        <div id="ev-custom-sys-wrap" class="hidden grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-custom-sys-id">Custom ID</label>
+            <input id="ev-custom-sys-id" type="text" placeholder="e.g. FW-09" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-custom-sys-name">System Name</label>
+            <input id="ev-custom-sys-name" type="text" placeholder="e.g. Ashfall" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+          </div>
+        </div>
+        <div id="ev-origin-wrap">
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-origin">Origin System (Optional)</label>
+          <select id="ev-origin" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none"></select>
+        </div>
+      </div>
+
+      <!-- Auto-computed 0.5c transit info -->
+      <div id="ev-transit-readout" class="hidden rounded-lg border border-cyan/40 bg-cyan/10 px-3 py-1.5 font-mono text-[11px] text-sky-200"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-polity">Polity / Faction Name</label>
+          <input id="ev-polity" type="text" placeholder="e.g. Quzah Directorate" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-title">Event Title</label>
+          <input id="ev-title" type="text" placeholder="e.g. Osvoy Launch Toward Kalki" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="text-xs">
+        <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="ev-summary">Summary</label>
+        <textarea id="ev-summary" rows="3" placeholder="Concise record of the historical turn, charter, crisis, or session..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none leading-relaxed"></textarea>
+      </div>
+
+      <!-- Optional Snapshot -->
+      <div class="rounded-lg border border-hair bg-inset/80 p-3 space-y-2">
+        <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Optional Polity Snapshot</div>
+        <div class="grid grid-cols-3 gap-2 text-xs font-mono">
+          <div>
+            <label class="block text-[9px] text-slate-500 uppercase mb-0.5" for="ev-snap-pop">POP</label>
+            <input id="ev-snap-pop" type="number" min="0" max="12" placeholder="e.g. 4" class="w-full px-2 py-1 rounded border border-hair bg-panel text-white focus:border-cyan focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[9px] text-slate-500 uppercase mb-0.5" for="ev-snap-scope">SCOPE</label>
+            <input id="ev-snap-scope" type="text" placeholder="S10·C10·O7·P9·E10" class="w-full px-2 py-1 rounded border border-hair bg-panel text-white focus:border-cyan focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[9px] text-slate-500 uppercase mb-0.5" for="ev-snap-ark">ARK</label>
+            <input id="ev-snap-ark" type="text" placeholder="A.1/R.2/K.1" class="w-full px-2 py-1 rounded border border-hair bg-panel text-white focus:border-cyan focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-hair font-mono text-xs">
+        <button type="button" id="btn-cancel-ev-modal" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300 hover:text-white">Cancel</button>
+        <button type="button" id="btn-save-ev-modal" class="px-4 py-1.5 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400 transition-colors">Save Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EXPORT SUITE MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-xl border border-gold/50 bg-panel p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-hair pb-2.5">
+        <h2 class="font-mono text-sm font-bold uppercase text-gold">// Export Chronicle Suite</h2>
+        <button type="button" id="btn-close-export" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <!-- Option 1: Master Canon timeline-data.tvg -->
+        <div class="rounded-lg border border-gold/40 bg-inset p-3.5 space-y-2.5">
+          <div>
+            <div class="font-mono text-xs font-bold text-amber-200">1. Master Canon (timeline-data.tvg)</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Exports all merged events sorted by NY, ready to commit into <code class="text-cyan">data/timeline-data.tvg</code> on GitHub.</p>
+          </div>
+          <label class="flex items-center gap-2 font-mono text-[10.5px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="chk-promote-canon" checked class="accent-gold" />
+            Promote all draft/local events to <code class="text-gold">source: "canon"</code>
+          </label>
+          <button type="button" id="btn-exp-master-tvg" class="w-full py-2 rounded-lg bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400 transition-colors">Download timeline-data.tvg</button>
+        </div>
+
+        <!-- Option 2: Draft Overlay timeline-draft.tvg -->
+        <div class="rounded-lg border border-cyan/40 bg-inset p-3.5 space-y-2">
+          <div>
+            <div class="font-mono text-xs font-bold text-sky-200">2. Draft Overlay Backup (timeline-draft.tvg)</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Exports only your local/draft events and canon forks for sharing or backup.</p>
+          </div>
+          <button type="button" id="btn-exp-draft-tvg" class="w-full py-2 rounded-lg border border-cyan/60 bg-cyan/15 text-sky-200 font-mono text-xs font-bold hover:bg-cyan/25 transition-colors">Download timeline-draft.tvg</button>
+        </div>
+
+        <!-- Option 3: Markdown Chronicle (.md) -->
+        <div class="rounded-lg border border-emerald/40 bg-inset p-3.5 space-y-2">
+          <div>
+            <div class="font-mono text-xs font-bold text-emerald-200">3. Formatted Chronicle (.md)</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Exports an Era-grouped Markdown table chronicle ready for <code class="text-cyan">lore.html</code> (<code class="text-amber-200">data/lore/</code>) or NotebookLM.</p>
+          </div>
+          <button type="button" id="btn-exp-markdown" class="w-full py-2 rounded-lg border border-emerald/60 bg-emerald/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald/25 transition-colors">Download cluster-chronicle.md</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CLEAR LOCAL DRAFTS CONFIRMATION MODAL (No native confirm())           -->
+  <!-- ===================================================================== -->
+  <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-xl border border-crimson/60 bg-panel p-5 space-y-4 shadow-2xl">
+      <h2 class="font-mono text-sm font-bold uppercase text-red-300">// Clear Local Drafts?</h2>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        This deletes all local lore events, colony simulation drafts, and canon forks stored in <code class="text-amber-200">localStorage</code>. Master Canon events remain untouched.
+      </p>
+      <div class="flex justify-end gap-2 pt-2 border-t border-hair font-mono text-xs">
+        <button type="button" id="btn-cancel-clear" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300 hover:text-white">Cancel</button>
+        <button type="button" id="btn-confirm-clear" class="px-4 py-1.5 rounded-lg bg-crimson text-white font-bold hover:bg-red-500">Yes, Clear Drafts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. CONSTANTS, CATEGORIES, ERAS & STORAGE KEYS
+      // =======================================================================
+      const TIMELINE_DRAFT_KEY = "asterism_rhapsody_timeline_draft_v1";
+      const COLONIES_KEY = "asterism_rhapsody_colonies_v1";
+
+      const CATEGORIES = [
+        { id: "ark_arrival",     label: "ARK-Alpha Arrival",     code: "ARK", dot: "#22d3ee", pill: "border-cyan/50 bg-cyan/15 text-sky-200" },
+        { id: "survey",          label: "System Survey",         code: "SRV", dot: "#38bdf8", pill: "border-sky-400/50 bg-sky-500/15 text-sky-200" },
+        { id: "spirefall",       label: "Spirefall",             code: "SPF", dot: "#f59e0b", pill: "border-amber-500/50 bg-amber-500/15 text-amber-200" },
+        { id: "zakrep",          label: "Zakrep / Vesting",      code: "ZKR", dot: "#fbbf24", pill: "border-gold bg-gold/25 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.3)]" },
+        { id: "smena",           label: "Smena Turn",            code: "SMN", dot: "#67e8f9", pill: "border-slate-500/60 bg-slate-700/35 text-cyan" },
+        { id: "scope_milestone", label: "SCOPE Milestone",       code: "SCP", dot: "#60a5fa", pill: "border-blue-400/50 bg-blue-500/15 text-blue-200" },
+        { id: "mishap",          label: "Mishap / Crisis",       code: "MSH", dot: "#ef4444", pill: "border-crimson/60 bg-crimson/20 text-red-200" },
+        { id: "osvoy_launch",    label: "Osvoy Launch",          code: "OSL", dot: "#10b981", pill: "border-emerald/50 bg-emerald/15 text-emerald-200" },
+        { id: "osvoy_founding",  label: "Osvoy Founding",        code: "OSF", dot: "#34d399", pill: "border-emerald-400 bg-emerald/25 text-emerald-100" },
+        { id: "lore",            label: "Lore / Treaty / War",   code: "LOR", dot: "#a78bfa", pill: "border-violet/50 bg-violet/15 text-violet-200" },
+        { id: "session",         label: "Tabletop Session Log",  code: "SES", dot: "#2dd4bf", pill: "border-teal-400/50 bg-teal-500/15 text-teal-200" }
+      ];
+      const CAT_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
+
+      const ERAS = [
+        { id: "pre",  label: "PRE-ZAKREP MACHINE ERA [-27 NY TO -1 NY]", min: -Infinity, max: -0.0001, band: "rgba(56, 189, 248, 0.06)" },
+        { id: "old",  label: "FIRST HARVEST & OLD CORE [0 NY TO 69 NY]", min: 0,         max: 69.9999, band: "rgba(245, 158, 11, 0.07)" },
+        { id: "mid",  label: "MID-REACH SEEDING [70 NY TO 125 NY]",      min: 70,        max: 125.9999, band: "rgba(167, 139, 250, 0.06)" },
+        { id: "apex", label: "APEX & PERIPHERY FRONTIER [126 NY+]",      min: 126,       max: Infinity, band: "rgba(16, 185, 129, 0.06)" }
+      ];
+
+      // Fallback cluster catalog (includes GP-01..GP-18 + GP-18A Kalki)
+      const FALLBACK_SYSTEMS = [
+        { id: "GP-01",  name: "Shams",       coords: [-5.7, 6.2, -13.9],  spectral: "G2 V", role: "Spire 01 (Ground Zero)" },
+        { id: "GP-02",  name: "Hubal",       coords: [-2.3, 6.5, -14.2],  spectral: "M3 V", role: "Waystation" },
+        { id: "GP-03",  name: "Al-Lat",      coords: [0.9, 5.9, -13.0],   spectral: "K1 V", role: "Spire 02" },
+        { id: "GP-04",  name: "Wadd",        coords: [3.6, 4.9, -11.5],   spectral: "M5 V", role: "Waystation" },
+        { id: "GP-05",  name: "Athtar",      coords: [6.1, 4.3, -10.4],   spectral: "F6 V", role: "Waystation" },
+        { id: "GP-06",  name: "Al-Uzza",     coords: [8.1, 4.0, -8.4],    spectral: "G7 V", role: "Spire 03" },
+        { id: "GP-07",  name: "Manat",       coords: [9.0, 3.1, -5.8],    spectral: "K4 V", role: "Spire 04" },
+        { id: "GP-08",  name: "Isaf-Na'ila", coords: [9.9, 1.5, -3.6],    spectral: "M1 V / M6 V", role: "Waystation" },
+        { id: "GP-09",  name: "Suwa",        coords: [10.9, 0.1, -1.3],   spectral: "M4 V", role: "Waystation (Mega-Hub)" },
+        { id: "GP-10",  name: "Dushara",     coords: [10.7, -0.6, 1.2],   spectral: "K2 V", role: "Spire 05" },
+        { id: "GP-11",  name: "Almaqah",     coords: [9.7, -1.3, 3.5],    spectral: "A7 V", role: "Waystation" },
+        { id: "GP-12",  name: "Yaghuth",     coords: [9.1, -2.6, 6.0],    spectral: "M7 V", role: "Waystation" },
+        { id: "GP-13",  name: "Ruda",        coords: [8.1, -4.1, 8.5],    spectral: "G4 V", role: "Spire 06" },
+        { id: "GP-14",  name: "Ya'uq",       coords: [6.0, -4.9, 10.2],   spectral: "M2 V", role: "Waystation" },
+        { id: "GP-15",  name: "Al-Qaum",     coords: [3.6, -5.0, 11.5],   spectral: "K6 V", role: "Spire 07" },
+        { id: "GP-16",  name: "Nasr",        coords: [0.9, -5.4, 13.3],   spectral: "M0 V", role: "Waystation" },
+        { id: "GP-17",  name: "Manaf",       coords: [-2.3, -6.3, 14.2],  spectral: "G1 V / M4 V", role: "Spire 08" },
+        { id: "GP-18",  name: "Quzah",       coords: [-5.7, -6.6, 13.6],  spectral: "K0 V (Apex)", role: "Spire 09" },
+        { id: "GP-18A", name: "Kalki",       coords: [-9.2, -6.4, 12.7],  spectral: "G6 V", role: "Spire 10 Rumor" }
+      ];
+
+      // =======================================================================
+      // 2. EMBEDDED CANONICAL GOLDEN PATH BASELINE (37 Events, -27 NY to 158 NY)
+      // =======================================================================
+      const EMBEDDED_CANON_EVENTS = [
+        // GP-01 Shams (Spire 01, Ground Zero)
+        { id: "evt-gp01-arrival",   ny: -27, systemId: "GP-01", systemName: "Shams", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Expedition", category: "ark_arrival", title: "ARK-Alpha Enters Cluster & Reaches Shams", summary: "ARK-Alpha executes a 0.6c gravitational slingshot around The Djinn [0.0, 0.0, 0.0] and enters GP-01 Shams as the automated corridor seed.", originSystemId: null, snapshot: null, source: "canon" },
+        { id: "evt-gp01-survey",    ny: -26, systemId: "GP-01", systemName: "Shams", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Expedition", category: "survey", title: "System Survey Complete (GP-01 Shams)", summary: "+1 NY automated survey sweep maps First Spirefall (Green Zone) and the Red Zone Antimatter Spark Accelerator site.", originSystemId: null, snapshot: null, source: "canon" },
+        { id: "evt-gp01-spirefall", ny: -24, systemId: "GP-01", systemName: "Shams", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Expedition", category: "spirefall", title: "First Spirefall Complete (Spire 01)", summary: "+2 NY orbital drop & surface anchoring on First Spirefall. Automated maturation timer: 2d12+10 = +24 NY.", originSystemId: null, snapshot: null, source: "canon" },
+        { id: "evt-gp01-zakrep",    ny: 0,   systemId: "GP-01", systemName: "Shams", polityId: "pol-gp01", polityName: "Shams Directorate (Unbroken / Promethean Heirs)", category: "zakrep", title: "First Harvest — Year Zero (0 NY)", summary: "First living humans emerge to inhabit Shams, establishing Spire 01 (Ground Zero) and anchoring the NY calendar. Dominant faction: Unbroken / Promethean Heirs.", originSystemId: null, snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.3/R.0/K.0" }, source: "canon" },
+
+        // GP-02 Hubal (Waystation)
+        { id: "evt-gp02-survey", ny: -15, systemId: "GP-02", systemName: "Hubal", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-02 Hubal)", summary: "Automated corridor probe completes 3.43 ly hop (8 NY transit, arrival -16 NY) and finishes +1 NY survey for the first outbound fuel & customs waystation.", originSystemId: "GP-01", snapshot: null, source: "canon" },
+
+        // GP-03 Al-Lat (Spire 02)
+        { id: "evt-gp03-survey",    ny: -6, systemId: "GP-03", systemName: "Al-Lat", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-03 Al-Lat)", summary: "Completes 3.47 ly hop from Hubal (8 NY transit, arrival -7 NY) and +1 NY automated survey of Qasr.", originSystemId: "GP-02", snapshot: null, source: "canon" },
+        { id: "evt-gp03-spirefall", ny: -4, systemId: "GP-03", systemName: "Al-Lat", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 02 Al-Lat)", summary: "+2 NY orbital drop & anchoring on Al-Lat II (Qasr). Automated Harvest timer: +21 NY.", originSystemId: "GP-02", snapshot: null, source: "canon" },
+        { id: "evt-gp03-zakrep",    ny: 17, systemId: "GP-03", systemName: "Al-Lat", polityId: "pol-gp03", polityName: "Al-Lat Directorate (Grafters / Reclaimers)", category: "zakrep", title: "Zakrep — Spire 02 Al-Lat First Harvest", summary: "First Harvest emerges on Qasr, vesting Spire 02 as a 7-link Old Core crossroads and vat-medicine breadbasket.", originSystemId: "GP-02", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.1/R.2/K.0" }, source: "canon" },
+
+        // GP-04 Wadd (Waystation)
+        { id: "evt-gp04-survey", ny: 5, systemId: "GP-04", systemName: "Wadd", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-04 Wadd)", summary: "Completes 3.25 ly hop (8 NY transit, arrival 4 NY) and +1 NY survey of Wadd's industrial ring-ice belt.", originSystemId: "GP-03", snapshot: null, source: "canon" },
+
+        // GP-05 Athtar (Waystation + Spark Accelerator)
+        { id: "evt-gp05-survey", ny: 13, systemId: "GP-05", systemName: "Athtar", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-05 Athtar)", summary: "Completes 2.80 ly hop (7 NY transit, arrival 12 NY) and +1 NY survey. Canonical Red Zone Spark Accelerator site mapped for Solar Corona harvesting.", originSystemId: "GP-04", snapshot: null, source: "canon" },
+
+        // GP-06 Al-Uzza (Spire 03 + Spark Accelerator)
+        { id: "evt-gp06-survey",    ny: 21, systemId: "GP-06", systemName: "Al-Uzza", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-06 Al-Uzza)", summary: "Completes 2.84 ly hop (7 NY transit, arrival 20 NY) and +1 NY survey. Maps canonical Red Zone Spark Accelerator site.", originSystemId: "GP-05", snapshot: null, source: "canon" },
+        { id: "evt-gp06-spirefall", ny: 23, systemId: "GP-06", systemName: "Al-Uzza", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 03 Al-Uzza)", summary: "+2 NY orbital drop & anchoring on Al-Uzza II (Hadd). Automated Harvest timer: +27 NY.", originSystemId: "GP-05", snapshot: null, source: "canon" },
+        { id: "evt-gp06-zakrep",    ny: 50, systemId: "GP-06", systemName: "Al-Uzza", polityId: "pol-gp06", polityName: "Al-Uzza Directorate (Reforged / Solar Corona)", category: "zakrep", title: "Zakrep — Spire 03 Al-Uzza First Harvest", summary: "First Harvest emerges on Hadd, anchoring the Reforged / Solar Corona industrial heart and Red Zone Spark Accelerator.", originSystemId: "GP-05", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.1/R.0/K.2" }, source: "canon" },
+
+        // GP-07 Manat (Spire 04)
+        { id: "evt-gp07-survey",    ny: 31, systemId: "GP-07", systemName: "Manat", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-07 Manat)", summary: "Completes 2.89 ly hop (7 NY transit, arrival 30 NY) and +1 NY survey of Manat II (Safa).", originSystemId: "GP-06", snapshot: null, source: "canon" },
+        { id: "evt-gp07-spirefall", ny: 33, systemId: "GP-07", systemName: "Manat", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 04 Manat)", summary: "+2 NY orbital drop & anchoring on Safa. Automated Harvest timer: +19 NY.", originSystemId: "GP-06", snapshot: null, source: "canon" },
+        { id: "evt-gp07-zakrep",    ny: 52, systemId: "GP-07", systemName: "Manat", polityId: "pol-gp07", polityName: "Manat Directorate (Promethean Heirs / Unbroken)", category: "zakrep", title: "Zakrep — Spire 04 Manat First Harvest", summary: "First Harvest emerges just 2 NY after Al-Uzza, seeding an early ideological and naval rivalry along the Old Core / Mid-Reach border.", originSystemId: "GP-06", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.2/R.1/K.0" }, source: "canon" },
+
+        // GP-08 Isaf-Na'ila (Waystation)
+        { id: "evt-gp08-survey", ny: 41, systemId: "GP-08", systemName: "Isaf-Na'ila", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-08 Isaf-Na'ila)", summary: "Completes 2.87 ly hop (7 NY transit, arrival 40 NY) and +1 NY survey of the twin-star M1 V / M6 V binary layover.", originSystemId: "GP-07", snapshot: null, source: "canon" },
+
+        // GP-09 Suwa (Waystation Mega-Hub)
+        { id: "evt-gp09-survey", ny: 49, systemId: "GP-09", systemName: "Suwa", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Mega-Hub Survey Complete (GP-09 Suwa)", summary: "Completes 2.87 ly hop (7 NY transit, arrival 48 NY) and +1 NY survey of the future 7-link Mid-Reach Mega-Hub crossroads.", originSystemId: "GP-08", snapshot: null, source: "canon" },
+
+        // GP-10 Dushara (Spire 05)
+        { id: "evt-gp10-survey",    ny: 57, systemId: "GP-10", systemName: "Dushara", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-10 Dushara)", summary: "Completes 2.60 ly hop (7 NY transit, arrival 56 NY) and +1 NY survey of high-magnetosphere Dushara II (Khor).", originSystemId: "GP-09", snapshot: null, source: "canon" },
+        { id: "evt-gp10-spirefall", ny: 59, systemId: "GP-10", systemName: "Dushara", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 05 Dushara)", summary: "+2 NY orbital drop & anchoring on Khor. Automated Harvest timer: +26 NY.", originSystemId: "GP-09", snapshot: null, source: "canon" },
+        { id: "evt-gp10-zakrep",    ny: 85, systemId: "GP-10", systemName: "Dushara", polityId: "pol-gp10", polityName: "Dushara Directorate (Substrate Cult / Reforged)", category: "zakrep", title: "Zakrep — Spire 05 Dushara First Harvest", summary: "First Harvest emerges on Khor, establishing the Mid-Reach FTLc master clock and Substrate Cult diagnostic vaults.", originSystemId: "GP-09", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.0/R.1/K.3" }, source: "canon" },
+
+        // GP-11 Almaqah (Waystation)
+        { id: "evt-gp11-survey", ny: 67, systemId: "GP-11", systemName: "Almaqah", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-11 Almaqah)", summary: "Completes 2.60 ly hop (7 NY transit, arrival 66 NY) and +1 NY survey of the A7 V solar collector waystation.", originSystemId: "GP-10", snapshot: null, source: "canon" },
+
+        // GP-12 Yaghuth (Waystation)
+        { id: "evt-gp12-survey", ny: 75, systemId: "GP-12", systemName: "Yaghuth", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-12 Yaghuth)", summary: "Completes 2.88 ly hop (7 NY transit, arrival 74 NY) and +1 NY survey of the dim M7 V Relay-less fuel stop.", originSystemId: "GP-11", snapshot: null, source: "canon" },
+
+        // GP-13 Ruda (Spire 06)
+        { id: "evt-gp13-survey",    ny: 84,  systemId: "GP-13", systemName: "Ruda", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-13 Ruda)", summary: "Completes 3.08 ly hop (8 NY transit, arrival 83 NY) and +1 NY survey of pelagic Ruda II (Bahr).", originSystemId: "GP-12", snapshot: null, source: "canon" },
+        { id: "evt-gp13-spirefall", ny: 86,  systemId: "GP-13", systemName: "Ruda", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 06 Ruda)", summary: "+2 NY orbital drop & anchoring on Bahr's floating ocean arcologies. Automated Harvest timer: +29 NY.", originSystemId: "GP-12", snapshot: null, source: "canon" },
+        { id: "evt-gp13-zakrep",    ny: 115, systemId: "GP-13", systemName: "Ruda", polityId: "pol-gp13", polityName: "Ruda Directorate (Gene-Weavers / Grafters)", category: "zakrep", title: "Zakrep — Spire 06 Ruda First Harvest", summary: "First Harvest emerges on Bahr, vesting Spire 06 as a Gene-Weaver xenobiology powerhouse.", originSystemId: "GP-12", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.1/R.3/K.1" }, source: "canon" },
+
+        // GP-14 Ya'uq (Waystation)
+        { id: "evt-gp14-survey", ny: 94, systemId: "GP-14", systemName: "Ya'uq", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-14 Ya'uq)", summary: "Completes 2.82 ly hop (7 NY transit, arrival 93 NY) and +1 NY survey of the future Logistics Clan Tritium Vault reserve.", originSystemId: "GP-13", snapshot: null, source: "canon" },
+
+        // GP-15 Al-Qaum (Spire 07 + Spark Accelerator)
+        { id: "evt-gp15-survey",    ny: 102, systemId: "GP-15", systemName: "Al-Qaum", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-15 Al-Qaum)", summary: "Completes 2.73 ly hop (7 NY transit, arrival 101 NY) and +1 NY survey. Maps canonical outer-corridor Red Zone Spark Accelerator site.", originSystemId: "GP-14", snapshot: null, source: "canon" },
+        { id: "evt-gp15-spirefall", ny: 104, systemId: "GP-15", systemName: "Al-Qaum", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 07 Al-Qaum)", summary: "+2 NY orbital drop & anchoring on 1.4G Super-Earth Matraq. Automated Harvest timer: +22 NY.", originSystemId: "GP-14", snapshot: null, source: "canon" },
+        { id: "evt-gp15-zakrep",    ny: 126, systemId: "GP-15", systemName: "Al-Qaum", polityId: "pol-gp15", polityName: "Al-Qaum Directorate (Solar Corona / Reforged)", category: "zakrep", title: "Zakrep — Spire 07 Al-Qaum First Harvest", summary: "First Harvest emerges on Matraq, founding the Void Marine high-G recruiting world and outer-corridor Spark Accelerator.", originSystemId: "GP-14", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.1/R.1/K.2" }, source: "canon" },
+
+        // GP-16 Nasr (Waystation)
+        { id: "evt-gp16-survey", ny: 113, systemId: "GP-16", systemName: "Nasr", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "Waystation Survey Complete (GP-16 Nasr)", summary: "Completes 3.27 ly hop (8 NY transit, arrival 112 NY) and +1 NY survey of the final ODF supply post before Manaf–Quzah.", originSystemId: "GP-15", snapshot: null, source: "canon" },
+
+        // GP-17 Manaf (Spire 08)
+        { id: "evt-gp17-survey",    ny: 122, systemId: "GP-17", systemName: "Manaf", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-17 Manaf)", summary: "Completes 3.44 ly hop (8 NY transit, arrival 121 NY) and +1 NY survey of the wide binary primary A-II (Mina).", originSystemId: "GP-16", snapshot: null, source: "canon" },
+        { id: "evt-gp17-spirefall", ny: 124, systemId: "GP-17", systemName: "Manaf", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 08 Manaf)", summary: "+2 NY orbital drop & anchoring on Mina. Automated Harvest timer: +18 NY.", originSystemId: "GP-16", snapshot: null, source: "canon" },
+        { id: "evt-gp17-zakrep",    ny: 142, systemId: "GP-17", systemName: "Manaf", polityId: "pol-gp17", polityName: "Manaf Directorate (Cradle-Bound / Unbroken)", category: "zakrep", title: "Zakrep — Spire 08 Manaf First Harvest", summary: "First Harvest emerges on Mina, anchoring the Cradle-Bound orbital sanctums and primary ASC Cairn Seed-Ship yards.", originSystemId: "GP-16", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.2/R.0/K.1" }, source: "canon" },
+
+        // GP-18 Quzah (Spire 09 Apex)
+        { id: "evt-gp18-survey",    ny: 133, systemId: "GP-18", systemName: "Quzah", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "survey", title: "System Survey Complete (GP-18 Quzah)", summary: "Completes 3.47 ly hop (8 NY transit, arrival 132 NY) and +1 NY survey of Apex canyon world Quzah II (Haddad).", originSystemId: "GP-17", snapshot: null, source: "canon" },
+        { id: "evt-gp18-spirefall", ny: 135, systemId: "GP-18", systemName: "Quzah", polityId: "pol-ark-alpha", polityName: "ARK-Alpha Corridor", category: "spirefall", title: "Spirefall Complete (Spire 09 Quzah)", summary: "+2 NY orbital drop & anchoring on Haddad. Automated Harvest timer: +23 NY.", originSystemId: "GP-17", snapshot: null, source: "canon" },
+        { id: "evt-gp18-zakrep",    ny: 158, systemId: "GP-18", systemName: "Quzah", polityId: "pol-gp18", polityName: "Quzah Directorate (Reclaimers / Gene-Weavers)", category: "zakrep", title: "Zakrep — Spire 09 Quzah First Harvest", summary: "First Harvest emerges on Haddad, completing the 9-Spire Golden Path at the Tip of the Spear gateway toward Kalki.", originSystemId: "GP-17", snapshot: { pop: 4, scope: "S10·C10·O7·P9·E10", ark: "A.1/R.2/K.1" }, source: "canon" }
+      ];
+
+      // =======================================================================
+      // 3. APPLICATION STATE
+      // =======================================================================
+      let masterEvents = EMBEDDED_CANON_EVENTS.slice();
+      let draftEvents = [];
+      let clusterSystems = FALLBACK_SYSTEMS.slice();
+      let dataSourceMode = "embedded"; // "tvg" | "json" | "embedded"
+      let editingEventId = null;
+      let activeView = "spine"; // "spine" | "table"
+
+      const filters = {
+        search: "",
+        systemId: "",
+        polityName: "",
+        era: "all",
+        minNy: null,
+        maxNy: null,
+        sources: { canon: true, draft: true, local: true },
+        categories: new Set(CATEGORIES.map((c) => c.id)),
+        sort: "asc"
+      };
+
+      // =======================================================================
+      // 4. HELPERS & DATA LAYER
+      // =======================================================================
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      function dist3D(a, b) {
+        return Math.hypot((a[0] || 0) - (b[0] || 0), (a[1] || 0) - (b[1] || 0), (a[2] || 0) - (b[2] || 0));
+      }
+
+      function getSystemById(id) {
+        return clusterSystems.find((s) => s.id === id) || null;
+      }
+
+      function fmtNY(val) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return "0 NY";
+        return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/, "")} NY`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "pointer-events-none");
+        el.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+          el.classList.remove("opacity-100");
+        }, 2800);
+      }
+
+      async function fetchTvgOrJson(basePath) {
+        for (const ext of [".tvg", ".json"]) {
+          try {
+            const res = await fetch(`${basePath}${ext}`);
+            if (!res || !res.ok) continue;
+            const txt = await res.text();
+            if (!txt || /^\s*<!doctype/i.test(txt) || /^\s*<html/i.test(txt)) continue;
+            return { data: JSON.parse(txt), ext };
+          } catch { /* silent fallback */ }
+        }
+        return null;
+      }
+
+      function loadDraftEvents() {
+        try {
+          const raw = localStorage.getItem(TIMELINE_DRAFT_KEY);
+          if (!raw) { draftEvents = []; return; }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) draftEvents = parsed;
+          else if (parsed && Array.isArray(parsed.events)) draftEvents = parsed.events;
+          else draftEvents = [];
+        } catch {
+          draftEvents = [];
+        }
+      }
+
+      function saveDraftEvents() {
+        try {
+          localStorage.setItem(TIMELINE_DRAFT_KEY, JSON.stringify(draftEvents));
+        } catch {
+          showToast("Browser storage full — export timeline-draft.tvg to back up.");
+        }
+      }
+
+      function detectColonySimSave() {
+        try {
+          const raw = localStorage.getItem(COLONIES_KEY);
+          const pill = document.getElementById("colony-sim-pill");
+          if (!pill) return;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const hasData = Array.isArray(parsed) ? parsed.length > 0 : (parsed && Array.isArray(parsed.polities) && parsed.polities.length > 0);
+            pill.classList.toggle("hidden", !hasData);
+          } else {
+            pill.classList.add("hidden");
+          }
+        } catch { /* ignore */ }
+      }
+
+      function getMergedEvents() {
+        const masterIds = new Set(masterEvents.map((e) => e.id));
+        const map = new Map();
+        masterEvents.forEach((ev) => {
+          map.set(ev.id, Object.assign({}, ev, {
+            _origin: "master",
+            _isFork: false,
+            _layer: "canon"
+          }));
+        });
+        draftEvents.forEach((ev) => {
+          if (!ev || !ev.id) return;
+          const isFork = masterIds.has(ev.id);
+          const layer = ev.source === "draft" ? "draft" : "local";
+          map.set(ev.id, Object.assign({}, ev, {
+            _origin: "draft",
+            _isFork: isFork,
+            _layer: layer
+          }));
+        });
+        return Array.from(map.values());
+      }
+
+      function updateStatusPills() {
+        const baseText = dataSourceMode === "tvg"
+          ? "LIVE .TVG"
+          : dataSourceMode === "json"
+            ? "LIVE .JSON"
+            : "CANON EMBEDDED";
+        const draftCount = draftEvents.length;
+        const fullText = draftCount > 0 ? `${baseText} +${draftCount} DRAFT` : baseText;
+        const cls = dataSourceMode === "tvg" || dataSourceMode === "json"
+          ? "px-2 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300 text-[9px] font-mono"
+          : "px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px] font-mono";
+
+        const navPill = document.getElementById("tl-source-pill");
+        if (navPill) {
+          navPill.textContent = fullText;
+          navPill.className = cls;
+        }
+        const inlinePill = document.getElementById("inline-status-pill");
+        if (inlinePill) {
+          inlinePill.textContent = fullText;
+          inlinePill.className = cls;
+        }
+      }
+
+      function getFilteredEvents(allEvents) {
+        const q = filters.search.trim().toLowerCase();
+        const list = allEvents.filter((ev) => {
+          if (!filters.sources[ev._layer]) return false;
+          if (!filters.categories.has(ev.category)) return false;
+          if (filters.systemId && ev.systemId !== filters.systemId) return false;
+          if (filters.polityName && (ev.polityName || "") !== filters.polityName) return false;
+
+          const ny = Number(ev.ny) || 0;
+          if (filters.minNy !== null && ny < filters.minNy) return false;
+          if (filters.maxNy !== null && ny > filters.maxNy) return false;
+
+          if (q) {
+            const snap = ev.snapshot ? `${ev.snapshot.pop ?? ""} ${ev.snapshot.scope ?? ""} ${ev.snapshot.ark ?? ""}` : "";
+            const hay = `${ev.title || ""} ${ev.summary || ""} ${ev.polityName || ""} ${ev.systemName || ""} ${ev.systemId || ""} ${ev.originSystemId || ""} ${snap} ${(ev.tags || []).join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          const diff = (Number(a.ny) || 0) - (Number(b.ny) || 0);
+          return filters.sort === "asc" ? diff : -diff;
+        });
+        return list;
+      }
+
+      // =======================================================================
+      // 5. RENDERING: KPIs, SCRUBBER, FILTERS, SPINE & LEDGER TABLE
+      // =======================================================================
+      function renderFilterOptions(allEvents) {
+        // Systems dropdown
+        const sysSel = document.getElementById("flt-system");
+        const curSys = filters.systemId;
+        const sysMap = new Map();
+        clusterSystems.forEach((s) => sysMap.set(s.id, s.name));
+        allEvents.forEach((e) => {
+          if (e.systemId && !sysMap.has(e.systemId)) sysMap.set(e.systemId, e.systemName || e.systemId);
+        });
+        const sysOpts = Array.from(sysMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        sysSel.innerHTML = `<option value="">All Systems (${sysOpts.length})</option>` +
+          sysOpts.map(([id, name]) => `<option value="${esc(id)}">${esc(id)} — ${esc(name)}</option>`).join("");
+        sysSel.value = curSys;
+
+        // Polities dropdown
+        const polSel = document.getElementById("flt-polity");
+        const curPol = filters.polityName;
+        const pols = Array.from(new Set(allEvents.map((e) => e.polityName).filter(Boolean))).sort();
+        polSel.innerHTML = `<option value="">All Polities (${pols.length})</option>` +
+          pols.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+        polSel.value = curPol;
+
+        // Source counts
+        document.getElementById("cnt-src-canon").textContent = String(allEvents.filter((e) => e._layer === "canon").length);
+        document.getElementById("cnt-src-draft").textContent = String(allEvents.filter((e) => e._layer === "draft").length);
+        document.getElementById("cnt-src-local").textContent = String(allEvents.filter((e) => e._layer === "local").length);
+
+        // Category chips
+        const catCounts = new Map();
+        allEvents.forEach((e) => catCounts.set(e.category, (catCounts.get(e.category) || 0) + 1));
+        const chipsWrap = document.getElementById("cat-chips");
+        chipsWrap.innerHTML = CATEGORIES.map((c) => {
+          const active = filters.categories.has(c.id);
+          const cnt = catCounts.get(c.id) || 0;
+          return `
+            <button type="button" data-cat-chip="${c.id}" class="cat-chip ${active ? "is-active" : "is-muted"} px-2 py-1 rounded border ${c.pill} font-mono text-[9.5px] font-semibold flex items-center gap-1 transition-all">
+              <span>${c.code}</span>
+              <span class="opacity-70">${cnt}</span>
+            </button>
+          `;
+        }).join("");
+
+        chipsWrap.querySelectorAll("[data-cat-chip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.catChip;
+            if (filters.categories.has(id)) filters.categories.delete(id);
+            else filters.categories.add(id);
+            renderAll();
+          });
+        });
+      }
+
+      function renderKPIs(allEvents, filtered) {
+        document.getElementById("kpi-showing").textContent = `${filtered.length} / ${allEvents.length}`;
+        if (filtered.length) {
+          const nys = filtered.map((e) => Number(e.ny) || 0);
+          document.getElementById("kpi-span").textContent = `${fmtNY(Math.min(...nys))} → ${fmtNY(Math.max(...nys))}`;
+        } else {
+          document.getElementById("kpi-span").textContent = "—";
+        }
+        document.getElementById("kpi-systems").textContent = String(new Set(filtered.map((e) => e.systemId).filter(Boolean)).size);
+        document.getElementById("kpi-polities").textContent = String(new Set(filtered.map((e) => e.polityName).filter(Boolean)).size);
+        document.getElementById("kpi-drafts").textContent = String(draftEvents.length);
+      }
+
+      function renderScrubber(filtered) {
+        const bandsEl = document.getElementById("scrubber-bands");
+        const dotsEl = document.getElementById("scrubber-dots");
+        const zeroEl = document.getElementById("scrubber-zero");
+        const minLbl = document.getElementById("scrubber-min-lbl");
+        const maxLbl = document.getElementById("scrubber-max-lbl");
+        const tt = document.getElementById("scrubber-tooltip");
+
+        if (!filtered.length) {
+          bandsEl.innerHTML = "";
+          dotsEl.innerHTML = "";
+          zeroEl.classList.add("hidden");
+          minLbl.textContent = "—";
+          maxLbl.textContent = "—";
+          return;
+        }
+
+        const nys = filtered.map((e) => Number(e.ny) || 0);
+        let minNy = Math.min(-27, ...nys);
+        let maxNy = Math.max(158, ...nys);
+        if (maxNy - minNy < 10) maxNy = minNy + 10;
+        const span = maxNy - minNy;
+
+        minLbl.textContent = fmtNY(minNy);
+        maxLbl.textContent = fmtNY(maxNy);
+
+        const pct = (ny) => Math.max(0, Math.min(100, ((ny - minNy) / span) * 100));
+
+        // Subtle era bands
+        bandsEl.innerHTML = ERAS.map((era) => {
+          const lo = Math.max(minNy, era.min === -Infinity ? minNy : era.min);
+          const hi = Math.min(maxNy, era.max === Infinity ? maxNy : era.max);
+          if (hi <= lo) return "";
+          const left = pct(lo);
+          const width = pct(hi) - left;
+          return `<div style="position:absolute;top:0;bottom:0;left:${left}%;width:${width}%;background:${era.band};"></div>`;
+        }).join("");
+
+        // Zero NY vertical gold line
+        if (minNy <= 0 && maxNy >= 0) {
+          zeroEl.classList.remove("hidden");
+          zeroEl.style.left = `calc(12px + (100% - 24px) * ${pct(0) / 100})`;
+        } else {
+          zeroEl.classList.add("hidden");
+        }
+
+        // Event dots (slight vertical stagger when NY collides)
+        const nyStack = new Map();
+        dotsEl.innerHTML = filtered.map((ev) => {
+          const ny = Number(ev.ny) || 0;
+          const cat = CAT_MAP.get(ev.category) || CATEGORIES[9];
+          const stackIdx = nyStack.get(ny) || 0;
+          nyStack.set(ny, stackIdx + 1);
+          const yOffset = stackIdx === 0 ? 50 : (stackIdx % 2 === 1 ? 30 : 70);
+          const isZero = ny === 0;
+          const size = isZero || ev.category === "zakrep" ? 11 : 8;
+          return `
+            <button
+              type="button"
+              data-jump-id="${esc(ev.id)}"
+              data-tt-ny="${esc(fmtNY(ny))}"
+              data-tt-title="${esc(ev.title)}"
+              data-tt-sys="${esc(ev.systemId || "")} ${esc(ev.systemName || "")}"
+              class="scrubber-dot absolute rounded-full border border-void cursor-pointer"
+              style="left:${pct(ny)}%;top:${yOffset}%;width:${size}px;height:${size}px;transform:translate(-50%,-50%);background:${cat.dot};${isZero ? "box-shadow:0 0 10px #fbbf24;" : ""}"
+              aria-label="${esc(fmtNY(ny))}: ${esc(ev.title)}"
+            ></button>
+          `;
+        }).join("");
+
+        dotsEl.querySelectorAll("[data-jump-id]").forEach((dot) => {
+          dot.addEventListener("mouseenter", (e) => {
+            tt.innerHTML = `<div class="text-gold font-bold">${esc(dot.dataset.ttNy)} <span class="text-cyan font-normal">${esc(dot.dataset.ttSys)}</span></div><div class="text-slate-100">${esc(dot.dataset.ttTitle)}</div>`;
+            tt.classList.remove("hidden");
+            tt.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 12)}px`;
+            tt.style.top = `${Math.max(10, e.clientY - 52)}px`;
+          });
+          dot.addEventListener("mousemove", (e) => {
+            tt.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 12)}px`;
+            tt.style.top = `${Math.max(10, e.clientY - 52)}px`;
+          });
+          dot.addEventListener("mouseleave", () => tt.classList.add("hidden"));
+          dot.addEventListener("click", () => {
+            const target = document.getElementById(`ev-card-${dot.dataset.jumpId}`);
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+              target.classList.remove("is-flashing");
+              void target.offsetWidth;
+              target.classList.add("is-flashing");
+            }
+          });
+        });
+      }
+
+      function renderActiveFilterChips() {
+        const wrap = document.getElementById("active-filter-chips");
+        const chips = [];
+        if (filters.search) chips.push({ key: "search", label: `Search: "${filters.search}"` });
+        if (filters.systemId) chips.push({ key: "systemId", label: `System: ${filters.systemId}` });
+        if (filters.polityName) chips.push({ key: "polityName", label: `Polity: ${filters.polityName}` });
+        if (filters.era !== "all") chips.push({ key: "era", label: `Era: ${filters.era.toUpperCase()}` });
+        if (filters.minNy !== null || filters.maxNy !== null) {
+          chips.push({ key: "ny", label: `NY: ${filters.minNy ?? "−∞"} → ${filters.maxNy ?? "+∞"}` });
+        }
+        if (filters.categories.size < CATEGORIES.length) {
+          chips.push({ key: "cats", label: `Categories: ${filters.categories.size}/${CATEGORIES.length}` });
+        }
+
+        wrap.innerHTML = chips.map((c) => `
+          <button type="button" data-clear-chip="${c.key}" class="px-2 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 flex items-center gap-1">
+            <span>${esc(c.label)}</span><span class="text-slate-400">&times;</span>
+          </button>
+        `).join("");
+
+        wrap.querySelectorAll("[data-clear-chip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.clearChip;
+            if (k === "search") { filters.search = ""; document.getElementById("flt-search").value = ""; }
+            if (k === "systemId") filters.systemId = "";
+            if (k === "polityName") filters.polityName = "";
+            if (k === "era" || k === "ny") {
+              filters.era = "all"; filters.minNy = null; filters.maxNy = null;
+              document.getElementById("flt-min-ny").value = "";
+              document.getElementById("flt-max-ny").value = "";
+              document.querySelectorAll(".era-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.era === "all"));
+            }
+            if (k === "cats") filters.categories = new Set(CATEGORIES.map((c) => c.id));
+            renderAll();
+          });
+        });
+      }
+
+      function renderEvents(filtered) {
+        document.getElementById("chronicle-count").textContent = `${filtered.length} event${filtered.length === 1 ? "" : "s"}`;
+        const container = document.getElementById("events-container");
+
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="rounded-xl border border-dashed border-hair bg-panel/75 p-10 text-center space-y-3">
+              <div class="font-mono text-sm font-bold text-cyan">NO MATCHING TIMELINE EVENTS</div>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">Adjust your search, era range, or category filters to view more historical records.</p>
+              <button type="button" id="btn-empty-reset" class="px-4 py-2 rounded-lg border border-gold/60 bg-gold/15 text-amber-200 font-mono text-xs font-bold hover:bg-gold/25">Clear Filters</button>
+            </div>
+          `;
+          document.getElementById("btn-empty-reset").addEventListener("click", resetAllFilters);
+          return;
+        }
+
+        if (activeView === "table") {
+          renderLedgerTable(container, filtered);
+        } else {
+          renderSpineView(container, filtered);
+        }
+      }
+
+      function sourceBadgeHtml(ev) {
+        if (ev._isFork) return `<span class="px-1.5 py-0.5 rounded border border-crimson/50 bg-crimson/15 text-red-200 font-mono text-[8.5px] font-bold">FORKED</span>`;
+        if (ev._layer === "draft") return `<span class="px-1.5 py-0.5 rounded border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[8.5px] font-bold">SIM DRAFT</span>`;
+        if (ev._layer === "local") return `<span class="px-1.5 py-0.5 rounded border border-violet/50 bg-violet/15 text-violet-200 font-mono text-[8.5px] font-bold">LOCAL LORE</span>`;
+        return `<span class="px-1.5 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200 font-mono text-[8.5px] font-bold">CANON</span>`;
+      }
+
+      function originTransitLabel(ev) {
+        if (!ev.originSystemId) return "";
+        const orig = getSystemById(ev.originSystemId);
+        const dest = getSystemById(ev.systemId);
+        if (orig && dest && orig.coords && dest.coords) {
+          const d = dist3D(orig.coords, dest.coords);
+          const yrs = Math.ceil(d / 0.5) + 1;
+          return `&larr; From ${esc(ev.originSystemId)} &middot; ${d.toFixed(2)} ly / ${yrs} NY @ 0.5c`;
+        }
+        return `&larr; From ${esc(ev.originSystemId)}`;
+      }
+
+      function renderSpineView(container, filtered) {
+        const groups = ERAS.map((era) => ({
+          era,
+          events: filtered.filter((ev) => {
+            const ny = Number(ev.ny) || 0;
+            return ny >= era.min && ny <= era.max;
+          })
+        })).filter((g) => g.events.length > 0);
+
+        if (filters.sort === "desc") groups.reverse();
+
+        container.innerHTML = groups.map((g) => `
+          <div class="mb-6">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-gold whitespace-nowrap">${esc(g.era.label)}</div>
+              <div class="h-[1px] flex-1 bg-hair"></div>
+              <span class="font-mono text-[9.5px] text-slate-500">${g.events.length}</span>
+            </div>
+
+            <div class="relative pl-6 border-l-2 border-hair space-y-3">
+              ${g.events.map((ev) => {
+                const cat = CAT_MAP.get(ev.category) || CATEGORIES[9];
+                const isZero = Number(ev.ny) === 0;
+                const snap = ev.snapshot;
+                const hasSnap = snap && (snap.pop !== undefined && snap.pop !== null && snap.pop !== "" || snap.scope || snap.ark);
+                const originLbl = originTransitLabel(ev);
+                return `
+                  <article id="ev-card-${esc(ev.id)}" class="relative rounded-xl border ${isZero ? "border-gold bg-gold/5 shadow-[0_0_24px_rgba(245,158,11,0.14)]" : "border-hair bg-panel/95"} p-4 hover:border-cyan/60 transition-colors">
+                    <!-- Dot on vertical rail -->
+                    <span class="absolute -left-[31px] top-5 w-3 h-3 rounded-full border-2 border-void" style="background:${cat.dot};${isZero ? "box-shadow:0 0 12px #fbbf24;" : ""}"></span>
+
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded border ${isZero ? "border-gold bg-gold text-void" : "border-gold/50 bg-gold/10 text-amber-200"}">${esc(fmtNY(ev.ny))}</span>
+                        <span class="font-mono text-[9.5px] font-bold px-2 py-0.5 rounded border ${cat.pill}">${esc(cat.label)}</span>
+                        ${sourceBadgeHtml(ev)}
+                      </div>
+                      <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                        <button type="button" data-edit-ev="${esc(ev.id)}" class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white transition-colors">
+                          ${ev._origin === "master" ? "Fork &amp; Edit" : "Edit"}
+                        </button>
+                        ${ev._origin === "draft" ? `<button type="button" data-del-ev="${esc(ev.id)}" class="px-2 py-0.5 rounded border border-crimson/40 bg-crimson/10 text-red-300 hover:bg-crimson/20 transition-colors">${ev._isFork ? "Revert" : "Delete"}</button>` : ""}
+                      </div>
+                    </div>
+
+                    <h3 class="text-sm sm:text-base font-bold text-white">${esc(ev.title)}</h3>
+                    ${ev.summary ? `<p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-1">${esc(ev.summary)}</p>` : ""}
+
+                    <!-- Chips Row -->
+                    <div class="flex flex-wrap items-center gap-1.5 mt-2.5 font-mono text-[10px]">
+                      ${ev.systemId ? `
+                        <button type="button" data-flt-sys="${esc(ev.systemId)}" class="px-2 py-0.5 rounded border border-cyan/40 bg-cyan/10 text-sky-200 hover:bg-cyan/20 transition-colors">
+                          ${esc(ev.systemId)} ${esc(ev.systemName || "")}
+                        </button>
+                        ${ev.systemId !== "CLUSTER" ? `<a href="starmap.html?system=${encodeURIComponent(ev.systemId)}" class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-300 hover:border-gold hover:text-amber-200 transition-colors">Map &nearr;</a>` : ""}
+                      ` : ""}
+                      ${ev.polityName ? `
+                        <button type="button" data-flt-pol="${esc(ev.polityName)}" class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-300 hover:border-emerald hover:text-emerald-200 transition-colors truncate max-w-[260px]">
+                          ${esc(ev.polityName)}
+                        </button>
+                      ` : ""}
+                      ${originLbl ? `<span class="px-2 py-0.5 rounded border border-violet/40 bg-violet/10 text-violet-200">${originLbl}</span>` : ""}
+                    </div>
+
+                    <!-- Optional Polity Snapshot Strip -->
+                    ${hasSnap ? `
+                      <div class="flex flex-wrap items-center gap-2 mt-2.5 pt-2 border-t border-hair/70 font-mono text-[10px]">
+                        <span class="text-slate-500 uppercase text-[9px]">Snapshot:</span>
+                        ${snap.pop !== undefined && snap.pop !== null && snap.pop !== "" ? `<span class="px-1.5 py-0.5 rounded bg-inset border border-hair text-emerald-300">POP <strong>${esc(snap.pop)}</strong></span>` : ""}
+                        ${snap.scope ? `<span class="px-1.5 py-0.5 rounded bg-inset border border-hair text-cyan">${esc(snap.scope)}</span>` : ""}
+                        ${snap.ark ? `<span class="px-1.5 py-0.5 rounded bg-inset border border-hair text-amber-200">ARK ${esc(snap.ark)}</span>` : ""}
+                      </div>
+                    ` : ""}
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        wireEventCardActions(container);
+      }
+
+      function renderLedgerTable(container, filtered) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-hair bg-panel/95 overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-void/90 font-mono text-[9.5px] uppercase tracking-wider text-cyan border-b border-hair">
+                    <th class="p-2.5 whitespace-nowrap">NY</th>
+                    <th class="p-2.5 whitespace-nowrap">Category</th>
+                    <th class="p-2.5 whitespace-nowrap">System</th>
+                    <th class="p-2.5">Polity</th>
+                    <th class="p-2.5 min-w-[220px]">Title &amp; Summary</th>
+                    <th class="p-2.5 whitespace-nowrap">Snapshot</th>
+                    <th class="p-2.5 whitespace-nowrap">Source</th>
+                    <th class="p-2.5 whitespace-nowrap text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hair/60">
+                  ${filtered.map((ev) => {
+                    const cat = CAT_MAP.get(ev.category) || CATEGORIES[9];
+                    const snap = ev.snapshot;
+                    return `
+                      <tr id="ev-card-${esc(ev.id)}" class="hover:bg-inset/80 transition-colors">
+                        <td class="p-2.5 font-mono font-bold text-gold whitespace-nowrap align-top">${esc(fmtNY(ev.ny))}</td>
+                        <td class="p-2.5 whitespace-nowrap align-top"><span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded border ${cat.pill}">${esc(cat.code)}</span></td>
+                        <td class="p-2.5 font-mono text-[10.5px] whitespace-nowrap align-top">
+                          <button type="button" data-flt-sys="${esc(ev.systemId)}" class="text-cyan hover:underline">${esc(ev.systemId || "—")}</button>
+                          <div class="text-[9.5px] text-slate-500">${esc(ev.systemName || "")}</div>
+                        </td>
+                        <td class="p-2.5 text-[11px] text-slate-300 align-top max-w-[160px] truncate" title="${esc(ev.polityName || "")}">${esc(ev.polityName || "—")}</td>
+                        <td class="p-2.5 align-top">
+                          <div class="font-bold text-white text-xs">${esc(ev.title)}</div>
+                          ${ev.summary ? `<div class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">${esc(ev.summary)}</div>` : ""}
+                        </td>
+                        <td class="p-2.5 font-mono text-[9.5px] text-slate-300 whitespace-nowrap align-top">
+                          ${snap ? `${snap.pop !== undefined ? `P${esc(snap.pop)} ` : ""}${esc(snap.scope || "")}` : "—"}
+                        </td>
+                        <td class="p-2.5 whitespace-nowrap align-top">${sourceBadgeHtml(ev)}</td>
+                        <td class="p-2.5 whitespace-nowrap text-right align-top font-mono text-[10px]">
+                          <button type="button" data-edit-ev="${esc(ev.id)}" class="px-2 py-0.5 rounded border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white">${ev._origin === "master" ? "Fork" : "Edit"}</button>
+                          ${ev._origin === "draft" ? `<button type="button" data-del-ev="${esc(ev.id)}" class="ml-1 px-2 py-0.5 rounded border border-crimson/40 bg-crimson/10 text-red-300 hover:bg-crimson/20">&times;</button>` : ""}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        wireEventCardActions(container);
+      }
+
+      function wireEventCardActions(container) {
+        container.querySelectorAll("[data-flt-sys]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            filters.systemId = btn.dataset.fltSys;
+            renderAll();
+          });
+        });
+        container.querySelectorAll("[data-flt-pol]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            filters.polityName = btn.dataset.fltPol;
+            renderAll();
+          });
+        });
+        container.querySelectorAll("[data-edit-ev]").forEach((btn) => {
+          btn.addEventListener("click", () => openEventModal(btn.dataset.editEv));
+        });
+        container.querySelectorAll("[data-del-ev]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delEv;
+            draftEvents = draftEvents.filter((e) => e.id !== id);
+            saveDraftEvents();
+            renderAll();
+            showToast("Removed local draft event.");
+          });
+        });
+      }
+
+      function resetAllFilters() {
+        filters.search = "";
+        filters.systemId = "";
+        filters.polityName = "";
+        filters.era = "all";
+        filters.minNy = null;
+        filters.maxNy = null;
+        filters.sources = { canon: true, draft: true, local: true };
+        filters.categories = new Set(CATEGORIES.map((c) => c.id));
+        filters.sort = "asc";
+
+        document.getElementById("flt-search").value = "";
+        document.getElementById("flt-min-ny").value = "";
+        document.getElementById("flt-max-ny").value = "";
+        document.getElementById("src-canon").checked = true;
+        document.getElementById("src-draft").checked = true;
+        document.getElementById("src-local").checked = true;
+        document.getElementById("flt-sort").value = "asc";
+        document.querySelectorAll(".era-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.era === "all"));
+        renderAll();
+      }
+
+      function renderAll() {
+        const all = getMergedEvents();
+        const filtered = getFilteredEvents(all);
+        updateStatusPills();
+        renderFilterOptions(all);
+        renderKPIs(all, filtered);
+        renderScrubber(filtered);
+        renderActiveFilterChips();
+        renderEvents(filtered);
+      }
+
+      // =======================================================================
+      // 6. ADD / EDIT / FORK EVENT MODAL
+      // =======================================================================
+      function populateModalSelects() {
+        document.getElementById("ev-cat").innerHTML = CATEGORIES.map((c) =>
+          `<option value="${c.id}">${esc(c.label)}</option>`
+        ).join("");
+
+        const sysOpts = `<option value="CLUSTER">CLUSTER — Cluster-Wide</option>` +
+          `<option value="CUSTOM">+ Custom System ID...</option>` +
+          clusterSystems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
+        document.getElementById("ev-system").innerHTML = sysOpts;
+
+        document.getElementById("ev-origin").innerHTML = `<option value="">None / Local Origin</option>` +
+          clusterSystems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
+      }
+
+      function updateModalTransitReadout() {
+        const box = document.getElementById("ev-transit-readout");
+        const destId = document.getElementById("ev-system").value;
+        const origId = document.getElementById("ev-origin").value;
+        const orig = getSystemById(origId);
+        const dest = getSystemById(destId);
+        if (orig && dest && orig.coords && dest.coords && orig.id !== dest.id) {
+          const d = dist3D(orig.coords, dest.coords);
+          const yrs = Math.ceil(d / 0.5) + 1;
+          box.textContent = `0.5c Transit Estimate: ${orig.name} → ${dest.name} = ${d.toFixed(2)} ly · ${yrs} NY crossing (+1 NY deploy = ${yrs + 1} NY to Founding)`;
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+      }
+
+      function openEventModal(eventId) {
+        populateModalSelects();
+        const errBox = document.getElementById("ev-form-error");
+        errBox.classList.add("hidden");
+        editingEventId = eventId || null;
+
+        const existing = eventId ? getMergedEvents().find((e) => e.id === eventId) : null;
+        document.getElementById("ev-modal-title").textContent = existing
+          ? (existing._origin === "master" ? "// Fork & Edit Canon Event" : "// Edit Local Timeline Event")
+          : "// Add Lore / Timeline Event";
+
+        document.getElementById("ev-ny").value = existing ? existing.ny : 158;
+        document.getElementById("ev-cat").value = existing ? existing.category : "lore";
+        document.getElementById("ev-source").value = existing && existing.source === "draft" ? "draft" : "local";
+
+        const sysSel = document.getElementById("ev-system");
+        const customWrap = document.getElementById("ev-custom-sys-wrap");
+        if (existing) {
+          if (existing.systemId === "CLUSTER" || clusterSystems.some((s) => s.id === existing.systemId)) {
+            sysSel.value = existing.systemId;
+            customWrap.classList.add("hidden");
+          } else {
+            sysSel.value = "CUSTOM";
+            customWrap.classList.remove("hidden");
+            document.getElementById("ev-custom-sys-id").value = existing.systemId || "";
+            document.getElementById("ev-custom-sys-name").value = existing.systemName || "";
+          }
+        } else {
+          sysSel.value = filters.systemId || "GP-18";
+          customWrap.classList.add("hidden");
+        }
+
+        document.getElementById("ev-origin").value = existing && existing.originSystemId ? existing.originSystemId : "";
+        document.getElementById("ev-polity").value = existing ? (existing.polityName || "") : "";
+        document.getElementById("ev-title").value = existing ? (existing.title || "") : "";
+        document.getElementById("ev-summary").value = existing ? (existing.summary || "") : "";
+        document.getElementById("ev-snap-pop").value = existing && existing.snapshot && existing.snapshot.pop !== undefined ? existing.snapshot.pop : "";
+        document.getElementById("ev-snap-scope").value = existing && existing.snapshot ? (existing.snapshot.scope || "") : "";
+        document.getElementById("ev-snap-ark").value = existing && existing.snapshot ? (existing.snapshot.ark || "") : "";
+
+        updateModalTransitReadout();
+        document.getElementById("event-modal").classList.remove("hidden");
+      }
+
+      function saveEventFromModal() {
+        const errBox = document.getElementById("ev-form-error");
+        const nyVal = parseFloat(document.getElementById("ev-ny").value);
+        const title = document.getElementById("ev-title").value.trim();
+        if (Number.isNaN(nyVal)) {
+          errBox.textContent = "Please enter a valid numeric NY year.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (!title) {
+          errBox.textContent = "Event Title is required.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const sysSelVal = document.getElementById("ev-system").value;
+        let systemId = sysSelVal;
+        let systemName = "Cluster-Wide";
+        if (sysSelVal === "CUSTOM") {
+          systemId = document.getElementById("ev-custom-sys-id").value.trim() || "CUSTOM";
+          systemName = document.getElementById("ev-custom-sys-name").value.trim() || systemId;
+        } else if (sysSelVal !== "CLUSTER") {
+          const found = getSystemById(sysSelVal);
+          systemName = found ? found.name : sysSelVal;
+        }
+
+        const popRaw = document.getElementById("ev-snap-pop").value.trim();
+        const scopeRaw = document.getElementById("ev-snap-scope").value.trim();
+        const arkRaw = document.getElementById("ev-snap-ark").value.trim();
+        const snapshot = (popRaw || scopeRaw || arkRaw)
+          ? { pop: popRaw ? Number(popRaw) : undefined, scope: scopeRaw || undefined, ark: arkRaw || undefined }
+          : null;
+
+        const polityName = document.getElementById("ev-polity").value.trim() || "Independent";
+        const newObj = {
+          id: editingEventId || `evt-local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+          ny: nyVal,
+          systemId,
+          systemName,
+          polityId: `pol-${polityName.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24)}`,
+          polityName,
+          category: document.getElementById("ev-cat").value,
+          title,
+          summary: document.getElementById("ev-summary").value.trim(),
+          originSystemId: document.getElementById("ev-origin").value || null,
+          snapshot,
+          source: document.getElementById("ev-source").value
+        };
+
+        const idx = draftEvents.findIndex((e) => e.id === newObj.id);
+        if (idx >= 0) draftEvents[idx] = newObj;
+        else draftEvents.push(newObj);
+
+        saveDraftEvents();
+        document.getElementById("event-modal").classList.add("hidden");
+        renderAll();
+        showToast(editingEventId ? `Saved "${newObj.title}".` : `Added "${newObj.title}" to draft overlay.`);
+      }
+
+      // =======================================================================
+      // 7. EXPORT SUITE (.TVG & .MD)
+      // =======================================================================
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function stripInternalKeys(ev, promoteToCanon) {
+        return {
+          id: ev.id,
+          ny: Number(ev.ny) || 0,
+          systemId: ev.systemId || "CLUSTER",
+          systemName: ev.systemName || "",
+          polityId: ev.polityId || "",
+          polityName: ev.polityName || "",
+          category: ev.category || "lore",
+          title: ev.title || "",
+          summary: ev.summary || "",
+          originSystemId: ev.originSystemId || null,
+          snapshot: ev.snapshot || null,
+          source: promoteToCanon ? "canon" : (ev.source || "local")
+        };
+      }
+
+      function exportMasterTvg() {
+        const promote = document.getElementById("chk-promote-canon").checked;
+        const sorted = getMergedEvents().sort((a, b) => (Number(a.ny) || 0) - (Number(b.ny) || 0));
+        const payload = {
+          meta: {
+            name: "Asterism Rhapsody — Master Cluster Timeline",
+            version: "1.0.0",
+            epochAnchor: "0 NY = GP-01 Shams First Harvest (Zakrep)",
+            exportedAt: new Date().toISOString()
+          },
+          events: sorted.map((e) => stripInternalKeys(e, promote))
+        };
+        downloadFile("timeline-data.tvg", JSON.stringify(payload, null, 2), "text/plain;charset=utf-8");
+        document.getElementById("export-modal").classList.add("hidden");
+        showToast(`Exported timeline-data.tvg (${payload.events.length} events).`);
+      }
+
+      function exportDraftTvg() {
+        const sorted = draftEvents.slice().sort((a, b) => (Number(a.ny) || 0) - (Number(b.ny) || 0));
+        const payload = {
+          meta: { name: "Asterism Rhapsody — Timeline Draft Overlay", version: "1.0.0", exportedAt: new Date().toISOString() },
+          events: sorted
+        };
+        downloadFile("timeline-draft.tvg", JSON.stringify(payload, null, 2), "text/plain;charset=utf-8");
+        document.getElementById("export-modal").classList.add("hidden");
+        showToast(`Exported timeline-draft.tvg (${sorted.length} draft events).`);
+      }
+
+      function exportMarkdownChronicle() {
+        const sorted = getMergedEvents().sort((a, b) => (Number(a.ny) || 0) - (Number(b.ny) || 0));
+        const lines = [
+          "# Asterism Rhapsody — Master Cluster Chronicle",
+          "",
+          "> **Epoch Anchor:** `0 NY` = First Harvest (`Zakrep`) of Spire 01 (`GP-01 Shams`)  ",
+          `> **Events Logged:** ${sorted.length} | **Exported:** ${new Date().toISOString().slice(0, 10)}`,
+          ""
+        ];
+
+        ERAS.forEach((era) => {
+          const evs = sorted.filter((e) => (Number(e.ny) || 0) >= era.min && (Number(e.ny) || 0) <= era.max);
+          if (!evs.length) return;
+          lines.push(`## ${era.label}`, "");
+          lines.push("| NY | Category | System | Polity | Event & Notes |");
+          lines.push("| ---: | :--- | :--- | :--- | :--- |");
+          evs.forEach((e) => {
+            const cat = CAT_MAP.get(e.category)?.label || e.category;
+            const orig = e.originSystemId ? ` *(Origin: ${e.originSystemId})*` : "";
+            const snap = e.snapshot ? ` [${e.snapshot.pop !== undefined ? `POP ${e.snapshot.pop} · ` : ""}${e.snapshot.scope || ""} ${e.snapshot.ark || ""}]` : "";
+            lines.push(`| **${fmtNY(e.ny)}** | ${cat} | ${e.systemId} ${e.systemName || ""} | ${e.polityName || "—"} | **${e.title}** — ${e.summary || ""}${orig}${snap} |`);
+          });
+          lines.push("");
+        });
+
+        downloadFile("cluster-chronicle.md", lines.join("\n"), "text/markdown;charset=utf-8");
+        document.getElementById("export-modal").classList.add("hidden");
+        showToast("Exported cluster-chronicle.md for lore.html / NotebookLM.");
+      }
+
+      // =======================================================================
+      // 8. URL DEEP-LINKS & EVENT WIRING
+      // =======================================================================
+      function applyDeepLinks() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("system")) filters.systemId = params.get("system");
+          if (params.get("polity")) filters.polityName = params.get("polity");
+          if (params.get("cat") && CAT_MAP.has(params.get("cat"))) {
+            filters.categories = new Set([params.get("cat")]);
+          }
+          if (params.get("era")) applyEraPreset(params.get("era"));
+
+          const hash = (window.location.hash || "").replace(/^#/, "").trim();
+          if (hash && !params.get("system")) {
+            filters.systemId = hash;
+          }
+        } catch { /* ignore */ }
+      }
+
+      function applyEraPreset(era) {
+        filters.era = era;
+        if (era === "pre") { filters.minNy = null; filters.maxNy = -0.01; }
+        else if (era === "old") { filters.minNy = 0; filters.maxNy = 69.99; }
+        else if (era === "mid") { filters.minNy = 70; filters.maxNy = 125.99; }
+        else if (era === "apex") { filters.minNy = 126; filters.maxNy = null; }
+        else { filters.minNy = null; filters.maxNy = null; }
+
+        document.getElementById("flt-min-ny").value = filters.minNy !== null ? filters.minNy : "";
+        document.getElementById("flt-max-ny").value = filters.maxNy !== null ? filters.maxNy : "";
+        document.querySelectorAll(".era-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.era === era));
+      }
+
+      function wireEvents() {
+        document.getElementById("flt-search").addEventListener("input", (e) => {
+          filters.search = e.target.value; renderAll();
+        });
+        document.getElementById("flt-system").addEventListener("change", (e) => {
+          filters.systemId = e.target.value; renderAll();
+        });
+        document.getElementById("flt-polity").addEventListener("change", (e) => {
+          filters.polityName = e.target.value; renderAll();
+        });
+        document.querySelectorAll(".era-btn").forEach((btn) => {
+          btn.addEventListener("click", () => { applyEraPreset(btn.dataset.era); renderAll(); });
+        });
+        document.getElementById("flt-min-ny").addEventListener("input", (e) => {
+          filters.minNy = e.target.value === "" ? null : parseFloat(e.target.value);
+          filters.era = "all";
+          document.querySelectorAll(".era-btn").forEach((b) => b.classList.remove("is-active"));
+          renderAll();
+        });
+        document.getElementById("flt-max-ny").addEventListener("input", (e) => {
+          filters.maxNy = e.target.value === "" ? null : parseFloat(e.target.value);
+          filters.era = "all";
+          document.querySelectorAll(".era-btn").forEach((b) => b.classList.remove("is-active"));
+          renderAll();
+        });
+        ["canon", "draft", "local"].forEach((key) => {
+          document.getElementById(`src-${key}`).addEventListener("change", (e) => {
+            filters.sources[key] = e.target.checked; renderAll();
+          });
+        });
+        document.getElementById("btn-cats-all").addEventListener("click", () => {
+          filters.categories = new Set(CATEGORIES.map((c) => c.id)); renderAll();
+        });
+        document.getElementById("btn-cats-none").addEventListener("click", () => {
+          filters.categories.clear(); renderAll();
+        });
+        document.getElementById("flt-sort").addEventListener("change", (e) => {
+          filters.sort = e.target.value; renderAll();
+        });
+        document.getElementById("btn-reset-filters").addEventListener("click", resetAllFilters);
+
+        // View toggles
+        document.getElementById("btn-view-spine").addEventListener("click", () => {
+          activeView = "spine";
+          document.getElementById("btn-view-spine").classList.add("is-active");
+          document.getElementById("btn-view-table").classList.remove("is-active");
+          renderEvents(getFilteredEvents(getMergedEvents()));
+        });
+        document.getElementById("btn-view-table").addEventListener("click", () => {
+          activeView = "table";
+          document.getElementById("btn-view-table").classList.add("is-active");
+          document.getElementById("btn-view-spine").classList.remove("is-active");
+          renderEvents(getFilteredEvents(getMergedEvents()));
+        });
+
+        // Clear local drafts modal
+        const clearModal = document.getElementById("clear-modal");
+        document.getElementById("btn-clear-drafts").addEventListener("click", () => clearModal.classList.remove("hidden"));
+        document.getElementById("btn-cancel-clear").addEventListener("click", () => clearModal.classList.add("hidden"));
+        document.getElementById("btn-confirm-clear").addEventListener("click", () => {
+          draftEvents = [];
+          saveDraftEvents();
+          clearModal.classList.add("hidden");
+          renderAll();
+          showToast("Cleared all local draft events.");
+        });
+
+        // Nav actions (guarded for standalone preview)
+        const btnNew = document.getElementById("btn-new-event");
+        if (btnNew) btnNew.addEventListener("click", () => openEventModal(null));
+        const btnImp = document.getElementById("btn-import-tl");
+        const fileImp = document.getElementById("file-import-tl");
+        if (btnImp && fileImp) {
+          btnImp.addEventListener("click", () => fileImp.click());
+          fileImp.addEventListener("change", (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              try {
+                const parsed = JSON.parse(String(r.result));
+                const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.events) ? parsed.events : null);
+                if (!list) throw new Error("No events array");
+                let added = 0, updated = 0;
+                list.forEach((ev) => {
+                  if (!ev || !ev.title) return;
+                  const id = ev.id || `evt-imp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
+                  const rec = Object.assign({}, ev, { id });
+                  const idx = draftEvents.findIndex((d) => d.id === id);
+                  if (idx >= 0) { draftEvents[idx] = rec; updated++; }
+                  else { draftEvents.push(rec); added++; }
+                });
+                saveDraftEvents();
+                renderAll();
+                showToast(`Imported ${added} new & updated ${updated} timeline event(s)!`);
+              } catch {
+                showToast("Invalid timeline .tvg / .json file.");
+              }
+            };
+            r.readAsText(f);
+            fileImp.value = "";
+          });
+        }
+
+        const btnExp = document.getElementById("btn-open-export");
+        const expModal = document.getElementById("export-modal");
+        if (btnExp) btnExp.addEventListener("click", () => expModal.classList.remove("hidden"));
+        document.getElementById("btn-close-export").addEventListener("click", () => expModal.classList.add("hidden"));
+        document.getElementById("btn-exp-master-tvg").addEventListener("click", exportMasterTvg);
+        document.getElementById("btn-exp-draft-tvg").addEventListener("click", exportDraftTvg);
+        document.getElementById("btn-exp-markdown").addEventListener("click", exportMarkdownChronicle);
+
+        // Event Modal controls
+        const evModal = document.getElementById("event-modal");
+        document.getElementById("btn-close-ev-modal").addEventListener("click", () => evModal.classList.add("hidden"));
+        document.getElementById("btn-cancel-ev-modal").addEventListener("click", () => evModal.classList.add("hidden"));
+        document.getElementById("btn-save-ev-modal").addEventListener("click", saveEventFromModal);
+        document.getElementById("ev-system").addEventListener("change", (e) => {
+          document.getElementById("ev-custom-sys-wrap").classList.toggle("hidden", e.target.value !== "CUSTOM");
+          updateModalTransitReadout();
+        });
+        document.getElementById("ev-origin").addEventListener("change", updateModalTransitReadout);
+      }
+
+      // =======================================================================
+      // 9. IMMEDIATE BOOT (DOMContentLoaded + readyState check)
+      // =======================================================================
+      async function bootTimeline() {
+        loadDraftEvents();
+        detectColonySimSave();
+        applyDeepLinks();
+        wireEvents();
+        renderAll();
+
+        try {
+          const [tlRes, clRes] = await Promise.all([
+            fetchTvgOrJson("./data/timeline-data"),
+            fetchTvgOrJson("./data/cluster-data")
+          ]);
+
+          if (clRes && clRes.data && Array.isArray(clRes.data.systems) && clRes.data.systems.length) {
+            clusterSystems = clRes.data.systems;
+          }
+
+          if (tlRes && tlRes.data) {
+            const list = Array.isArray(tlRes.data) ? tlRes.data : (Array.isArray(tlRes.data.events) ? tlRes.data.events : null);
+            if (list && list.length) {
+              masterEvents = list;
+              dataSourceMode = tlRes.ext === ".tvg" ? "tvg" : "json";
+            }
+          }
+        } catch { /* embedded baseline stays active */ }
+
+        renderAll();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootTimeline);
+      } else {
+        bootTimeline();
+      }
+    })();
+  </script>
+</body>
+</html>
