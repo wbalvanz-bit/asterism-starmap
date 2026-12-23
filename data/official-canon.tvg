@@ -1,0 +1,676 @@
+{
+  "tvgFormat": "asterism-official-canon",
+  "schemaVersion": "1.0.0",
+  "title": "Asterism Rhapsody — Official Djinn Cluster Timeline & Canon",
+  "publisher": "Terminal Viscosity Games",
+  "publishedAt": "2026-12-23T20:10:00Z",
+  "presentDayNY": 158,
+  "polities": {
+    "GP-01": {
+      "systemId": "GP-01",
+      "name": "Shams Directorate",
+      "foundingNy": -24,
+      "zakrepNy": 0,
+      "ny": 158,
+      "pop": 7,
+      "stb": 9,
+      "mcr": 34,
+      "fuel": 10,
+      "sparks": 6,
+      "scope": {
+        "S": 10,
+        "C": 10,
+        "O": 11,
+        "P": 11,
+        "E": 10
+      },
+      "factions": {
+        "A1": 6,
+        "A2": 3,
+        "A3": 1,
+        "R1": 0,
+        "R2": 0,
+        "R3": 0,
+        "K1": 0,
+        "K2": 0,
+        "K3": 0
+      }
+    },
+    "GP-03": {
+      "systemId": "GP-03",
+      "name": "Al-Lat Qasr Union",
+      "foundingNy": -4,
+      "zakrepNy": 17,
+      "ny": 158,
+      "pop": 7,
+      "stb": 8,
+      "mcr": 26,
+      "fuel": 8,
+      "sparks": 3,
+      "scope": {
+        "S": 9,
+        "C": 9,
+        "O": 10,
+        "P": 9,
+        "E": 11
+      },
+      "factions": {
+        "A1": 1,
+        "A2": 0,
+        "A3": 0,
+        "R1": 3,
+        "R2": 6,
+        "R3": 0,
+        "K1": 0,
+        "K2": 0,
+        "K3": 0
+      }
+    },
+    "GP-06": {
+      "systemId": "GP-06",
+      "name": "Al-Uzza Foundry Oblast",
+      "foundingNy": 23,
+      "zakrepNy": 50,
+      "ny": 158,
+      "pop": 6,
+      "stb": 8,
+      "mcr": 32,
+      "fuel": 9,
+      "sparks": 5,
+      "scope": {
+        "S": 10,
+        "C": 10,
+        "O": 11,
+        "P": 11,
+        "E": 9
+      },
+      "factions": {
+        "A1": 1,
+        "A2": 0,
+        "A3": 0,
+        "R1": 0,
+        "R2": 0,
+        "R3": 0,
+        "K1": 6,
+        "K2": 3,
+        "K3": 0
+      }
+    },
+    "GP-07": {
+      "systemId": "GP-07",
+      "name": "Manat Naval Command",
+      "foundingNy": 33,
+      "zakrepNy": 52,
+      "ny": 158,
+      "pop": 6,
+      "stb": 8,
+      "mcr": 24,
+      "fuel": 9,
+      "sparks": 3,
+      "scope": {
+        "S": 9,
+        "C": 10,
+        "O": 11,
+        "P": 10,
+        "E": 9
+      },
+      "factions": {
+        "A1": 3,
+        "A2": 6,
+        "A3": 0,
+        "R1": 1,
+        "R2": 0,
+        "R3": 0,
+        "K1": 0,
+        "K2": 0,
+        "K3": 0
+      }
+    },
+    "GP-10": {
+      "systemId": "GP-10",
+      "name": "Dushara Substrate Enclave",
+      "foundingNy": 59,
+      "zakrepNy": 85,
+      "ny": 158,
+      "pop": 6,
+      "stb": 7,
+      "mcr": 22,
+      "fuel": 7,
+      "sparks": 2,
+      "scope": {
+        "S": 11,
+        "C": 9,
+        "O": 10,
+        "P": 9,
+        "E": 9
+      },
+      "factions": {
+        "A1": 0,
+        "A2": 0,
+        "A3": 0,
+        "R1": 1,
+        "R2": 0,
+        "R3": 0,
+        "K1": 3,
+        "K2": 0,
+        "K3": 6
+      }
+    },
+    "GP-13": {
+      "systemId": "GP-13",
+      "name": "Ruda Pelagic Consortium",
+      "foundingNy": 86,
+      "zakrepNy": 115,
+      "ny": 158,
+      "pop": 6,
+      "stb": 7,
+      "mcr": 20,
+      "fuel": 8,
+      "sparks": 2,
+      "scope": {
+        "S": 9,
+        "C": 9,
+        "O": 9,
+        "P": 9,
+        "E": 11
+      },
+      "factions": {
+        "A1": 1,
+        "A2": 0,
+        "A3": 0,
+        "R1": 0,
+        "R2": 3,
+        "R3": 6,
+        "K1": 0,
+        "K2": 0,
+        "K3": 0
+      }
+    },
+    "GP-15": {
+      "systemId": "GP-15",
+      "name": "Al-Qaum High-G Bastion",
+      "foundingNy": 104,
+      "zakrepNy": 126,
+      "ny": 158,
+      "pop": 6,
+      "stb": 8,
+      "mcr": 25,
+      "fuel": 9,
+      "sparks": 5,
+      "scope": {
+        "S": 9,
+        "C": 10,
+        "O": 10,
+        "P": 11,
+        "E": 8
+      },
+      "factions": {
+        "A1": 1,
+        "A2": 0,
+        "A3": 0,
+        "R1": 1,
+        "R2": 0,
+        "R3": 0,
+        "K1": 2,
+        "K2": 6,
+        "K3": 0
+      }
+    },
+    "GP-17": {
+      "systemId": "GP-17",
+      "name": "Manaf Cairn Yards",
+      "foundingNy": 124,
+      "zakrepNy": 142,
+      "ny": 158,
+      "pop": 5,
+      "stb": 8,
+      "mcr": 22,
+      "fuel": 8,
+      "sparks": 3,
+      "scope": {
+        "S": 9,
+        "C": 9,
+        "O": 11,
+        "P": 9,
+        "E": 9
+      },
+      "factions": {
+        "A1": 3,
+        "A2": 0,
+        "A3": 6,
+        "R1": 0,
+        "R2": 0,
+        "R3": 0,
+        "K1": 1,
+        "K2": 0,
+        "K3": 0
+      }
+    },
+    "GP-18": {
+      "systemId": "GP-18",
+      "name": "Quzah Frontier Capital",
+      "foundingNy": 135,
+      "zakrepNy": 158,
+      "ny": 158,
+      "pop": 5,
+      "stb": 7,
+      "mcr": 18,
+      "fuel": 7,
+      "sparks": 2,
+      "scope": {
+        "S": 9,
+        "C": 9,
+        "O": 10,
+        "P": 9,
+        "E": 9
+      },
+      "factions": {
+        "A1": 1,
+        "A2": 0,
+        "A3": 0,
+        "R1": 6,
+        "R2": 0,
+        "R3": 2,
+        "K1": 1,
+        "K2": 0,
+        "K3": 0
+      }
+    }
+  },
+  "relations": {
+    "GP-01::GP-07": 2,
+    "GP-01::GP-17": 1,
+    "GP-01::GP-13": -1,
+    "GP-01::GP-10": -1,
+    "GP-06::GP-15": 2,
+    "GP-03::GP-13": 1,
+    "GP-15::GP-18": 1
+  },
+  "states": {},
+  "biomes": {},
+  "generated": {},
+  "events": [
+    {
+      "id": "lore-kuiper-catastrophe",
+      "ny": -3027,
+      "systemId": null,
+      "systemName": "Deep Space",
+      "category": "lore",
+      "title": "The Kuiper Belt Catastrophe",
+      "summary": "ARK-Alpha suffers a catastrophic drive failure leaving Sol, severing contact with Earth, losing Spire 12, and locking into a permanent 0.6c coast.",
+      "originSystemId": null,
+      "source": "official-canon"
+    },
+    {
+      "id": "lore-betelgeuse-flash",
+      "ny": -2137,
+      "systemId": "WP-BETELGEUSE",
+      "systemName": "Betelgeuse",
+      "category": "lore",
+      "title": "The Betelgeuse Flash & Forge of the Nephilim",
+      "summary": "Passing ~133 ly abeam of Betelgeuse during its supernova, ARK-Alpha executes an axial barbecue roll to save the Spire embryo vaults; emergency radiation and zero-G germline edits transform the watch-crew into the Nephilim.",
+      "originSystemId": null,
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-01",
+      "ny": -27,
+      "systemId": "GP-01",
+      "systemName": "Shams",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Shams",
+      "originSystemId": null,
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-01",
+      "ny": -24,
+      "systemId": "GP-01",
+      "systemName": "Shams",
+      "category": "arrival",
+      "title": "Spire 01 Spirefall on Shams",
+      "originSystemId": null,
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-02",
+      "ny": -16,
+      "systemId": "GP-02",
+      "systemName": "Hubal",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Hubal",
+      "originSystemId": "GP-01",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-03",
+      "ny": -7,
+      "systemId": "GP-03",
+      "systemName": "Al-Lat",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Al-Lat",
+      "originSystemId": "GP-02",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-03",
+      "ny": -4,
+      "systemId": "GP-03",
+      "systemName": "Al-Lat",
+      "category": "arrival",
+      "title": "Spire 02 Spirefall on Al-Lat",
+      "originSystemId": "GP-02",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-01",
+      "ny": 0,
+      "systemId": "GP-01",
+      "systemName": "Shams",
+      "category": "zakrep",
+      "title": "Shams First Harvest (Zakrep)",
+      "originSystemId": null,
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-04",
+      "ny": 4,
+      "systemId": "GP-04",
+      "systemName": "Wadd",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Wadd",
+      "originSystemId": "GP-03",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-05",
+      "ny": 12,
+      "systemId": "GP-05",
+      "systemName": "Athtar",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Athtar",
+      "originSystemId": "GP-04",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-03",
+      "ny": 17,
+      "systemId": "GP-03",
+      "systemName": "Al-Lat",
+      "category": "zakrep",
+      "title": "Al-Lat First Harvest (Zakrep)",
+      "originSystemId": "GP-02",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-06",
+      "ny": 20,
+      "systemId": "GP-06",
+      "systemName": "Al-Uzza",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Al-Uzza",
+      "originSystemId": "GP-05",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-06",
+      "ny": 23,
+      "systemId": "GP-06",
+      "systemName": "Al-Uzza",
+      "category": "arrival",
+      "title": "Spire 03 Spirefall on Al-Uzza",
+      "originSystemId": "GP-05",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-07",
+      "ny": 30,
+      "systemId": "GP-07",
+      "systemName": "Manat",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Manat",
+      "originSystemId": "GP-06",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-07",
+      "ny": 33,
+      "systemId": "GP-07",
+      "systemName": "Manat",
+      "category": "arrival",
+      "title": "Spire 04 Spirefall on Manat",
+      "originSystemId": "GP-06",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-08",
+      "ny": 40,
+      "systemId": "GP-08",
+      "systemName": "Isaf-Na'ila",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Isaf-Na'ila",
+      "originSystemId": "GP-07",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-09",
+      "ny": 48,
+      "systemId": "GP-09",
+      "systemName": "Suwa",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Suwa",
+      "originSystemId": "GP-08",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-06",
+      "ny": 50,
+      "systemId": "GP-06",
+      "systemName": "Al-Uzza",
+      "category": "zakrep",
+      "title": "Al-Uzza First Harvest (Zakrep)",
+      "originSystemId": "GP-05",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-07",
+      "ny": 52,
+      "systemId": "GP-07",
+      "systemName": "Manat",
+      "category": "zakrep",
+      "title": "Manat First Harvest (Zakrep)",
+      "originSystemId": "GP-06",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-10",
+      "ny": 56,
+      "systemId": "GP-10",
+      "systemName": "Dushara",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Dushara",
+      "originSystemId": "GP-09",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-10",
+      "ny": 59,
+      "systemId": "GP-10",
+      "systemName": "Dushara",
+      "category": "arrival",
+      "title": "Spire 05 Spirefall on Dushara",
+      "originSystemId": "GP-09",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-11",
+      "ny": 66,
+      "systemId": "GP-11",
+      "systemName": "Almaqah",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Almaqah",
+      "originSystemId": "GP-10",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-12",
+      "ny": 74,
+      "systemId": "GP-12",
+      "systemName": "Yaghuth",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Yaghuth",
+      "originSystemId": "GP-11",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-13",
+      "ny": 83,
+      "systemId": "GP-13",
+      "systemName": "Ruda",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Ruda",
+      "originSystemId": "GP-12",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-10",
+      "ny": 85,
+      "systemId": "GP-10",
+      "systemName": "Dushara",
+      "category": "zakrep",
+      "title": "Dushara First Harvest (Zakrep)",
+      "originSystemId": "GP-09",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-13",
+      "ny": 86,
+      "systemId": "GP-13",
+      "systemName": "Ruda",
+      "category": "arrival",
+      "title": "Spire 06 Spirefall on Ruda",
+      "originSystemId": "GP-12",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-14",
+      "ny": 93,
+      "systemId": "GP-14",
+      "systemName": "Ya'uq",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Ya'uq",
+      "originSystemId": "GP-13",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-15",
+      "ny": 101,
+      "systemId": "GP-15",
+      "systemName": "Al-Qaum",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Al-Qaum",
+      "originSystemId": "GP-14",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-15",
+      "ny": 104,
+      "systemId": "GP-15",
+      "systemName": "Al-Qaum",
+      "category": "arrival",
+      "title": "Spire 07 Spirefall on Al-Qaum",
+      "originSystemId": "GP-14",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-16",
+      "ny": 112,
+      "systemId": "GP-16",
+      "systemName": "Nasr",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Nasr",
+      "originSystemId": "GP-15",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-13",
+      "ny": 115,
+      "systemId": "GP-13",
+      "systemName": "Ruda",
+      "category": "zakrep",
+      "title": "Ruda First Harvest (Zakrep)",
+      "originSystemId": "GP-12",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-17",
+      "ny": 121,
+      "systemId": "GP-17",
+      "systemName": "Manaf",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Manaf",
+      "originSystemId": "GP-16",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-17",
+      "ny": 124,
+      "systemId": "GP-17",
+      "systemName": "Manaf",
+      "category": "arrival",
+      "title": "Spire 08 Spirefall on Manaf",
+      "originSystemId": "GP-16",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-15",
+      "ny": 126,
+      "systemId": "GP-15",
+      "systemName": "Al-Qaum",
+      "category": "zakrep",
+      "title": "Al-Qaum First Harvest (Zakrep)",
+      "originSystemId": "GP-14",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-arr-GP-18",
+      "ny": 132,
+      "systemId": "GP-18",
+      "systemName": "Quzah",
+      "category": "arrival",
+      "title": "ARK-Alpha Arrives at Quzah",
+      "originSystemId": "GP-17",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-sf-GP-18",
+      "ny": 135,
+      "systemId": "GP-18",
+      "systemName": "Quzah",
+      "category": "arrival",
+      "title": "Spire 09 Spirefall on Quzah",
+      "originSystemId": "GP-17",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-17",
+      "ny": 142,
+      "systemId": "GP-17",
+      "systemName": "Manaf",
+      "category": "zakrep",
+      "title": "Manaf First Harvest (Zakrep)",
+      "originSystemId": "GP-16",
+      "source": "official-canon"
+    },
+    {
+      "id": "gp-zk-GP-18",
+      "ny": 158,
+      "systemId": "GP-18",
+      "systemName": "Quzah",
+      "category": "zakrep",
+      "title": "Quzah First Harvest (Zakrep)",
+      "originSystemId": "GP-17",
+      "source": "official-canon"
+    }
+  ]
+}
