@@ -350,16 +350,29 @@
       </div>
     </aside>
 
-    <!-- CLUSTER-WIDE MASTER CHRONICLE MODAL DRAWER -->
+    <!-- CLUSTER-WIDE MASTER CHRONICLE & OFFICIAL TIMELINE PUBLISHER MODAL -->
     <div id="chronicle-modal" class="hidden absolute inset-4 z-30 rounded-xl border border-cyan/40 bg-panel/97 backdrop-blur-lg shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
-      <div class="px-4 py-3 border-b border-hair bg-void/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 py-3 border-b border-hair bg-void/85 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="font-mono text-[10px] uppercase tracking-widest text-gold font-bold">// MASTER CLUSTER CHRONICLE</div>
-          <div class="text-sm font-bold text-white">Unified NY Event Ledger (Click any event to jump Timeline &amp; Camera)</div>
+          <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
+            <span class="text-gold font-bold">// MASTER CLUSTER CHRONICLE</span>
+            <span id="canon-source-pill" class="px-1.5 py-0.5 rounded border border-slate-600 bg-panel text-slate-300 text-[9px]">EMBEDDED DEFAULT</span>
+          </div>
+          <div class="text-sm font-bold text-white mt-0.5">Official Timeline Builder &amp; GitHub Canon Publisher</div>
         </div>
-        <div class="flex items-center gap-2 font-mono text-[11px]">
+        <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
+          <button id="btn-publish-canon" class="px-2.5 py-1 rounded border border-emerald-400/60 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-bold transition-colors" title="Export spoiler-free official-canon.tvg to commit to data/ on GitHub">
+            Publish Official Canon (.tvg)
+          </button>
+          <button id="btn-export-tl-only" class="px-2 py-1 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 transition-colors" title="Export timeline-data.tvg compatible with timeline.html">
+            Export timeline-data.tvg
+          </button>
+          <button id="btn-reset-canon" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-200 transition-colors" title="Clear local edits and reload hosted GitHub Official Canon">
+            Reset to Canon
+          </button>
           <select id="chron-cat-filter" class="bg-void border border-hair rounded px-2 py-1 text-slate-200">
             <option value="ALL">All Categories</option>
+            <option value="lore">Deep History / Lore</option>
             <option value="arrival">Arrivals / Spirefalls</option>
             <option value="zakrep">Zakrep (Vestings)</option>
             <option value="smena">Smena &amp; SCOPE</option>
@@ -370,7 +383,31 @@
           <button id="btn-close-chronicle" class="px-2.5 py-1 rounded border border-hair text-slate-300 hover:text-white hover:border-cyan">Close &times;</button>
         </div>
       </div>
+
+      <!-- Authoring Bar: Add Official Milestone -->
+      <div id="chron-author-bar" class="px-4 py-2.5 border-b border-hair/80 bg-void/55 flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
+        <span class="text-gold font-bold uppercase shrink-0">+ Add Milestone:</span>
+        <input id="mc-ny" type="number" value="158" class="w-20 px-2 py-1 rounded bg-panel border border-hair text-white" title="Calendar Year (NY)" placeholder="NY" />
+        <select id="mc-sys" class="w-36 px-2 py-1 rounded bg-panel border border-hair text-slate-200"></select>
+        <select id="mc-cat" class="w-28 px-2 py-1 rounded bg-panel border border-hair text-slate-200">
+          <option value="lore">Lore</option>
+          <option value="arrival">Arrival</option>
+          <option value="zakrep">Zakrep</option>
+          <option value="osvoy">Osvoy</option>
+          <option value="treaty">Treaty / War</option>
+          <option value="smena" selected>Milestone</option>
+        </select>
+        <input id="mc-title" type="text" placeholder="Event headline..." class="flex-1 min-w-[160px] px-2 py-1 rounded bg-panel border border-hair text-white" />
+        <input id="mc-summary" type="text" placeholder="Short summary (optional)..." class="flex-1 min-w-[160px] px-2 py-1 rounded bg-panel border border-hair text-slate-200" />
+        <button id="btn-mc-add" class="px-3 py-1 rounded bg-gold text-void font-bold hover:bg-amber-300 transition-colors shrink-0">Add Event</button>
+      </div>
+
       <div id="chronicle-list" class="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-xs select-text"></div>
+
+      <div class="px-4 py-2 border-t border-hair bg-void/80 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-400">
+        <span>GitHub Hosting Path: <code class="text-cyan">data/official-canon.tvg</code> (auto-loaded for all visitors; private GM notes &amp; Pre-Arrival packs are stripped on publish).</span>
+        <span id="canon-stats-label" class="text-slate-300"></span>
+      </div>
     </div>
   </main>
 
@@ -652,6 +689,8 @@
     let preArrivalPack = null;
     let preArrivalBySys = new Map();
     let preArrivalEnabled = false;
+    let officialCanonData = null;
+    let officialCanonSource = 'EMBEDDED DEFAULT';
 
     function relKey(a, b) { return a < b ? `${a}::${b}` : `${b}::${a}`; }
 
@@ -1034,7 +1073,10 @@
     // 4. TIMELINE & PRE-ARRIVAL INDEXING
     // =========================================================================
     function buildCanonEvents() {
-      const evts = [];
+      const evts = [
+        { id: 'lore-kuiper-catastrophe', ny: -3027, systemId: null, systemName: 'Deep Space', category: 'lore', title: 'The Kuiper Belt Catastrophe', summary: 'ARK-Alpha suffers a drive failure leaving Sol, severing contact with Earth and locking into a permanent 0.6c coast.', originSystemId: null, source: 'canon' },
+        { id: 'lore-betelgeuse-flash', ny: -2137, systemId: 'WP-BETELGEUSE', systemName: 'Betelgeuse', category: 'lore', title: 'The Betelgeuse Flash & Forge of the Nephilim', summary: 'Passing ~133 ly abeam of Betelgeuse during its supernova, ARK-Alpha executes an axial roll to save the Spire vaults; emergency radiation and zero-G edits birth the Nephilim.', originSystemId: null, source: 'canon' }
+      ];
       for (const g of CANON_GP_TIMELINE) {
         evts.push({ id: `gp-arr-${g.id}`, ny: g.arrivalNy, systemId: g.id, systemName: g.name, category: 'arrival', title: `ARK-Alpha Arrives at ${g.name}`, originSystemId: g.prev, source: 'canon' });
         if (g.spirefallNy !== null) evts.push({ id: `gp-sf-${g.id}`, ny: g.spirefallNy, systemId: g.id, systemName: g.name, category: 'arrival', title: `${g.role} Spirefall on ${g.name}`, originSystemId: g.prev, source: 'canon' });
@@ -1043,12 +1085,114 @@
       return evts;
     }
 
-    function getAllEvents() {
-      let list = [...buildCanonEvents(), ...state.events];
-      if (preArrivalEnabled && !fowMode && preArrivalPack && Array.isArray(preArrivalPack.events)) {
-        list = list.concat(preArrivalPack.events);
+    async function tryLoadOfficialCanon() {
+      const candidates = [
+        './data/official-canon.tvg',
+        './data/official-canon.tvg.json',
+        './data/timeline-data.tvg',
+        './data/timeline-data.json'
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const json = await res.json();
+          if (!json || typeof json !== 'object') continue;
+          officialCanonData = json;
+          officialCanonSource = `GITHUB CANON (${url.replace('./data/', '')})`;
+          break;
+        } catch (e) {}
       }
-      return list.sort((a, b) => a.ny - b.ny);
+
+      if (officialCanonData) {
+        const hasLocal = !!localStorage.getItem(UNIFIED_KEY);
+        // Merge official hosted canon underneath any local GM overlay
+        if (officialCanonData.polities && typeof officialCanonData.polities === 'object') {
+          const canonPols = Array.isArray(officialCanonData.polities)
+            ? Object.fromEntries(officialCanonData.polities.map(p => [p.systemId, p]))
+            : officialCanonData.polities;
+          state.polities = hasLocal ? { ...canonPols, ...state.polities } : structuredClone(canonPols);
+        }
+        if (officialCanonData.relations && typeof officialCanonData.relations === 'object') {
+          state.relations = hasLocal ? { ...officialCanonData.relations, ...state.relations } : structuredClone(officialCanonData.relations);
+        }
+        if (officialCanonData.states && typeof officialCanonData.states === 'object') {
+          state.states = hasLocal ? { ...officialCanonData.states, ...state.states } : structuredClone(officialCanonData.states);
+        }
+        if (officialCanonData.biomes && typeof officialCanonData.biomes === 'object') {
+          state.biomes = hasLocal ? { ...officialCanonData.biomes, ...state.biomes } : structuredClone(officialCanonData.biomes);
+        }
+        if (officialCanonData.generated && typeof officialCanonData.generated === 'object') {
+          state.generated = hasLocal ? { ...officialCanonData.generated, ...state.generated } : structuredClone(officialCanonData.generated);
+        }
+        if (Array.isArray(officialCanonData.events)) {
+          const byId = new Map();
+          for (const e of officialCanonData.events) {
+            if (e && typeof e.ny === 'number' && e.source !== 'pre-arrival-pack') {
+              byId.set(e.id || `canon-${e.ny}-${e.title}`, { ...e, source: 'official-canon' });
+            }
+          }
+          if (hasLocal) {
+            for (const e of state.events) {
+              byId.set(e.id || `local-${e.ny}-${e.title}`, e);
+            }
+          }
+          state.events = Array.from(byId.values());
+        }
+      }
+
+      // Expand maxTimelineNY to fit all loaded events
+      const maxEvt = getAllEvents().reduce((m, e) => Math.max(m, e.ny), 158);
+      maxTimelineNY = Math.max(220, Math.ceil((maxEvt + 20) / 10) * 10);
+      updateCanonStatusPill();
+    }
+
+    function updateCanonStatusPill() {
+      const pill = document.getElementById('canon-source-pill');
+      if (!pill) return;
+      const isGithub = officialCanonSource.startsWith('GITHUB');
+      const hasLocal = !!localStorage.getItem(UNIFIED_KEY);
+      pill.textContent = isGithub ? (hasLocal ? `${officialCanonSource} + LOCAL EDITS` : officialCanonSource) : 'EMBEDDED DEFAULT';
+      pill.className = isGithub
+        ? 'px-1.5 py-0.5 rounded border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 text-[9px] font-bold'
+        : 'px-1.5 py-0.5 rounded border border-slate-600 bg-panel text-slate-300 text-[9px]';
+    }
+
+    function buildOfficialCanonPayload() {
+      // Deduplicate all public events (strictly excluding Pre-Arrival GM spoilers)
+      const byId = new Map();
+      for (const e of buildCanonEvents()) byId.set(e.id, e);
+      for (const e of state.events) {
+        if (e && e.source !== 'pre-arrival-pack' && e.category !== 'pre_arrival') {
+          byId.set(e.id || `pub-${e.ny}-${e.title}`, { ...e, source: 'official-canon' });
+        }
+      }
+      const publicEvents = Array.from(byId.values()).sort((a, b) => a.ny - b.ny);
+      const maxNy = publicEvents.reduce((m, e) => Math.max(m, e.ny), 158);
+      return {
+        tvgFormat: 'asterism-official-canon',
+        schemaVersion: '1.0.0',
+        title: 'Asterism Rhapsody — Official Djinn Cluster Timeline & Canon',
+        publisher: 'Terminal Viscosity Games',
+        publishedAt: new Date().toISOString(),
+        presentDayNY: maxNy,
+        polities: state.polities,
+        relations: state.relations,
+        states: state.states,
+        biomes: state.biomes,
+        generated: state.generated,
+        events: publicEvents
+      };
+    }
+
+    function getAllEvents() {
+      const byId = new Map();
+      for (const e of buildCanonEvents()) byId.set(e.id, e);
+      for (const e of state.events) byId.set(e.id || `evt-${e.ny}-${e.title}`, e);
+      if (preArrivalEnabled && !fowMode && preArrivalPack && Array.isArray(preArrivalPack.events)) {
+        for (const e of preArrivalPack.events) byId.set(e.id || `pre-${e.ny}-${e.title}`, e);
+      }
+      return Array.from(byId.values()).sort((a, b) => a.ny - b.ny);
     }
 
     function getTimelineSystemInfo(sys, ny) {
@@ -2035,24 +2179,54 @@
       if (selectedId) { const sys = systems.find(s => s.id === selectedId); if (sys) openSystemWindow('SYSTEM', sys); }
     }
 
+    function populateChronicleSystemSelect() {
+      const sel = document.getElementById('mc-sys');
+      if (!sel || sel.options.length > 0) return;
+      sel.innerHTML = `<option value="">Cluster-Wide / Deep Space</option>` +
+        systems.map(s => `<option value="${s.id}">${s.id} · ${s.name}</option>`).join('');
+    }
+
     function renderMasterChronicle() {
+      populateChronicleSystemSelect();
+      updateCanonStatusPill();
+      const authorBar = document.getElementById('chron-author-bar');
+      if (authorBar) authorBar.classList.toggle('hidden', !!fowMode);
+
       const cat = document.getElementById('chron-cat-filter').value;
-      const list = getAllEvents().filter(e => cat === 'ALL' || (e.category || '').includes(cat));
+      const all = getAllEvents();
+      const list = all.filter(e => cat === 'ALL' || (e.category || '').toLowerCase().includes(cat));
+      const statsEl = document.getElementById('canon-stats-label');
+      if (statsEl) statsEl.textContent = `${list.length} shown · ${all.length} total events · ${Object.keys(state.polities).length} polities`;
+
       const box = document.getElementById('chronicle-list');
-      box.innerHTML = list.map(ev => `
-        <button data-ny="${ev.ny}" data-sid="${ev.systemId || ''}" class="chron-row w-full text-left px-3 py-2 rounded-lg border border-hair bg-void/75 hover:border-cyan flex items-center justify-between gap-3 transition-colors">
-          <div class="min-w-0">
-            <span class="${ev.ny < -27 ? 'text-violet-300' : 'text-gold'} font-bold mr-2">${ev.ny} NY</span>
-            <span class="text-white font-sans font-medium">${ev.title}</span>
-          </div>
-          <span class="text-[10px] text-cyan shrink-0">${ev.systemId || ''} &middot; ${ev.category}</span>
-        </button>`).join('');
+      box.innerHTML = list.map(ev => {
+        const canDel = !fowMode && (ev.source === 'campaign' || ev.source === 'official-canon');
+        return `
+          <div class="rounded-lg border border-hair bg-void/75 hover:border-cyan/60 flex items-center justify-between gap-2 px-3 py-2 transition-colors">
+            <button data-ny="${ev.ny}" data-sid="${ev.systemId || ''}" class="chron-row flex-1 text-left min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="${ev.ny < -27 ? 'text-violet-300' : 'text-gold'} font-bold">${ev.ny} NY</span>
+                <span class="text-white font-sans font-semibold">${ev.title}</span>
+                <span class="text-[9.5px] px-1.5 py-0.5 rounded border border-hair bg-panel text-cyan uppercase">${ev.category || 'event'}</span>
+                ${ev.systemId ? `<span class="text-[9.5px] text-slate-400">${ev.systemId}</span>` : ''}
+              </div>
+              ${ev.summary ? `<div class="font-sans text-[11px] text-slate-400 mt-0.5 truncate">${ev.summary}</div>` : ''}
+            </button>
+            ${canDel ? `<button data-del-evt="${ev.id}" class="del-evt-btn px-1.5 py-0.5 rounded border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-[10px] shrink-0" title="Remove event">&times;</button>` : ''}
+          </div>`;
+      }).join('');
+
       box.querySelectorAll('.chron-row').forEach(b => b.addEventListener('click', () => {
         document.getElementById('chronicle-modal').classList.add('hidden');
-        timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;';
-        currentNY = Number(b.dataset.ny);
-        applyTimelineFrame();
+        jumpTimelineToNY(Number(b.dataset.ny));
         if (b.dataset.sid) focusById(b.dataset.sid);
+      }));
+
+      box.querySelectorAll('.del-evt-btn').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.delEvt;
+        state.events = state.events.filter(e => e.id !== id);
+        saveUnifiedState();
+        renderMasterChronicle();
       }));
     }
 
@@ -2117,6 +2291,53 @@
     document.getElementById('btn-open-chronicle')?.addEventListener('click', () => { renderMasterChronicle(); document.getElementById('chronicle-modal').classList.remove('hidden'); });
     document.getElementById('btn-close-chronicle').addEventListener('click', () => document.getElementById('chronicle-modal').classList.add('hidden'));
     document.getElementById('chron-cat-filter').addEventListener('change', renderMasterChronicle);
+
+    document.getElementById('btn-mc-add').addEventListener('click', () => {
+      const ny = Number(document.getElementById('mc-ny').value);
+      const sysId = document.getElementById('mc-sys').value || null;
+      const cat = document.getElementById('mc-cat').value;
+      const title = document.getElementById('mc-title').value.trim();
+      const summary = document.getElementById('mc-summary').value.trim();
+      if (!title || Number.isNaN(ny)) return;
+      const sysObj = sysId ? systems.find(s => s.id === sysId) : null;
+      addTimelineEvent({ ny, systemId: sysId, systemName: sysObj ? sysObj.name : 'Cluster-Wide', category: cat, title, summary });
+      document.getElementById('mc-title').value = '';
+      document.getElementById('mc-summary').value = '';
+      renderMasterChronicle();
+    });
+
+    document.getElementById('btn-publish-canon').addEventListener('click', () => {
+      const payload = buildOfficialCanonPayload();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = 'official-canon.tvg';
+      a.click();
+    });
+
+    document.getElementById('btn-export-tl-only').addEventListener('click', () => {
+      const payload = buildOfficialCanonPayload();
+      const tlBundle = {
+        tvgFormat: 'asterism-timeline',
+        version: '1.0.0',
+        title: payload.title,
+        publishedAt: payload.publishedAt,
+        events: payload.events
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(tlBundle, null, 2)], { type: 'application/json' }));
+      a.download = 'timeline-data.tvg';
+      a.click();
+    });
+
+    document.getElementById('btn-reset-canon').addEventListener('click', async () => {
+      if (!confirm('Reset your local sandbox edits and reload the hosted Official Canon from GitHub?')) return;
+      try { localStorage.removeItem(UNIFIED_KEY); } catch (e) {}
+      state = makeDefaultState();
+      await tryLoadOfficialCanon();
+      buildScene();
+      applyTimelineFrame();
+      renderMasterChronicle();
+    });
 
     // Search
     const searchInput = document.getElementById('search-input'), searchResults = document.getElementById('search-results');
@@ -2198,7 +2419,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.1.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.2.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
@@ -2278,6 +2499,7 @@
     // Boot
     (async () => {
       resize();
+      await tryLoadOfficialCanon();
       // Load saved Pre-Arrival Pack if present in GM localStorage
       try {
         const savedPre = localStorage.getItem(PRE_ARRIVAL_KEY);
