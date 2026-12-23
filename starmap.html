@@ -64,8 +64,8 @@
       white-space: nowrap;
       padding: 2px 5px;
       border-radius: 4px;
-      background: rgba(7, 10, 16, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(7, 10, 16, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       color: #e2e8f0;
       text-shadow: 0 1px 2px #000;
       transition: opacity 0.15s;
@@ -74,6 +74,8 @@
     .star-label.fs { border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
     .star-label.wp { border-color: rgba(56, 189, 248, 0.7); color: #bae6fd; font-weight: 700; }
     .star-label.djinn { border-color: rgba(248, 113, 113, 0.7); color: #fecaca; font-weight: 700; }
+    .star-label.is-neighbor { border-color: rgba(56, 189, 248, 0.85); color: #e0f2fe; background: rgba(14, 20, 32, 0.92); }
+    .star-label.is-selected { border-color: rgba(245, 176, 65, 0.95); color: #ffffff; background: rgba(14, 20, 32, 0.96); font-weight: 700; z-index: 5; }
     .pulse-dot { animation: pulseGlow 2.2s infinite; }
     @keyframes pulseGlow {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -257,7 +259,6 @@
       hook: 'Stellar-mass black hole anchoring the 113-system Djinn Cluster and site of ARK-Alpha\'s 0.6c braking slingshot. Separates the +X Golden Path from the -X Far Shroud Lost Colonies.'
     };
 
-    // Deep-space astronomical waypoints (visual rim positions + true astrometric distances)
     const WAYPOINTS = [
       {
         id: 'WP-BETELGEUSE',
@@ -429,7 +430,8 @@
     let campaignData = loadCampaign();
     let activeFilter = 'ALL';
     let selectedId = null;
-    let fowMode = null; // { tier: 0|1|2, systemId: string }
+    let selectedNeighborIds = new Set();
+    let fowMode = null;
 
     function loadCampaign() {
       try {
@@ -450,7 +452,6 @@
       } catch (e) {}
     }
 
-    // Attempt to load external ./data/cluster-data.tvg or .json, merging any missing FS-23..FS-35
     async function tryLoadExternalCluster() {
       for (const path of ['./data/cluster-data.tvg', './data/cluster-data.json']) {
         try {
@@ -491,7 +492,7 @@
       if (c === 'F') return 0xfef9c3;
       if (c === 'G') return 0xfacc15;
       if (c === 'K') return 0xfb923c;
-      return 0xf87171; // M-class red dwarf
+      return 0xf87171;
     }
 
     function clamp(v, lo = 0, hi = 12) {
@@ -573,6 +574,9 @@
     controls.minDistance = 4;
     controls.maxDistance = 140;
 
+    let camAnim = null;
+    controls.addEventListener('start', () => { camAnim = null; });
+
     // Background starfield dust
     {
       const bgGeo = new THREE.BufferGeometry();
@@ -587,16 +591,16 @@
       scene.add(new THREE.Points(bgGeo, new THREE.PointsMaterial({ color: 0x475569, size: 0.45, transparent: true, opacity: 0.55 })));
     }
 
-    // Subtle reference grid at Y = 0
+    // Subtle reference grid at Y = -11
     const gridHelper = new THREE.GridHelper(60, 24, 0x1e293b, 0x0f172a);
     gridHelper.position.y = -11;
     scene.add(gridHelper);
 
-    // Groups
     const starGroup = new THREE.Group();
     const linkGroup = new THREE.Group();
+    const highlightLinkGroup = new THREE.Group();
     const waypointGroup = new THREE.Group();
-    scene.add(linkGroup, starGroup, waypointGroup);
+    scene.add(linkGroup, highlightLinkGroup, starGroup, waypointGroup);
 
     const interactiveMeshes = [];
     const meshById = new Map();
@@ -619,9 +623,9 @@
     }
 
     function buildScene() {
-      // Clear previous
       starGroup.clear();
       linkGroup.clear();
+      highlightLinkGroup.clear();
       waypointGroup.clear();
       interactiveMeshes.length = 0;
       meshById.clear();
@@ -736,7 +740,6 @@
           interactiveMeshes.push(core);
           meshById.set(wp.id, core);
 
-          // Dual polar relativistic jets
           const jetMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.65 });
           const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.42, 7.5, 12, 1, true), jetMat);
           jet.rotation.z = Math.PI / 5;
@@ -749,13 +752,11 @@
           betelPulseMesh.scale.set(7.5, 7.5, 1);
           holder.add(betelPulseMesh);
 
-          // Dashed bearing line from The Djinn through Anshar to Betelgeuse
           const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
           const line = new THREE.Line(lineGeo, new THREE.LineDashedMaterial({ color: 0xa78bfa, dashSize: 1.2, gapSize: 0.9, transparent: true, opacity: 0.5 }));
           line.computeLineDistances();
           waypointGroup.add(line);
         } else {
-          // Orion Nebula M42 cloud + Trapezium core
           const core = new THREE.Mesh(
             new THREE.SphereGeometry(0.8, 16, 16),
             new THREE.MeshBasicMaterial({ color: 0xbae6fd })
@@ -785,7 +786,7 @@
       // Selection Reticle
       selectionRing = new THREE.Mesh(
         new THREE.RingGeometry(0.9, 1.15, 32),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+        new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
       );
       selectionRing.visible = false;
       scene.add(selectionRing);
@@ -802,6 +803,30 @@
       labelElems.set(id, { el, pos: posVec.clone(), isKey, id });
     }
 
+    function updateNeighborHighlights(sys) {
+      highlightLinkGroup.clear();
+      selectedNeighborIds.clear();
+      if (!sys) return;
+
+      const neighbors = neighborsMap.get(sys.id) || [];
+      const pts = [];
+      for (const { sys: nb } of neighbors) {
+        selectedNeighborIds.add(nb.id);
+        pts.push(...sys.coords, ...nb.coords);
+      }
+
+      if (pts.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        highlightLinkGroup.add(
+          new THREE.LineSegments(
+            geo,
+            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.95 })
+          )
+        );
+      }
+    }
+
     // =========================================================================
     // 5. DOSSIER RENDERING & INTERACTION
     // =========================================================================
@@ -813,6 +838,8 @@
 
     function openDossier(kind, item) {
       selectedId = item.id;
+      updateNeighborHighlights(kind === 'SYSTEM' ? item : null);
+
       const panel = document.getElementById('dossier-panel');
       panel.classList.remove('hidden');
 
@@ -982,6 +1009,7 @@
       }
     }
 
+    // Zoom & frame the selected system together with all <= 5.00 ly neighbors
     function focusById(id) {
       if (id === 'DJINN') {
         animateCameraTo(new THREE.Vector3(0, 0, 0), 18);
@@ -996,15 +1024,24 @@
       }
       const sys = systems.find(s => s.id === id);
       if (sys) {
-        animateCameraTo(new THREE.Vector3(...sys.coords), 13);
+        const center = new THREE.Vector3(...sys.coords);
+        const neighbors = neighborsMap.get(sys.id) || [];
+        let maxNeighborDist = 3.6;
+        for (const { dist } of neighbors) {
+          if (dist > maxNeighborDist) maxNeighborDist = dist;
+        }
+        // Compute camera distance from vertical FOV so the star + all <= 5 ly neighbors sit cleanly inside the viewport
+        const fovRad = THREE.MathUtils.degToRad(camera.fov);
+        const fitDist = (maxNeighborDist * 1.35) / Math.tan(fovRad / 2);
+        const frameDist = Math.max(10.0, Math.min(16.5, fitDist));
+        animateCameraTo(center, frameDist);
         openDossier('SYSTEM', sys);
       }
     }
 
-    let camAnim = null;
     function animateCameraTo(targetVec, dist) {
       const dir = camera.position.clone().sub(controls.target).normalize();
-      if (dir.lengthSq() < 0.01) dir.set(0, 0.5, 1).normalize();
+      if (dir.lengthSq() < 0.01) dir.set(0, 0.45, 0.9).normalize();
       camAnim = {
         startTarget: controls.target.clone(),
         endTarget: targetVec.clone(),
@@ -1045,6 +1082,8 @@
     document.getElementById('btn-close-dossier').addEventListener('click', () => {
       document.getElementById('dossier-panel').classList.add('hidden');
       if (selectionRing) selectionRing.visible = false;
+      highlightLinkGroup.clear();
+      selectedNeighborIds.clear();
       selectedId = null;
     });
 
@@ -1077,7 +1116,7 @@
       searchResults.classList.remove('hidden');
     });
 
-    // Raycast click
+    // Raycast click -> Zoom & frame neighbors + open dossier
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -1090,8 +1129,8 @@
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes.filter(m => m.visible), false);
       if (hits.length) {
-        const { kind, data } = hits[0].object.userData;
-        openDossier(kind, data);
+        const { data } = hits[0].object.userData;
+        focusById(data.id);
       }
     });
 
@@ -1120,7 +1159,7 @@
     // Export / Import .tvg
     document.getElementById('btn-export').addEventListener('click', () => {
       const bundle = {
-        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.1.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
+        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.2.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems,
         campaign: campaignData
       };
@@ -1166,9 +1205,15 @@
 
       for (const item of labelElems.values()) {
         const isWp = item.id.startsWith('WP-');
+        const isSelected = item.id === selectedId;
+        const isNeighbor = selectedNeighborIds.has(item.id);
         const mesh = meshById.get(item.id);
         const visibleMesh = isWp ? showWp : (mesh ? mesh.visible : true);
-        const shouldShow = visibleMesh && (showAll || (showKey && item.isKey) || item.id === selectedId);
+        const shouldShow = visibleMesh && (showAll || (showKey && item.isKey) || isSelected || isNeighbor);
+
+        item.el.classList.toggle('is-selected', isSelected);
+        item.el.classList.toggle('is-neighbor', !isSelected && isNeighbor);
+
         if (!shouldShow) { item.el.style.display = 'none'; continue; }
 
         projVec.copy(item.pos).project(camera);
@@ -1204,7 +1249,6 @@
       await tryLoadExternalCluster();
       buildScene();
 
-      // Handle #share= Fog of War links
       if (location.hash.startsWith('#share=')) {
         try {
           const decoded = JSON.parse(atob(location.hash.slice(7)));
