@@ -192,11 +192,27 @@
       </div>
 
       <!-- Legend Pill -->
-      <div class="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-hair bg-panel/80 backdrop-blur-md px-3 py-2 font-mono text-[10px] text-slate-400">
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold"></span>Golden Path (18)</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan"></span>Inner Core (15)</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Wilderness (45)</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-400"></span>Far Shroud (35)</span>
+      <div class="hidden sm:flex flex-col gap-1.5 rounded-xl border border-hair bg-panel/80 backdrop-blur-md px-3 py-2 font-mono text-[10px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold"></span>Golden Path (18)</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan"></span>Inner Core (15)</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Wilderness (45)</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-400"></span>Far Shroud (35)</span>
+        </div>
+        <div class="flex items-center justify-between pt-1.5 border-t border-hair/70 text-[9.5px] text-slate-300">
+          <span class="flex items-center gap-1.5" title="Populated / Open System">
+            <svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#f5b041"/></svg>
+            Populated
+          </span>
+          <span class="flex items-center gap-1.5" title="Surveyed / Ruins">
+            <svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.6"/><circle cx="6" cy="6" r="1.8" fill="#38bdf8"/></svg>
+            Surveyed
+          </span>
+          <span class="flex items-center gap-1.5" title="Unexplored / Uncharted">
+            <svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/></svg>
+            Unexplored
+          </span>
+        </div>
       </div>
     </aside>
 
@@ -436,9 +452,32 @@
     function loadCampaign() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.generated) parsed.generated = {};
+          if (!parsed.notes) parsed.notes = {};
+          if (!parsed.states) parsed.states = {};
+          return parsed;
+        }
       } catch (e) {}
-      return { version: 2, generated: {}, notes: {} };
+      return { version: 2, generated: {}, notes: {}, states: {} };
+    }
+
+    function getExplorationState(sys) {
+      const override = campaignData.states && campaignData.states[sys.id];
+      if (override === 'populated' || override === 'surveyed' || override === 'unexplored') {
+        return override;
+      }
+      if (sys.canon) return 'populated';
+      if (campaignData.generated && campaignData.generated[sys.id]) return 'surveyed';
+      return 'unexplored';
+    }
+
+    function setExplorationState(sys, state) {
+      if (!campaignData.states) campaignData.states = {};
+      campaignData.states[sys.id] = state;
+      saveCampaign();
+      updateStarVisual(sys);
     }
 
     function saveCampaign() {
@@ -622,6 +661,71 @@
       return new THREE.CanvasTexture(c);
     }
 
+    function createRingTexture(withCenterDot) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+
+      // Subtle dark interior backing so background jump lines stay readable
+      ctx.beginPath();
+      ctx.arc(64, 64, 42, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(7, 10, 16, 0.72)';
+      ctx.fill();
+
+      // Crisp spectral-tinted outer ring
+      ctx.beginPath();
+      ctx.arc(64, 64, 42, 0, Math.PI * 2);
+      ctx.lineWidth = withCenterDot ? 10 : 11;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.stroke();
+
+      // Optional center pip for Surveyed / Ruins state
+      if (withCenterDot) {
+        ctx.beginPath();
+        ctx.arc(64, 64, 15, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+        ctx.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function updateStarVisual(sys) {
+      const mesh = meshById.get(sys.id);
+      if (!mesh || !mesh.userData.visuals) return;
+      const state = getExplorationState(sys);
+      const { glowSprite, ringSurveyedSprite, ringHollowSprite, spireHalo } = mesh.userData.visuals;
+
+      if (state === 'populated') {
+        mesh.material.transparent = false;
+        mesh.material.opacity = 1.0;
+        mesh.material.depthWrite = true;
+        mesh.material.needsUpdate = true;
+        glowSprite.visible = true;
+        ringSurveyedSprite.visible = false;
+        ringHollowSprite.visible = false;
+        if (spireHalo) spireHalo.visible = true;
+      } else if (state === 'surveyed') {
+        mesh.material.transparent = true;
+        mesh.material.opacity = 0.0;
+        mesh.material.depthWrite = false;
+        mesh.material.needsUpdate = true;
+        glowSprite.visible = false;
+        ringSurveyedSprite.visible = true;
+        ringHollowSprite.visible = false;
+        if (spireHalo) spireHalo.visible = false;
+      } else {
+        mesh.material.transparent = true;
+        mesh.material.opacity = 0.0;
+        mesh.material.depthWrite = false;
+        mesh.material.needsUpdate = true;
+        glowSprite.visible = false;
+        ringSurveyedSprite.visible = false;
+        ringHollowSprite.visible = true;
+        if (spireHalo) spireHalo.visible = false;
+      }
+    }
+
     function buildScene() {
       starGroup.clear();
       linkGroup.clear();
@@ -656,41 +760,66 @@
       meshById.set('DJINN', bhMesh);
       addLabel('DJINN', 'THE DJINN [0,0,0]', 'djinn', new THREE.Vector3(0, 0, 0), true);
 
-      // 2. All 113 Star Systems
+      // 2. All 113 Star Systems (3-State: Populated / Surveyed / Unexplored)
       const sphereGeo = new THREE.SphereGeometry(1, 16, 16);
       const glowTex = createGlowTexture('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.18)');
+      const ringHollowTex = createRingTexture(false);
+      const ringSurveyedTex = createRingTexture(true);
 
       for (const sys of systems) {
         neighborsMap.set(sys.id, []);
         const isSpire = sys.group === 'GP' && (sys.role || '').includes('Spire');
-        const radius = isSpire ? 0.46 : sys.group === 'GP' ? 0.34 : sys.id === 'FS-35' ? 0.36 : 0.25;
+        const radius = isSpire ? 0.46 : sys.group === 'GP' ? 0.34 : sys.id === 'FS-35' ? 0.36 : 0.28;
         const col = spectralColor(sys.spectral);
 
         const mesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: col }));
         mesh.position.set(sys.coords[0], sys.coords[1], sys.coords[2]);
         mesh.scale.setScalar(radius);
-        mesh.userData = { kind: 'SYSTEM', data: sys };
 
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
           map: glowTex, color: col, transparent: true,
-          opacity: isSpire ? 0.85 : 0.55,
+          opacity: isSpire ? 0.85 : 0.58,
           blending: THREE.AdditiveBlending, depthWrite: false
         }));
-        sprite.scale.setScalar(isSpire ? 5.2 : 3.8);
-        mesh.add(sprite);
+        glowSprite.scale.setScalar(isSpire ? 5.2 : 3.8);
+        mesh.add(glowSprite);
 
+        // Camera-facing Ring + Center Dot (Surveyed / Ruins)
+        const ringSurveyedSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: ringSurveyedTex, color: col, transparent: true,
+          opacity: 0.94, depthWrite: false
+        }));
+        ringSurveyedSprite.scale.setScalar(0.95 / radius);
+        mesh.add(ringSurveyedSprite);
+
+        // Camera-facing Hollow Ring (Unexplored / Uncharted)
+        const ringHollowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: ringHollowTex, color: col, transparent: true,
+          opacity: 0.78, depthWrite: false
+        }));
+        ringHollowSprite.scale.setScalar(0.86 / radius);
+        mesh.add(ringHollowSprite);
+
+        let spireHalo = null;
         if (isSpire) {
-          const halo = new THREE.Mesh(
+          spireHalo = new THREE.Mesh(
             new THREE.RingGeometry(1.45, 1.85, 24),
             new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
           );
-          halo.rotation.x = Math.PI / 2;
-          mesh.add(halo);
+          spireHalo.rotation.x = Math.PI / 2;
+          mesh.add(spireHalo);
         }
+
+        mesh.userData = {
+          kind: 'SYSTEM',
+          data: sys,
+          visuals: { glowSprite, ringSurveyedSprite, ringHollowSprite, spireHalo }
+        };
 
         starGroup.add(mesh);
         interactiveMeshes.push(mesh);
         meshById.set(sys.id, mesh);
+        updateStarVisual(sys);
 
         const isKey = isSpire || sys.id === 'IC-08' || sys.id === 'FS-01' || sys.id === 'FS-03' || sys.id === 'FS-04' || sys.id === 'FS-35' || sys.id === 'GP-18A';
         const cls = sys.group === 'GP' ? 'gp' : sys.group === 'FS' ? 'fs' : '';
@@ -968,7 +1097,37 @@
           <textarea id="gm-notes" rows="3" placeholder="Add campaign secrets, faction moves, or Lost Colony clues..." class="w-full rounded-lg bg-void border border-hair p-2 text-xs text-slate-200 focus:outline-none focus:border-gold">${campaignData.notes[eff.id] || ''}</textarea>
         </div>` : '';
 
+      const curExpState = getExplorationState(item);
+      const stateMeta = {
+        unexplored: { label: 'Unexplored', cls: 'border-slate-400/60 bg-slate-500/20 text-slate-100' },
+        surveyed:   { label: 'Surveyed',   cls: 'border-cyan/60 bg-cyan/20 text-sky-100' },
+        populated:  { label: 'Populated',  cls: 'border-gold/70 bg-gold/20 text-amber-100' }
+      };
+      const expControlHtml = !fowMode ? `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="uppercase tracking-wider text-slate-400">Map Marker State</span>
+            <span class="text-slate-500">Saved to .tvg</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 font-mono text-[10.5px]">
+            ${['unexplored', 'surveyed', 'populated'].map(st => {
+              const active = curExpState === st;
+              const icon = st === 'populated'
+                ? '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="currentColor"/></svg>'
+                : st === 'surveyed'
+                  ? '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg>'
+                  : '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+              return `<button data-exp-state="${st}" class="exp-state-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border transition-colors ${active ? stateMeta[st].cls + ' font-bold' : 'border-hair bg-void/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'}">${icon}<span>${stateMeta[st].label}</span></button>`;
+            }).join('')}
+          </div>
+        </div>` : `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-void/70 border border-hair font-mono text-[10px]">
+          <span class="text-slate-400 uppercase">Chart Classification</span>
+          <span class="font-bold text-sky-200 uppercase">${stateMeta[curExpState].label}</span>
+        </div>`;
+
       body.innerHTML = `
+        ${expControlHtml}
         ${tier >= 1 && eff.status ? `
           <div class="grid grid-cols-2 gap-2 font-mono text-[10.5px]">
             <div class="p-2 rounded bg-void/70 border border-hair"><span class="text-slate-500 block text-[9px]">STATUS</span><span class="text-white">${eff.status}</span></div>
@@ -991,11 +1150,23 @@
         btn.addEventListener('click', () => focusById(btn.dataset.jump));
       });
 
+      body.querySelectorAll('.exp-state-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setExplorationState(item, btn.dataset.expState);
+          openDossier('SYSTEM', item);
+        });
+      });
+
       const genBtn = document.getElementById('btn-gen-sys') || document.getElementById('btn-reroll-sys');
       if (genBtn) {
         genBtn.addEventListener('click', () => {
           campaignData.generated[eff.id] = generateProceduralSystem(item);
+          if (getExplorationState(item) === 'unexplored') {
+            if (!campaignData.states) campaignData.states = {};
+            campaignData.states[item.id] = 'surveyed';
+          }
           saveCampaign();
+          updateStarVisual(item);
           openDossier('SYSTEM', item);
         });
       }
@@ -1159,7 +1330,7 @@
     // Export / Import .tvg
     document.getElementById('btn-export').addEventListener('click', () => {
       const bundle = {
-        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.2.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
+        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.3.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems,
         campaign: campaignData
       };
@@ -1177,7 +1348,7 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (Array.isArray(parsed.systems)) systems = parsed.systems;
-        if (parsed.campaign) { campaignData = parsed.campaign; saveCampaign(); }
+        if (parsed.campaign) { campaignData = { version: 2, generated: {}, notes: {}, states: {}, ...parsed.campaign }; saveCampaign(); }
         buildScene();
       } catch (err) {
         alert('Could not parse .tvg / .json file.');
