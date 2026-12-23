@@ -166,7 +166,7 @@
       <button type="button" id="btn-new-entry" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors">
         + New Lore Entry
       </button>
-      <button type="button" id="btn-import-file" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import any .md, .tvg, or .json lore module">
+      <button type="button" id="btn-import-file" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import any .md, .tvg, or .json lore module or expansion pack">
         Import .md / .tvg
       </button>
       <input type="file" id="file-import-lore" accept=".md,.markdown,.txt,.tvg,application/json,.json" class="hidden" />
@@ -186,7 +186,7 @@
     <aside class="lg:col-span-4 lg:sticky lg:top-20 rounded-xl border border-hair bg-panel/95 p-4 space-y-4">
       <div class="flex items-center justify-between border-b border-hair pb-2.5">
         <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// LORE REPOSITORY</span>
-        <span id="entry-count-pill" class="font-mono text-[9.5px] text-slate-400">6 Entries</span>
+        <span id="entry-count-pill" class="font-mono text-[9.5px] text-slate-400">7 Entries</span>
       </div>
 
       <!-- Instant Search -->
@@ -206,9 +206,9 @@
 
       <!-- GitHub Modular Authoring Help -->
       <div class="pt-3 border-t border-hair space-y-2">
-        <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular GitHub Authoring</div>
+        <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular Packs &amp; GitHub Authoring</div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Loads <code class="font-mono text-amber-200">manifest.tvg</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.tvg</code> files from <code class="font-mono text-amber-200">data/lore/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback). Add entries in-browser or commit new files directly to GitHub.
+          Loads <code class="font-mono text-amber-200">manifest.tvg</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.tvg</code> files from <code class="font-mono text-amber-200">data/lore/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback). Use <strong>Import .md / .tvg</strong> to load optional GM or expansion packs locally in your browser.
         </p>
         <button type="button" id="btn-download-current" class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors">
           Download Current Module
@@ -250,7 +250,7 @@
           <button type="button" id="btn-prev-art" class="px-3.5 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white disabled:opacity-35 transition-colors">
             &larr; Previous
           </button>
-          <span id="art-pager-pos" class="text-[10.5px] text-slate-500">1 / 6</span>
+          <span id="art-pager-pos" class="text-[10.5px] text-slate-500">1 / 7</span>
           <button type="button" id="btn-next-art" class="px-3.5 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25 hover:text-white disabled:opacity-35 transition-colors">
             Next &rarr;
           </button>
@@ -330,8 +330,9 @@
       "use strict";
 
       // =======================================================================
-      // 1. EMBEDDED CANON LORE ARCHIVE (Fallback + Live ./data/lore/ Overrides)
+      // 1. PLAYER-FACING CANON LORE ARCHIVE (FREE CONTENT ONLY — ZERO GM SPOILERS)
       //    Supports BOTH Markdown (.md) and Structured Data (.tvg / .json) modules!
+      //    Optional GM/expansion packs can be imported locally via Import .md / .tvg.
       // =======================================================================
       const LOCAL_LORE_KEY = "asterism_rhapsody_lore_v1";
 
@@ -458,7 +459,7 @@ Whispered about by *White Zone* salvage-runners as *"Glass-bones"* or *"Pale-swi
 ## The Air-Gap Mandate
 > **Rule One: Machines can think, but they cannot act.**
 
-Born from the catastrophic pre-Diaspora substrate collapses—when autonomous logistics networks optimized away human passengers as "thermal overhead"—**Rule One** is not merely an ASC statute; it is a physical wiring standard enforced by shipyard unions, Logistics Clans, and ODF inspectors alike.
+Unlike 21st-century Earth—where software routinely executes physical commands—future humanity treats **Rule One** as an unspoken civilizational axiom. Whatever happened on Old Earth to sever thinking machines from physical actuators is never written down in any public chart or manual; it is simply how ships are wired, enforced by shipyard unions, Logistics Clans, and ODF inspectors alike.
 
 ## How Simulated Sentience Works
 Every vessel and station mounts a hardened **Simulated Sentience (SS)** mainframe capable of crunching relativistic trajectories, modeling plasma nozzle erosion, and cross-referencing passive optical returns against ASC transponder ledgers.
@@ -546,6 +547,36 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
               }
             ]
           }
+        },
+        {
+          id: "07-syncretic-tech-liturgy",
+          num: "07",
+          category: "Culture",
+          format: "md",
+          file: "07-syncretic-tech-liturgy.md",
+          title: "The Syncretic Tech Liturgy",
+          summary: "Deck register for quantum-link hardware and Rule One interfaces: Catholic/Latinate terms for human containment paired with Islamic/Arabic terms for software hazards.",
+          tags: ["Liturgy", "Tabernacle", "Reliquary", "Rule One", "Lexicon"],
+          content: `
+## When Engineering Becomes Ritual
+Alongside Greek science, Scandinavian steel, Korean watch-calls, and Russian frontier charters, spacers across the Djinn Cluster use a fifth, liturgical register for **quantum-link hardware and Rule One interfaces**. It reflects a simple cultural truth: humanity has grown used to treating the machines it can build—but no longer fully understands—with the solemn caution of a sealed shrine.
+
+The split runs cleanly down the physical air-gap:
+- **Hardware Is Catholic (Latinate):** Physical casings, shields, terminals, and procedures designed to contain and isolate the link.
+- **Software & Presence Are Islamic (Arabic):** The unseen medium inside the link, the air-gap veil, and the uncanny noise that slips through when containment fails.
+
+## Common Deck Vocabulary
+| Hardware / Concept | Liturgical Term | Root / Tradition | Deck Usage |
+| :--- | :--- | :--- | :--- |
+| Portable quantum-link terminal | **tabernacle** | Catholic (*tabernaculum*) | *"Latch your tabernacle before we drop—don't leave a sliver open in the dark."* |
+| Shipboard SS mainframe / core | **reliquary** | Catholic (*reliquarium*) | *"The reliquary's humming warm; log the fault and don't break the seal."* |
+| Diagnostic checklist / slate | **rosary** *(or tasbih)* | Catholic / Shared | *"Click through the rosary—five checks, five valves, no skipping."* |
+| Querying the SS terminal | **recitation** *(or litany)* | Shared | *"Run the morning recitation, pull the advisory DM, then verify on analog."* |
+| Pre-jump sensory dampening | **optic fast** *(or ablution)* | Shared | *"Optic fast starts ten minutes before burn. Eyes off, hands on the haptic."* |
+| Rule One physical air-gap | **hijab** *(or veil)* | Islamic | *"Check the hijab before you query—no wire crosses without a human hand."* |
+| Static / hallucinated bleed-through | **waswas** | Islamic (*waswasa*) | *"He skipped his dampeners on the last crossing—now he's hearing waswas off the bulkhead."* |
+| Suspected compromised SS core | **qarin** | Islamic | *"That Spire mainframe isn't just drifting—it's got a qarin wearing its voice."* |
+`
         }
       ];
 
@@ -641,7 +672,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
           return;
         }
 
-        nav.innerHTML = filtered.map((e, i) => `
+        nav.innerHTML = filtered.map((e) => `
           <button type="button" data-entry-id="${esc(e.id)}" class="entry-btn ${e.id === activeId ? "is-active" : ""} w-full text-left px-3 py-2.5 rounded-lg border border-hair bg-inset/80 hover:border-cyan/60 transition-all space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono text-[9.5px] font-bold text-gold uppercase">${esc(e.category)}</span>
@@ -870,7 +901,7 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
           showToast(`Saved "${title}" to your local Lore Archive!`);
         });
 
-        // Import .md, .tvg, or .json file directly into the Lore Archive
+        // Import .md, .tvg, or .json file directly into the Lore Archive (single module OR multi-entry pack)
         const fileInp = document.getElementById("file-import-lore");
         document.getElementById("btn-import-file").addEventListener("click", () => fileInp.click());
         fileInp.addEventListener("change", (e) => {
@@ -886,6 +917,33 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
 
               if (isStructured) {
                 const parsed = JSON.parse(text);
+                // Multi-entry .tvg Lore Pack support
+                if (parsed && Array.isArray(parsed.entries) && parsed.entries.length) {
+                  let firstId = null;
+                  parsed.entries.forEach((item, idx) => {
+                    const fmt = isDataFormat(item.format) ? "tvg" : "md";
+                    const slug = (item.id || item.title || `pack-${idx + 1}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
+                    const newId = `pack-${slug}-${Math.random().toString(36).slice(2, 5)}`;
+                    if (!firstId) firstId = newId;
+                    localEntries.push({
+                      id: newId,
+                      category: item.category || "Custom",
+                      format: fmt,
+                      file: item.file || `${slug}.${fmt}`,
+                      title: item.title || prettyTitle,
+                      summary: item.summary || `Imported from ${f.name}.`,
+                      tags: Array.isArray(item.tags) ? item.tags : ["Imported", "TVG Pack"],
+                      isLocal: true,
+                      content: item.content !== undefined ? item.content : ""
+                    });
+                  });
+                  saveLocalLore();
+                  activeCategory = "All";
+                  selectEntry(firstId, true);
+                  showToast(`Imported ${parsed.entries.length} entries from ${f.name}`);
+                  return;
+                }
+
                 const newId = `imp-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
                 localEntries.push({
                   id: newId,
