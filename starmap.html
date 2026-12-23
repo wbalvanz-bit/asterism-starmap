@@ -457,10 +457,11 @@
           if (!parsed.generated) parsed.generated = {};
           if (!parsed.notes) parsed.notes = {};
           if (!parsed.states) parsed.states = {};
+          if (!parsed.biomes) parsed.biomes = {};
           return parsed;
         }
       } catch (e) {}
-      return { version: 2, generated: {}, notes: {}, states: {} };
+      return { version: 2, generated: {}, notes: {}, states: {}, biomes: {} };
     }
 
     function getExplorationState(sys) {
@@ -542,6 +543,248 @@
       return Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
     }
 
+    // =========================================================================
+    // 3B. 5-'SPHERE BIOME GENERATION ENGINE (LIT -> Size/Count, HYD -> Aquatic)
+    // =========================================================================
+    const BIOME_CATALOG = {
+      // Aquatic (Green BIO 4+)
+      'Vast Oceans': { cat: 'aquatic', desc: 'Expansive liquid seas with global currents; enables wilderness Deuterium skimming.' },
+      'Deep Seas': { cat: 'aquatic', desc: 'Abyssal ocean basins with extreme pressures and deep thermal trenches.' },
+      'Archipelagos': { cat: 'aquatic', desc: 'Volcanic island chains and pelagic atolls suited for maritime rigs and coastal habs.' },
+      'Swamplands': { cat: 'aquatic', desc: 'Waterlogged lowlands choked with dense native flora and stagnant channels.' },
+      'Murky Bogs': { cat: 'aquatic', desc: 'Peat-heavy marshes with poor footing, heavy mist, and biological hazards.' },
+      // Aquatic (Green BIO 0-3)
+      'Sterile Seas': { cat: 'aquatic', desc: 'Lifeless open water or mineral seas swept by unimpeded storms.' },
+      'Brine Flats': { cat: 'aquatic', desc: 'Shallow, hyper-saline inland seas and crusty evaporative basins.' },
+      'Salt Basins': { cat: 'aquatic', desc: 'Crystallized salt flats alternating with seasonal hypersaline runoff.' },
+      'Subsurface Aquifers': { cat: 'aquatic', desc: 'Deep karst reservoirs and canyon aquifers tapped by bore-mining rigs.' },
+      // Aquatic (Blue / White)
+      'Icy Wastes': { cat: 'cryo', desc: 'Frozen planetary crust and nitrogen-water snowfields with extreme thermal loss.' },
+      'Glacial Plains': { cat: 'cryo', desc: 'Active, shifting ice sheets fractured by tidal crevasses and cryo-ridges.' },
+      'Sub-Glacial Oceans': { cat: 'cryo', desc: 'Tidally heated liquid oceans sealed beneath kilometers of surface ice.' },
+      'Cryo-Slurry Seas': { cat: 'cryo', desc: 'Dense liquid ammonia, methane, or heavy brine slush corrosive to standard hulls.' },
+      // Aquatic (Red)
+      'Acid/Brine Basins': { cat: 'hazard', desc: 'Superheated chemical pools and corrosive mineral pans requiring sealed armor.' },
+      'Thermal Geyser Fields': { cat: 'hazard', desc: 'Pressurized geothermal vents blasting scalding vapor across baked basins.' },
+      // Land (Abiotic BIO 0-1)
+      'Barren': { cat: 'land', desc: 'Lifeless expanse of cratered rock, regolith dust, or vacuum-baked stone.' },
+      'Rocky Plains': { cat: 'land', desc: 'Wind-scoured stony flats with wide temperature swings and sparse cover.' },
+      'Arid Deserts': { cat: 'land', desc: 'Vast dry dunes and dust-storm corridors requiring closed-loop water rations.' },
+      'Mountain Ranges': { cat: 'land', desc: 'Towering tectonic ridges and high-altitude crags rich in exposed ore veins.' },
+      'Tectonic Rift Zones': { cat: 'land', desc: 'Unstable fault valleys with frequent quakes and deep crustal fissures.' },
+      'Crystalline Formations': { cat: 'land', desc: 'Sharp mineral growths and silicate spires interfering with surface LIDAR.' },
+      'Subterranean Networks': { cat: 'land', desc: 'Extensive lava tubes and cave systems offering natural radiation shelter.' },
+      'Deep Caverns': { cat: 'land', desc: 'Pitch-black underground vaults insulated from surface storms and flares.' },
+      'Volcanic Peaks': { cat: 'hazard', desc: 'Active calderas and ash-choked slopes rich in geothermal power and heavy metals.' },
+      'Lava Plains': { cat: 'hazard', desc: 'Molten basalt floods and unstable crusts driven by extreme stellar tides.' },
+      'Magma Flares': { cat: 'hazard', desc: 'Hyper-tectonic vents and eruptive fissures demanding heavy thermal shielding.' },
+      // Land (Microbial / Scrub BIO 2-4)
+      'Fungal Forests': { cat: 'bio', desc: 'Dense stands of towering non-vascular spore stalks and subterranean mycelia.' },
+      'Geo-Spire Fields': { cat: 'bio', desc: 'Mineral chimneys encrusted with chemosynthetic mats and hardy extremophiles.' },
+      'Spore-Scrub Plains': { cat: 'bio', desc: 'Hardy lichen barrens and low fungal scrub; Decon 8+ advised on airlock cycle.' },
+      // Land (Diversified BIO 5-7)
+      'Temperate Forests': { cat: 'bio', desc: 'Balanced alien woodlands and canopy valleys supporting multi-tiered fauna.' },
+      'Lush Jungles': { cat: 'bio', desc: 'Hot, humid, overgrown canopies with dense biodiversity and active storms.' },
+      'Steppe Plains': { cat: 'bio', desc: 'Broad windswept grasslands and shrub plateaus ideal for frontier domes.' },
+      // Land (Prolific / Hazard BIO 8-12)
+      'Bio-Luminescent Jungles': { cat: 'hazard', desc: 'Glowing, hyper-dense native ecosystems with aggressive spores and megafauna.' },
+      'Witherwild Corrupted Zones': { cat: 'hazard', desc: 'Unchecked, warped bio-overgrowth; hostile flora and strict Axis A quarantine.' },
+      // Far Shroud Regional Overlay
+      'Industrial Ruins / Slag Plains': { cat: 'ruins', desc: 'Decayed Beta/Gamma Lost Colony foundries, toxic runoff, and buried salvage.' }
+    };
+
+    function getWorldSizeClass(lit) {
+      if (lit <= 1) return 'Tiny';
+      if (lit <= 3) return 'Small';
+      if (lit <= 7) return 'Medium';
+      if (lit <= 10) return 'Large';
+      return 'Super';
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function makeSeededRng(seedStr) {
+      let a = hashString(seedStr) || 1;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getEcologicalMedium(spheres, zoneKey) {
+      if (!spheres) return 'Surface';
+      const { ATM, HYD, MAG } = spheres;
+      if (HYD >= 8) return (zoneKey === 'blue' || zoneKey === 'white') ? 'Sub-Glacial / Cryo' : 'Pelagic / Aquatic';
+      if (ATM <= 1 || MAG <= 2) return 'Subsurface / Cavern';
+      if (ATM >= 9) return 'Dense Atmospheric';
+      return 'Surface / Territorial';
+    }
+
+    function getHazardFlags(spheres) {
+      if (!spheres) return [];
+      const flags = [];
+      if (spheres.LIT >= 11) flags.push({ label: 'EXTREME-G', tone: 'red' });
+      else if (spheres.LIT >= 9) flags.push({ label: 'HIGH-G', tone: 'amber' });
+      else if (spheres.LIT <= 2) flags.push({ label: 'MICRO-G', tone: 'amber' });
+
+      if (spheres.MAG <= 2) flags.push({ label: 'RAD HAZARD', tone: 'red' });
+      else if (spheres.MAG >= 10) flags.push({ label: 'MAG BELTS', tone: 'amber' });
+
+      if (spheres.ATM <= 1) flags.push({ label: 'VACUUM SUIT', tone: 'red' });
+      else if (spheres.ATM <= 3) flags.push({ label: 'SEALED SUIT', tone: 'red' });
+      else if (spheres.ATM <= 5) flags.push({ label: 'FILTER MASK', tone: 'amber' });
+      else if (spheres.ATM >= 11) flags.push({ label: 'CORROSIVE ATM', tone: 'red' });
+      else if (spheres.ATM >= 9) flags.push({ label: 'DENSE ATM', tone: 'amber' });
+
+      if (spheres.HYD <= 1) flags.push({ label: 'BONE-DRY', tone: 'amber' });
+      if (spheres.BIO >= 11) flags.push({ label: 'APEX BIOME', tone: 'red' });
+      else if (spheres.BIO >= 8) flags.push({ label: 'QUARANTINE', tone: 'amber' });
+      else if (spheres.BIO >= 2 && spheres.BIO <= 4) flags.push({ label: 'DECON 8+', tone: 'amber' });
+      return flags;
+    }
+
+    function getSphereBadgeClass(key, val) {
+      if (key === 'LIT') {
+        if (val <= 2 || val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
+        if (val <= 5 || val >= 9) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
+        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      }
+      if (key === 'MAG') {
+        if (val <= 2) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
+        if (val <= 5 || val >= 10) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
+        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      }
+      if (key === 'ATM') {
+        if (val <= 3 || val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
+        if (val <= 5 || val >= 9) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
+        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      }
+      if (key === 'HYD') {
+        if (val <= 1) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
+        if (val <= 3 || val >= 10) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
+        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      }
+      if (key === 'BIO') {
+        if (val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
+        if (val >= 8 || (val >= 2 && val <= 4)) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
+        if (val <= 1) return 'border-slate-600 text-slate-300 bg-void';
+        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      }
+      return 'border-hair text-white bg-void';
+    }
+
+    function rollBiomesForWorld(spheres, zoneKey, sysGroup, rngFn) {
+      const rng = rngFn || Math.random;
+      const lit = Math.max(0, Math.min(12, spheres.LIT ?? 4));
+      const hyd = Math.max(0, Math.min(12, spheres.HYD ?? 0));
+      const bio = Math.max(0, Math.min(12, spheres.BIO ?? 0));
+
+      const totalSlots = Math.max(1, lit);
+      const sizeClass = getWorldSizeClass(lit);
+
+      // Hydrosphere determines how many of the LIT biome slots are aquatic
+      let aquaticCount = 0;
+      if (hyd === 0) aquaticCount = 0;
+      else if (hyd >= 10) aquaticCount = totalSlots;
+      else aquaticCount = Math.min(totalSlots, Math.round((totalSlots * hyd) / 11));
+      const landCount = Math.max(0, totalSlots - aquaticCount);
+
+      // Build Aquatic Pool
+      let aquaticPool = [];
+      if (zoneKey === 'red') {
+        aquaticPool = ['Acid/Brine Basins', 'Thermal Geyser Fields'];
+      } else if (zoneKey === 'blue' || zoneKey === 'white') {
+        aquaticPool = ['Icy Wastes', 'Glacial Plains', 'Sub-Glacial Oceans', 'Cryo-Slurry Seas'];
+      } else if (bio >= 4) {
+        aquaticPool = ['Vast Oceans', 'Deep Seas', 'Archipelagos', 'Swamplands', 'Murky Bogs'];
+      } else {
+        aquaticPool = ['Sterile Seas', 'Brine Flats', 'Salt Basins', 'Subsurface Aquifers'];
+      }
+
+      // Build Land Pool
+      let landPool = [
+        'Barren', 'Rocky Plains', 'Arid Deserts', 'Mountain Ranges',
+        'Tectonic Rift Zones', 'Crystalline Formations', 'Subterranean Networks',
+        'Deep Caverns', 'Volcanic Peaks'
+      ];
+      if (zoneKey === 'red') {
+        landPool.push('Lava Plains', 'Magma Flares', 'Lava Plains');
+      } else if (zoneKey === 'blue' || zoneKey === 'white') {
+        landPool = ['Icy Wastes', 'Glacial Plains', 'Barren', 'Rocky Plains', 'Mountain Ranges', 'Subterranean Networks', 'Crystalline Formations'];
+      }
+
+      if (bio >= 2) {
+        landPool.push('Fungal Forests', 'Geo-Spire Fields', 'Spore-Scrub Plains');
+      }
+      if (bio >= 5) {
+        landPool.push('Temperate Forests', 'Lush Jungles', 'Steppe Plains', 'Temperate Forests');
+      }
+      if (bio >= 8) {
+        landPool.push('Bio-Luminescent Jungles', 'Witherwild Corrupted Zones', 'Bio-Luminescent Jungles');
+      }
+
+      const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+      const list = [];
+
+      for (let i = 0; i < aquaticCount; i++) {
+        list.push(pick(aquaticPool));
+      }
+      for (let i = 0; i < landCount; i++) {
+        if (sysGroup === 'FS' && i === landCount - 1 && rng() < 0.22) {
+          list.push('Industrial Ruins / Slag Plains');
+        } else {
+          list.push(pick(landPool));
+        }
+      }
+
+      return {
+        sizeClass,
+        totalSlots,
+        aquaticCount,
+        landCount,
+        medium: getEcologicalMedium(spheres, zoneKey),
+        list
+      };
+    }
+
+    function getWorldBiomeKey(sysId, zoneKey, bodyName) {
+      return `${sysId}::${zoneKey}::${bodyName}`;
+    }
+
+    function getWorldBiomes(sys, zoneKey, body) {
+      if (!body || !body.spheres) return null;
+      const key = getWorldBiomeKey(sys.id, zoneKey, body.name);
+      if (campaignData.biomes && campaignData.biomes[key]) {
+        return campaignData.biomes[key];
+      }
+      if (body.biomeProfile && Array.isArray(body.biomeProfile.list)) {
+        return body.biomeProfile;
+      }
+      // Deterministic default derived from system + world name so canon worlds stay stable
+      const rng = makeSeededRng(`${sys.id}:${body.name}:${body.spheres.LIT}-${body.spheres.HYD}-${body.spheres.BIO}`);
+      return rollBiomesForWorld(body.spheres, zoneKey, sys.group, rng);
+    }
+
+    function groupBiomes(list) {
+      const counts = new Map();
+      for (const name of list) counts.set(name, (counts.get(name) || 0) + 1);
+      return Array.from(counts.entries()).map(([name, count]) => ({
+        name,
+        count,
+        meta: BIOME_CATALOG[name] || { cat: 'land', desc: 'Planetary surface region.' }
+      }));
+    }
+
     function generateProceduralSystem(sys) {
       const lit = clamp(roll2d6() - 1);
       const mag = clamp(roll2d6() + (lit >= 7 ? 1 : -1) - 1);
@@ -578,18 +821,32 @@
           sparkAccelerator: false
         },
         hook: hooks[Math.floor(Math.random() * hooks.length)],
-        zones: {
-          red: roll2d6() >= 8 ? [{ name: `${sys.name} I`, type: 'Scorched Rock', landable: true, spheres: { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 }, notes: 'High-flux inner world.' }] : [],
-          green: [{
+        zones: (() => {
+          const redSpheres = { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 };
+          const greenSpheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
+          const redBodies = roll2d6() >= 8 ? [{
+            name: `${sys.name} I`,
+            type: 'Scorched Rock',
+            landable: true,
+            spheres: redSpheres,
+            biomeProfile: rollBiomesForWorld(redSpheres, 'red', sys.group),
+            notes: 'High-flux inner world.'
+          }] : [];
+          const greenBodies = [{
             name: `${sys.name} II`,
             type: 'Terrestrial',
             landable: true,
-            spheres: { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio },
+            spheres: greenSpheres,
+            biomeProfile: rollBiomesForWorld(greenSpheres, 'green', sys.group),
             notes: bio >= 6 ? 'Active native biosphere; quarantine advised.' : atm >= 5 && atm <= 7 ? 'Marginal breathable air; filter masks recommended.' : 'Hostile surface; sealed hard-suit required.'
-          }],
-          blue: [{ name: `${sys.name} III`, type: roll2d6() >= 7 ? 'Gas Giant' : 'Ice Giant (Ringed)', landable: false, notes: 'Primary fuel skimming & Vane Line anchor.' }],
-          white: [{ name: `${sys.name} Fringe`, type: 'Comet Belt', landable: false, notes: 'Outer braking corridor.' }]
-        }
+          }];
+          return {
+            red: redBodies,
+            green: greenBodies,
+            blue: [{ name: `${sys.name} III`, type: roll2d6() >= 7 ? 'Gas Giant' : 'Ice Giant (Ringed)', landable: false, notes: 'Primary fuel skimming & Vane Line anchor.' }],
+            white: [{ name: `${sys.name} Fringe`, type: 'Comet Belt', landable: false, notes: 'Outer braking corridor.' }]
+          };
+        })()
       };
     }
 
@@ -1040,8 +1297,51 @@
       } else if (eff.zones) {
         const renderSpheres = (sp) => sp ? `
           <div class="grid grid-cols-5 gap-1 mt-1.5 font-mono text-[10px] text-center">
-            ${['LIT','MAG','ATM','HYD','BIO'].map(k => `<div class="rounded bg-void border border-hair py-0.5"><span class="text-slate-500 block text-[9px]">${k}</span><strong class="text-white">${sp[k]}</strong></div>`).join('')}
+            ${['LIT','MAG','ATM','HYD','BIO'].map(k => `<div class="rounded border py-0.5 ${getSphereBadgeClass(k, sp[k])}"><span class="opacity-70 block text-[9px]">${k}</span><strong>${sp[k]}</strong></div>`).join('')}
           </div>` : '';
+
+        const renderWorldBiomes = (zoneKey, body) => {
+          if (!body || !body.spheres) return '';
+          const bp = getWorldBiomes(eff, zoneKey, body);
+          if (!bp) return '';
+          const grouped = groupBiomes(bp.list);
+          const flags = getHazardFlags(body.spheres);
+          const chipTone = (cat) => {
+            if (cat === 'aquatic') return 'border-sky-500/45 bg-sky-500/15 text-sky-200';
+            if (cat === 'cryo') return 'border-cyan/40 bg-cyan/10 text-cyan';
+            if (cat === 'bio') return 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200';
+            if (cat === 'hazard') return 'border-rose-500/45 bg-rose-500/12 text-rose-200';
+            if (cat === 'ruins') return 'border-violet-400/50 bg-violet-500/15 text-violet-200';
+            return 'border-slate-600/80 bg-panel/80 text-slate-200';
+          };
+          const flagHtml = flags.length ? `
+            <div class="flex flex-wrap gap-1 mt-1.5 font-mono text-[9px]">
+              ${flags.map(fl => `<span class="px-1.5 py-0.5 rounded border ${fl.tone === 'red' ? 'border-rose-500/50 bg-rose-500/15 text-rose-200' : 'border-amber-400/50 bg-amber-500/15 text-amber-200'}">${fl.label}</span>`).join('')}
+            </div>` : '';
+
+          const safeBodyName = body.name.replace(/"/g, '&quot;');
+          return `
+            ${flagHtml}
+            <div class="mt-2 pt-2 border-t border-hair/60 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[9.5px]">
+                <span class="text-slate-300">
+                  <strong class="text-amber-200">${bp.sizeClass}</strong> &middot; ${bp.totalSlots} ${bp.totalSlots === 1 ? 'Biome' : 'Biomes'}
+                  <span class="text-slate-400">(${bp.aquaticCount} Aq / ${bp.landCount} Land)</span>
+                </span>
+                ${!fowMode ? `<button data-reroll-biome-zone="${zoneKey}" data-reroll-biome-body="${safeBodyName}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px] transition-colors">Re-Roll Biomes</button>` : ''}
+              </div>
+              <div class="font-mono text-[9.5px] text-slate-400">Medium: <span class="text-slate-200">${bp.medium}</span></div>
+              <div class="flex flex-wrap gap-1">
+                ${grouped.map(g => `<span title="${g.meta.desc.replace(/"/g, '&quot;')}" class="px-1.5 py-0.5 rounded border font-mono text-[9.5px] cursor-help ${chipTone(g.meta.cat)}">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}</span>`).join('')}
+              </div>
+              <details class="text-[10px] text-slate-400">
+                <summary class="cursor-pointer font-mono text-[9.5px] text-slate-400 hover:text-cyan select-none">Biome Notes (${grouped.length} unique)</summary>
+                <ul class="mt-1 space-y-1 pl-2 border-l border-hair/80">
+                  ${grouped.map(g => `<li><strong class="text-slate-200">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}:</strong> ${g.meta.desc}</li>`).join('')}
+                </ul>
+              </details>
+            </div>`;
+        };
 
         const zoneBlocks = [
           ['red', 'RED ZONE (High-Flux)', 'border-rose-500/40 text-rose-300'],
@@ -1053,18 +1353,20 @@
           const arr = eff.zones[key] || [];
           if (!arr.length) return '';
           return `
-            <div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2">
+            <div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2.5">
               <div class="font-mono text-[10px] font-bold ${cls.split(' ')[1]}">${label}</div>
               ${arr.map(b => `
                 <div class="text-[11px]">
                   <div class="font-semibold text-white">${b.name} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
                   ${tier >= 2 && b.notes ? `<p class="text-slate-400 mt-0.5">${b.notes}</p>` : ''}
                   ${tier >= 2 ? renderSpheres(b.spheres) : ''}
+                  ${tier >= 2 ? renderWorldBiomes(key, b) : ''}
                   ${(b.moons || []).map(m => `
-                    <div class="mt-1.5 pl-2 border-l border-hair">
-                      <div class="text-slate-200">${m.name} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>
-                      ${tier >= 2 && m.notes ? `<p class="text-slate-400">${m.notes}</p>` : ''}
+                    <div class="mt-2 pl-2.5 border-l border-hair">
+                      <div class="text-slate-200 font-medium">${m.name} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>
+                      ${tier >= 2 && m.notes ? `<p class="text-slate-400 mt-0.5">${m.notes}</p>` : ''}
                       ${tier >= 2 ? renderSpheres(m.spheres) : ''}
+                      ${tier >= 2 ? renderWorldBiomes(key, m) : ''}
                     </div>`).join('')}
                 </div>`).join('')}
             </div>`;
@@ -1157,9 +1459,39 @@
         });
       });
 
+      body.querySelectorAll('.reroll-biome-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const zKey = btn.dataset.rerollBiomeZone;
+          const bName = btn.dataset.rerollBiomeBody;
+          const zoneArr = (eff.zones && eff.zones[zKey]) || [];
+          let targetBody = null;
+          for (const b of zoneArr) {
+            if (b.name === bName) { targetBody = b; break; }
+            if (b.moons) {
+              const foundMoon = b.moons.find(m => m.name === bName);
+              if (foundMoon) { targetBody = foundMoon; break; }
+            }
+          }
+          if (targetBody && targetBody.spheres) {
+            if (!campaignData.biomes) campaignData.biomes = {};
+            const wKey = getWorldBiomeKey(eff.id, zKey, targetBody.name);
+            const rolled = rollBiomesForWorld(targetBody.spheres, zKey, eff.group);
+            campaignData.biomes[wKey] = rolled;
+            targetBody.biomeProfile = rolled;
+            saveCampaign();
+            openDossier('SYSTEM', item);
+          }
+        });
+      });
+
       const genBtn = document.getElementById('btn-gen-sys') || document.getElementById('btn-reroll-sys');
       if (genBtn) {
         genBtn.addEventListener('click', () => {
+          if (campaignData.biomes) {
+            for (const k of Object.keys(campaignData.biomes)) {
+              if (k.startsWith(`${item.id}::`)) delete campaignData.biomes[k];
+            }
+          }
           campaignData.generated[eff.id] = generateProceduralSystem(item);
           if (getExplorationState(item) === 'unexplored') {
             if (!campaignData.states) campaignData.states = {};
@@ -1329,9 +1661,31 @@
 
     // Export / Import .tvg
     document.getElementById('btn-export').addEventListener('click', () => {
+      const enrichedSystems = systems.map(s => {
+        const clone = structuredClone(s);
+        if (clone.zones) {
+          for (const zKey of ['red', 'green', 'blue', 'white']) {
+            for (const b of (clone.zones[zKey] || [])) {
+              if (b.spheres) {
+                const bp = getWorldBiomes(clone, zKey, b);
+                b.biomeProfile = bp;
+                b.biomes = bp.list;
+              }
+              for (const m of (b.moons || [])) {
+                if (m.spheres) {
+                  const bp = getWorldBiomes(clone, zKey, m);
+                  m.biomeProfile = bp;
+                  m.biomes = bp.list;
+                }
+              }
+            }
+          }
+        }
+        return clone;
+      });
       const bundle = {
-        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.3.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
-        systems,
+        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.4.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
+        systems: enrichedSystems,
         campaign: campaignData
       };
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
@@ -1348,7 +1702,7 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (Array.isArray(parsed.systems)) systems = parsed.systems;
-        if (parsed.campaign) { campaignData = { version: 2, generated: {}, notes: {}, states: {}, ...parsed.campaign }; saveCampaign(); }
+        if (parsed.campaign) { campaignData = { version: 2, generated: {}, notes: {}, states: {}, biomes: {}, ...parsed.campaign }; saveCampaign(); }
         buildScene();
       } catch (err) {
         alert('Could not parse .tvg / .json file.');
