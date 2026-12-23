@@ -292,6 +292,7 @@
           <button data-jump-ny="52" class="tl-jump-btn px-1.5 py-0.5 rounded border border-hair bg-void/70 hover:border-cyan text-slate-300">52 Mid-Reach</button>
           <button data-jump-ny="158" class="tl-jump-btn px-1.5 py-0.5 rounded border border-hair bg-void/70 hover:border-cyan text-slate-300">158 Quzah</button>
           <button id="btn-jump-live" class="px-1.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300">Live</button>
+          <button id="btn-next-polity" class="px-1.5 py-0.5 rounded border border-cyan/50 bg-cyan/15 hover:bg-cyan/30 text-sky-200 font-bold" title="Jump to earliest polity in chronological turn queue">Next Turn</button>
         </div>
 
         <div id="pre-arrival-controls" class="flex items-center gap-1">
@@ -637,7 +638,8 @@
     let fowMode = null;
 
     // Active Smena session state (in-memory per turn)
-    let activeSmena = null; // { systemId, advisoryDM, attempted: Set, chainDMs: {}, log: [], finished: false }
+    let activeSmena = null; // { systemId, advisoryDM, attempted: Set, chainDMs: {}, log: [], finished: false, lastGen: null }
+    let smenaClockMode = 'generational'; // 'generational' (6d6/8d6 NY) | 'annual' (1/1d3 NY)
 
     // Timeline & Pre-Arrival Expansion Pack state
     let timelineMode = false;
@@ -742,6 +744,124 @@
         opposition: sorted.filter((x, idx) => idx > 0 && x.pts >= 2),
         sorted
       };
+    }
+
+    function getEarliestPolity() {
+      const list = Object.values(state.polities);
+      if (!list.length) return null;
+      return list.reduce((min, p) => (p.ny < min.ny ? p : min), list[0]);
+    }
+
+    function updateNextTurnButton() {
+      const btn = document.getElementById('btn-next-polity');
+      if (!btn) return;
+      const earliest = getEarliestPolity();
+      if (!earliest || fowMode) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.textContent = `Next: ${earliest.systemId} (${earliest.ny} NY)`;
+      btn.dataset.polSysId = earliest.systemId;
+    }
+
+    function hasHarshEnvironment(eff) {
+      if (!eff || !eff.zones) return false;
+      const bodies = [...(eff.zones.green || []), ...(eff.zones.red || [])];
+      return bodies.some(b => b.spheres && (b.spheres.ATM <= 3 || b.spheres.MAG <= 2));
+    }
+
+    function computeSmenaAdvance(pol, eff, isMishap) {
+      const prevNY = pol.ny;
+      if (smenaClockMode === 'annual') {
+        const rawDice = isMishap ? (Math.floor(Math.random() * 3) + 1) : 1;
+        const diceExpr = isMishap ? '1d3' : '1';
+        const finalNY = rawDice;
+        return {
+          mode: 'annual',
+          rawDice,
+          diceExpr,
+          modTotal: 0,
+          modNotes: [],
+          finalNY,
+          prevNY,
+          nextNY: prevNY + finalNY
+        };
+      }
+
+      // Generational Mode: 6d6 NY (Banked) vs 8d6 NY (Failed/Mishap) + ARK/Frontier modifiers (min 6 NY)
+      const diceCount = isMishap ? 8 : 6;
+      const rawDice = rollNd6(diceCount);
+      const diceExpr = `${diceCount}d6`;
+      const ark = computeArkFromFactions(pol.factions);
+      let modTotal = 0;
+      const modNotes = [];
+
+      if (ark.sums.R >= 3) {
+        modTotal -= 2;
+        modNotes.push('Axis R -2');
+      }
+      if (ark.sums.K >= 3 || (pol.scope && pol.scope.S >= 11)) {
+        modTotal += 4;
+        modNotes.push('Axis K/Longevity +4');
+      }
+      if (pol.stb <= 4 || hasHarshEnvironment(eff)) {
+        modTotal -= 3;
+        modNotes.push('Harsh Frontier -3');
+      }
+
+      const finalNY = Math.max(6, rawDice + modTotal);
+      return {
+        mode: 'generational',
+        rawDice,
+        diceExpr,
+        modTotal,
+        modNotes,
+        finalNY,
+        prevNY,
+        nextNY: prevNY + finalNY
+      };
+    }
+
+    function applyEndOfSmenaDiplomacy(pol) {
+      const notes = [];
+      const myId = pol.systemId;
+      for (const [k, rating] of Object.entries(state.relations)) {
+        const parts = k.split('::');
+        if (!parts.includes(myId)) continue;
+        const otherId = parts[0] === myId ? parts[1] : parts[0];
+        const other = state.polities[otherId];
+        if (!other) continue;
+        if (rating === -3) {
+          pol.mcr = Math.max(0, pol.mcr - 2);
+          pol.fuel = Math.max(0, pol.fuel - 1);
+          notes.push(`War Norma vs ${other.name} (-2 MCr, -1 Fuel)`);
+        } else if (rating === 3) {
+          const otherTop = computeArkFromFactions(other.factions).sorted[0];
+          const mySorted = computeArkFromFactions(pol.factions).sorted;
+          const donor = mySorted.find(x => x.id !== otherTop.id && x.pts > 0);
+          if (otherTop && donor && (pol.factions[otherTop.id] || 0) < 10) {
+            pol.factions[donor.id] -= 1;
+            pol.factions[otherTop.id] = (pol.factions[otherTop.id] || 0) + 1;
+            notes.push(`Soyuz drift toward ${otherTop.short} (+1 pt)`);
+          }
+        }
+      }
+      return notes;
+    }
+
+    function jumpTimelineToNY(targetNY) {
+      const yr = Math.round(targetNY);
+      timelineMode = true;
+      isPlaying = false;
+      const playBtn = document.getElementById('btn-tl-play');
+      if (playBtn) playBtn.innerHTML = '&#9654;';
+      if (yr > maxTimelineNY) {
+        maxTimelineNY = Math.ceil((yr + 25) / 10) * 10;
+      }
+      currentNY = yr;
+      syncTimelineBounds();
+      applyTimelineFrame();
     }
 
     function getPolityTier(p) {
@@ -1453,7 +1573,7 @@
       const ark = computeArkFromFactions(pol.factions);
       const tierInfo = getPolityTier(pol);
       if (!activeSmena || activeSmena.systemId !== item.id) {
-        activeSmena = { systemId: item.id, advisoryDM: null, attempted: new Set(), chainDMs: {}, log: [], finished: false };
+        activeSmena = { systemId: item.id, advisoryDM: null, attempted: new Set(), chainDMs: {}, log: [], finished: false, lastGen: null };
       }
 
       const factionTotal = Object.values(pol.factions).reduce((a, b) => a + b, 0);
@@ -1482,11 +1602,17 @@
 
         <!-- Press-Your-Luck Smena Turn Engine -->
         <div class="rounded-lg border border-cyan/40 bg-void/65 p-2.5 space-y-2">
-          <div class="flex items-center justify-between font-mono text-[10px]">
-            <span class="font-bold text-cyan uppercase">// SMENA TURN ENGINE (2d6 vs 8+)</span>
-            <button id="btn-ss-advise" class="px-2 py-0.5 rounded border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 ${activeSmena.advisoryDM !== null ? 'opacity-50' : ''}">
-              ${activeSmena.advisoryDM !== null ? `SS Aid: +${activeSmena.advisoryDM}` : 'Rule One SS Aid'}
-            </button>
+          <div class="flex items-center justify-between gap-1 font-mono text-[10px]">
+            <span class="font-bold text-cyan uppercase">// SMENA ENGINE (2d6 vs 8+)</span>
+            <div class="flex items-center gap-1">
+              <select id="sel-smena-clock" class="bg-panel border border-hair rounded px-1.5 py-0.5 text-[9.5px] text-amber-200" title="Smena Clock Scale">
+                <option value="generational" ${smenaClockMode === 'generational' ? 'selected' : ''}>Gen (6d6/8d6)</option>
+                <option value="annual" ${smenaClockMode === 'annual' ? 'selected' : ''}>Annual (1/1d3)</option>
+              </select>
+              <button id="btn-ss-advise" class="px-2 py-0.5 rounded border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 ${activeSmena.advisoryDM !== null ? 'opacity-50' : ''}">
+                ${activeSmena.advisoryDM !== null ? `SS +${activeSmena.advisoryDM}` : 'SS Aid'}
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-1 font-mono text-[10px]">
             ${COLONY_SKILLS.map(sk => {
@@ -1497,10 +1623,18 @@
               </button>`;
             }).join('')}
           </div>
+          ${activeSmena.lastGen ? `
+            <div class="rounded bg-gold/10 border border-gold/50 px-2.5 py-1.5 font-mono text-[10px] text-amber-100 space-y-0.5">
+              <div class="flex justify-between font-bold">
+                <span>GENERATION LENGTH: +${activeSmena.lastGen.finalNY} NY</span>
+                <span class="text-cyan">${activeSmena.lastGen.prevNY} &rarr; ${activeSmena.lastGen.nextNY} NY</span>
+              </div>
+              <div class="text-[9px] text-slate-300">Roll ${activeSmena.lastGen.diceExpr} = ${activeSmena.lastGen.rawDice}${activeSmena.lastGen.modNotes.length ? ` &middot; Mods: ${activeSmena.lastGen.modNotes.join(', ')}` : ''} &middot; Timeline synced</div>
+            </div>` : ''}
           ${activeSmena.log.length ? `<div class="max-h-24 overflow-y-auto rounded bg-void p-2 border border-hair/70 font-mono text-[9.5px] space-y-0.5">${activeSmena.log.map(l => `<div>${l}</div>`).join('')}</div>` : ''}
           <div class="flex gap-1.5 font-mono text-[10px]">
-            <button id="btn-bank-smena" ${activeSmena.attempted.size === 0 || activeSmena.finished ? 'disabled' : ''} class="flex-1 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/60 hover:bg-emerald-500/30 text-emerald-200 font-bold disabled:opacity-40">Bank Wins (+6d6 NY)</button>
-            ${activeSmena.finished ? `<button id="btn-next-smena" class="flex-1 py-1.5 rounded bg-gold text-void font-bold">Start Next Smena</button>` : ''}
+            <button id="btn-bank-smena" ${activeSmena.attempted.size === 0 || activeSmena.finished ? 'disabled' : ''} class="flex-1 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/60 hover:bg-emerald-500/30 text-emerald-200 font-bold disabled:opacity-40">Bank Wins (+${smenaClockMode === 'annual' ? '1' : '6d6'} NY)</button>
+            ${activeSmena.finished ? `<button id="btn-next-smena" class="flex-1 py-1.5 rounded bg-gold text-void font-bold">Next Smena</button>` : ''}
           </div>
         </div>
 
@@ -1549,6 +1683,12 @@
           ` : '<div class="text-slate-500">No reachable neighbors within 5.00 ly.</div>'}
         </div>
       `;
+
+      // Wire Smena Clock Selector
+      document.getElementById('sel-smena-clock')?.addEventListener('change', e => {
+        smenaClockMode = e.target.value;
+        renderNationTab(item, eff, body);
+      });
 
       // Wire SS Advisory
       document.getElementById('btn-ss-advise')?.addEventListener('click', () => {
@@ -1600,9 +1740,9 @@
           activeSmena.log.push(`<span class="text-emerald-300">✓ ${sk.name} (${roll} vs 8+): Success! (${sk.chain})</span>`);
           saveUnifiedState();
         } else {
-          // Forced Stop & Mishap (+8d6 NY)
-          const dt = rollNd6(8);
-          pol.ny += dt;
+          // Forced Stop & Mishap -> Calculate Generation Length & Jump Timeline
+          const gen = computeSmenaAdvance(pol, eff, true);
+          pol.ny = gen.nextNY;
           pol.stb = Math.max(1, pol.stb - 1);
           pol.mcr = Math.max(0, pol.mcr - 2);
           if (skId === 'trade' && ark.majority && ark.opposition.length) {
@@ -1610,25 +1750,33 @@
             pol.factions[ark.majority.id] = Math.max(0, pol.factions[ark.majority.id] - 1);
             pol.factions[opp.id] = Math.min(10, (pol.factions[opp.id] || 0) + 1);
           }
+          const dipNotes = applyEndOfSmenaDiplomacy(pol);
           activeSmena.finished = true;
-          activeSmena.log.push(`<span class="text-rose-400">✕ ${sk.name} (${roll} vs 8+): MISHAP — ${sk.mishap}. Forced Stop (+${dt} NY → ${pol.ny} NY).</span>`);
-          addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Smena Mishap (${sk.name})` });
+          activeSmena.lastGen = gen;
+          activeSmena.log.push(`<span class="text-rose-400">✕ ${sk.name} (${roll} vs 8+): MISHAP — ${sk.mishap}. Gen +${gen.finalNY} NY → ${pol.ny} NY.</span>`);
+          dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
+          addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Mishap (${sk.name} · +${gen.finalNY} NY)` });
+          jumpTimelineToNY(pol.ny);
+          return;
         }
         renderNationTab(item, eff, body);
       }));
 
-      // Bank Wins (+6d6 NY)
+      // Bank Wins -> Calculate Generation Length & Jump Timeline
       document.getElementById('btn-bank-smena')?.addEventListener('click', () => {
-        const dt = rollNd6(6);
-        pol.ny += dt;
+        const gen = computeSmenaAdvance(pol, eff, false);
+        pol.ny = gen.nextNY;
+        const dipNotes = applyEndOfSmenaDiplomacy(pol);
         activeSmena.finished = true;
-        activeSmena.log.push(`<span class="text-gold">★ Smena Banked cleanly (+${dt} NY → ${pol.ny} NY).</span>`);
-        addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Completes Smena (${pol.ny} NY · POP ${pol.pop})` });
-        renderNationTab(item, eff, body);
+        activeSmena.lastGen = gen;
+        activeSmena.log.push(`<span class="text-gold">★ Smena Banked cleanly (+${gen.finalNY} NY → ${pol.ny} NY).</span>`);
+        dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
+        addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Completes Smena (+${gen.finalNY} NY · POP ${pol.pop})` });
+        jumpTimelineToNY(pol.ny);
       });
 
       document.getElementById('btn-next-smena')?.addEventListener('click', () => {
-        activeSmena = { systemId: item.id, advisoryDM: null, attempted: new Set(), chainDMs: {}, log: [], finished: false };
+        activeSmena = { systemId: item.id, advisoryDM: null, attempted: new Set(), chainDMs: {}, log: [], finished: false, lastGen: null };
         renderNationTab(item, eff, body);
       });
 
@@ -1883,6 +2031,7 @@
         if (last) { ticker.textContent = `[${last.ny} NY] ${last.title}`; ticker.dataset.sysId = last.systemId || ''; ticker.classList.remove('hidden'); }
         else ticker.classList.add('hidden');
       }
+      updateNextTurnButton();
       if (selectedId) { const sys = systems.find(s => s.id === selectedId); if (sys) openSystemWindow('SYSTEM', sys); }
     }
 
@@ -2004,6 +2153,13 @@
     document.getElementById('timeline-slider').addEventListener('input', e => { timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; currentNY = Number(e.target.value); applyTimelineFrame(); });
     document.querySelectorAll('.tl-jump-btn').forEach(b => b.addEventListener('click', () => { timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; currentNY = Number(b.dataset.jumpNy); applyTimelineFrame(); }));
     document.getElementById('btn-jump-live').addEventListener('click', () => { timelineMode = false; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; applyTimelineFrame(); });
+    document.getElementById('btn-next-polity').addEventListener('click', () => {
+      const earliest = getEarliestPolity();
+      if (!earliest) return;
+      activeTab = 'nation';
+      jumpTimelineToNY(earliest.ny);
+      focusById(earliest.systemId);
+    });
     document.getElementById('tl-ticker-btn').addEventListener('click', e => { if (e.currentTarget.dataset.sysId) focusById(e.currentTarget.dataset.sysId); });
 
     // Pre-Arrival Expansion Pack Loader
@@ -2042,7 +2198,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.0.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.1.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
