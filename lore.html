@@ -186,7 +186,7 @@
     <aside class="lg:col-span-4 lg:sticky lg:top-20 rounded-xl border border-hair bg-panel/95 p-4 space-y-4">
       <div class="flex items-center justify-between border-b border-hair pb-2.5">
         <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// LORE REPOSITORY</span>
-        <span id="entry-count-pill" class="font-mono text-[9.5px] text-slate-400">7 Entries</span>
+        <span id="entry-count-pill" class="font-mono text-[9.5px] text-slate-400">10 Entries</span>
       </div>
 
       <!-- Instant Search -->
@@ -250,7 +250,7 @@
           <button type="button" id="btn-prev-art" class="px-3.5 py-2 rounded-lg border border-hair bg-inset text-slate-300 hover:border-cyan hover:text-white disabled:opacity-35 transition-colors">
             &larr; Previous
           </button>
-          <span id="art-pager-pos" class="text-[10.5px] text-slate-500">1 / 7</span>
+          <span id="art-pager-pos" class="text-[10.5px] text-slate-500">1 / 10</span>
           <button type="button" id="btn-next-art" class="px-3.5 py-2 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 hover:bg-cyan/25 hover:text-white disabled:opacity-35 transition-colors">
             Next &rarr;
           </button>
@@ -331,7 +331,8 @@
 
       // =======================================================================
       // 1. PLAYER-FACING CANON LORE ARCHIVE (FREE CONTENT ONLY — ZERO GM SPOILERS)
-      //    Supports BOTH Markdown (.md) and Structured Data (.tvg / .json) modules!
+      //    Entries 01–10: Unified Codex including Sons of Thomas, The Seamless,
+      //    and The Mythans & Exorcist Branch.
       //    Optional GM/expansion packs can be imported locally via Import .md / .tvg.
       // =======================================================================
       const LOCAL_LORE_KEY = "asterism_rhapsody_lore_v1";
@@ -380,35 +381,36 @@ Expansion did not radiate evenly in all directions. Because sub-light vessels ar
           format: "md",
           file: "02-ark-ideological-axes.md",
           title: "The ARK-Alpha Ideological Axes & Biometric Stamp",
-          summary: "How humanity fractured along Techno-Synthetic, Biological, and Anthropic Orthodox fault lines.",
-          tags: ["ARK Index", "Axis I", "Axis II", "Axis III", "Factions"],
+          summary: "How humanity fractured along Anthropic (A), Recombinant (R), and Kybernetic (K) fault lines.",
+          tags: ["ARK Index", "Axis A", "Axis R", "Axis K", "Factions"],
           content: `
 ## The Three Ideological Fault Lines
-Ever since the ideological schisms aboard **ARK-Alpha**, every Spire Directorate, Logistics Clan, and frontier guild has defined itself along three competing philosophies of human survival in the dark:
+Ever since the ideological schisms aboard **ARK-Alpha**, every Spire Directorate, Logistics Clan, and frontier guild has defined itself along three competing philosophies of human survival in the dark—codified by the Astrographic Survey Corps as the **ARK Axes** (**A**nthropic, **R**ecombinant, **K**ybernetic):
 
-### Axis I — Techno-Synthetic (K-Dominant)
-- **Major Factions:** *The Reforged, Substrate Cult, Solar Corona.*
-- **Worldview:** Flesh is fragile; hardware endures. Axis I polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
+### Axis A — Anthropic Orthodoxy
+- **Major Factions:** *The Unbroken (Step 1), The Promethean Heirs (Step 2), The Cradle-Bound (Step 3).*
+- **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis A dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
+- **Political Friction:** Axis A elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
+
+### Axis R — Recombinant / Biological
+- **Major Factions:** *The Reclaimers (Step 1), The Grafters (Step 2), The Gene-Weavers (Step 3).*
+- **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis R guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
+- **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis R indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
+
+### Axis K — Kybernetic / Techno-Synthetic
+- **Major Factions:** *The Reforged (Step 1), The Solar Corona (Step 2), The Substrate Cult (Step 3).*
+- **Worldview:** Flesh is fragile; hardware endures. Axis K polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
 - **Political Friction:** *Solar Corona* cartels dominate Red Zone **Antimatter Spark Cell** accelerators. Hardline rivals whisper that the *Substrate Cult* constantly flirts with breaking **Rule One**.
 
-### Axis II — Biological / Recombinant (R-Dominant)
-- **Major Factions:** *Gene-Weavers, Grafters, Reclaimers.*
-- **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis II guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
-- **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis II indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
-
-### Axis III — Anthropic Orthodoxy (A-Dominant)
-- **Major Factions:** *The Unbroken, Cradle-Bound, Promethean Heirs.*
-- **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis III dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
-- **Political Friction:** Axis III elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
-
 ## The 0–3 ARK Index (ASC Port Stamp)
-Every spacer passing a Vane Line customs buoy carries an **Astrographic Survey Corps (ASC)** biometric stamp formatted as **A.x / R.x / K.x**:
+Every spacer passing a Vane Line customs buoy carries an **Astrographic Survey Corps (ASC)** biometric stamp formatted as **A.x / R.x / K.x** *(with an unwritten **-1** intelligence flag whispered for active Thomasite iconoclasts—see Entry 08)*:
 | Level | A (Anthropic) | R (Recombinant) | K (Kybernetic) |
 | :---: | :--- | :--- | :--- |
+| **-1** | *Unwritten Iconoclast (Sons of Thomas)* | *Unwritten Iconoclast (Sons of Thomas)* | *Unwritten Iconoclast (Sons of Thomas)* |
 | **0** | Detached from Old Sol norms | Pure unmodified baseline genome | Unwired; zero permanent implants |
-| **1** | Pragmatic Baseline (*Unbroken* floor) | Therapeutic tweaks / Colonist Adaptation | Tool-interface jacks or prosthetics |
-| **2** | Doctrinal Steward (*Promethean Heirs*) | Engineered Clade (*Void Marine* tier) | Deep integration / subdermal rigs |
-| **3** | Orthodox Zealot / *Cradle-Bound* | Divergent Phenotype (*Voidborn*) | Post-Organic (Rule One border) |
+| **1** | Pragmatic Baseline (*Unbroken*) | Pragmatic Salvage/Adapt (*Reclaimers*) | Industrial Prosthetics (*Reforged*) |
+| **2** | Doctrinal Steward (*Promethean Heirs*) | Restorative Bioprinting (*Grafters*) | Reactor Devotion (*Solar Corona*) |
+| **3** | Orthodox Priesthood (*Cradle-Bound*) | Divergent Germline (*Gene-Weavers*) | Post-Organic (*Substrate Cult*) |
 `
         },
         {
@@ -428,22 +430,22 @@ Humanity's adaptation to gravity wells, combat burns, and multi-year microgravit
 Raised beneath clean filtered skies on the 9 Golden Path Spire Worlds or inside luxury 1G rotating habitats. Spireborn enjoy legal clout, corporate patronage, and pristine medical clearances, but their sheltered physiology struggles with frontier toxins, thin atmospheres, and rugged salvage work.
 
 ### 2. Colonists (Down-Well Frontier Upbringing)
-Born on Periphery colonies, Blue Zone moons, or harsh waystations. Colonists carry the physical imprint of their homeworld's **5-'Sphere Cascade**—from stocky High-G musculature (*LIT 9+*) and lanky Low-G reflexes (*LIT 0–5*) to Axis II radioprotective marrow (*MAG 0–2*) and blight-tolerant immune systems (*BIO 8+*).
+Born on Periphery colonies, Blue Zone moons, or harsh waystations. Colonists carry the physical imprint of their homeworld's **5-'Sphere Cascade**—from stocky High-G musculature (*LIT 9+*) and lanky Low-G reflexes (*LIT 0–5*) to Axis R radioprotective marrow (*MAG 0–2*) and blight-tolerant immune systems (*BIO 8+*).
 
 ### 3. Void Marines (High-G Combat Clade)
 Centrifuge-conditioned and germline-reinforced for **3G–6G** escort intercepts and boarding actions. Dense bone architecture and reinforced vascular valves let them shrug off G-Stress alongside manual **Vascular Juice** injectors—though extended zero-G cruises without a spin-hab inflict painful fluid-shift migraines.
 
 ### 4. Voidborn (Hydrostatic Microgravity Clade)
-The radical masterpiece of Axis II void engineering. Rather than internal calcium bones that demineralize in freefall, **Voidborn** possess a **tessellated biomineralized carapace** (overlapping keratin-apatite plates that grow at skull-like sutures) paired with a **thoracic hydraulic pump**.
+The radical masterpiece of Axis R void engineering. Rather than internal calcium bones that demineralize in freefall, **Voidborn** possess a **tessellated biomineralized carapace** (overlapping keratin-apatite plates that grow at skull-like sutures) paired with a **thoracic hydraulic pump**.
 - **Zero-G Mastery:** Voidborn can hydraulically lock their limbs into rigid scaffolding in freefall and survive brief unmasked vacuum exposure with only an oxygen supply.
 - **The Square-Cube Catch:** Under gravity above 2G, internal hydraulic pressure spikes dangerously at the knee and ankle membranes ("blowing a seal"). During combat burns above 2G, a Voidborn **must** submerge inside a **Hydrostatic Gel-Pod** to equalize external pressure.
 
 ---
 
 ## The Nephilim (Deep-Void Remnants — NPC Only)
-Whispered about by *White Zone* salvage-runners as *"Glass-bones"* or *"Pale-swimmers,"* the **Nephilim** are an extreme, un-engineered drift lineage descended from lost pre-Golden Path generation hulks.
+Whispered about by *White Zone* salvage-runners as *"Glass-bones"* or *"Pale-swimmers,"* the **Nephilim** are the fragile, zero-G-locked descendants of *ARK-Alpha*'s original generational watch-crew.
 - **Zero-G Predators:** Elongated, prehensile limbs and fused flipper-toes let them swim silently through dark zero-G corridors at terrifying speed.
-- **The 0.01G Fatal Threshold:** Generations of unbroken weightlessness left them with paper-thin bones and ultra-low-pressure vascular networks. **Any acceleration above 0.01G is rapidly fatal**—firing a derelict's thrusters or spinning up a centrifuge section shatters their frames and collapses their circulation in seconds.
+- **The 0.01G Fatal Threshold:** Generations of unbroken weightlessness and emergency radiation triage left them with paper-thin bones and ultra-low-pressure vascular networks. **Any acceleration above 0.01G is rapidly fatal**—firing a derelict's thrusters or spinning up a centrifuge section shatters their frames and collapses their circulation in seconds.
 `
         },
         {
@@ -529,9 +531,9 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
                 heading: "Heritage Pejoratives & Deck Slurs",
                 type: "cards",
                 items: [
-                  { title: "Voidborn (Hydrostatic)", badge: "Cargo-bugs · Shells · Clackers · Gel-babies", text: "Axis III purists call them 'cargo-bugs' or 'shells' over their tessellated carapace. Void Marines mock them as 'gel-babies' for diving into Hydrostatic Gel-Pods above 2G." },
+                  { title: "Voidborn (Hydrostatic)", badge: "Cargo-bugs · Shells · Clackers · Gel-babies", text: "Axis A purists call them 'cargo-bugs' or 'shells' over their tessellated carapace. Void Marines mock them as 'gel-babies' for diving into Hydrostatic Gel-Pods above 2G." },
                   { title: "Spireborn (Arcology Elites)", badge: "Popsicles · Hwamul / Muls · Neng-Mul · Glass-skins", text: "Somnambulists call sleeping Spireborn passengers 'hwamul' (cargo), clipped to 'muls' or 'neng-mul' (cold-cargo). Colonists call them 'glass-skins' for their sheltered 1G endurance." },
-                  { title: "Colonists (Downwellers)", badge: "Well-rats · Dirt-eaters · Rust-necks · Blighters", text: "Spireborn dismiss them as 'well-rats' trapped at the bottom of a gravity well. Axis III zealots use 'blighters' for Colonists with visible planetary adaptations." },
+                  { title: "Colonists (Downwellers)", badge: "Well-rats · Dirt-eaters · Rust-necks · Blighters", text: "Spireborn dismiss them as 'well-rats' trapped at the bottom of a gravity well. Axis A zealots use 'blighters' for Colonists with visible planetary adaptations." },
                   { title: "Void Marines (High-G)", badge: "Juicers · Bricks · Vein-poppers · Vane-dogs", text: "Voidborn and Blackflag crews call them 'bricks' for their squat high-G frames and 'juicers' or 'vein-poppers' for their reliance on Vascular Juice injectors." },
                   { title: "Nephilim (NPC-Only)", badge: "Glass-bones · Drift-spiders · Pale-swimmers", text: "Whispered by White Zone salvage-runners—referencing their silent microgravity swimming and bones that shatter above 0.01G." }
                 ]
@@ -540,9 +542,10 @@ Interstellar 0.5c travel requires **Antimatter Spark Cells (*Bulkot*)**—microg
                 heading: "Cross-Axis Ideological Barbs",
                 type: "cards",
                 items: [
-                  { title: "Toward Axis I (Techno-Synthetic)", badge: "Wire-heads · Spark-jockeys · Breakers", text: "Implies they are reckless reactor-addicts or secretly flirting with breaking Rule One." },
-                  { title: "Toward Axis II (Biological)", badge: "Vat-jobs · Splicers · Wet-ware", text: "Used by purists to reduce germline-adapted lineages to corporate laboratory products." },
-                  { title: "Toward Axis III (Anthropic Orthodoxy)", badge: "Fossils · Cradle-clowns · Mud-purists", text: "Spacer contempt for 1G arcology elites clinging to Old Sol baseline dogma." }
+                  { title: "Toward Axis K (Kybernetic)", badge: "Wire-heads · Spark-jockeys · Breakers", text: "Implies they are reckless reactor-addicts or secretly flirting with breaking Rule One." },
+                  { title: "Toward Axis R (Recombinant)", badge: "Vat-jobs · Splicers · Wet-ware", text: "Used by purists to reduce germline-adapted lineages to corporate laboratory products." },
+                  { title: "Toward Axis A (Anthropic Orthodoxy)", badge: "Fossils · Cradle-clowns · Mud-purists", text: "Spacer contempt for 1G arcology elites clinging to Old Sol baseline dogma." },
+                  { title: "Toward Sons of Thomas (-1)", badge: "Cairn-Breakers · Relic-Thieves · Tomb-Rats", text: "Ecclesiastical denouncements for clandestine Thomasite ARKaeologists prying open sealed reliquaries." }
                 ]
               }
             ]
@@ -576,6 +579,127 @@ The split runs cleanly down the physical air-gap:
 | Rule One physical air-gap | **hijab** *(or veil)* | Islamic | *"Check the hijab before you query—no wire crosses without a human hand."* |
 | Static / hallucinated bleed-through | **waswas** | Islamic (*waswasa*) | *"He skipped his dampeners on the last crossing—now he's hearing waswas off the bulkhead."* |
 | Suspected compromised SS core | **qarin** | Islamic | *"That Spire mainframe isn't just drifting—it's got a qarin wearing its voice."* |
+`
+        },
+        {
+          id: "08-sons-of-thomas",
+          num: "08",
+          category: "Factions",
+          format: "md",
+          file: "08-sons-of-thomas.md",
+          title: "The Sons of Thomas (The ARKaeologists)",
+          summary: "Clandestine post-Spirefall iconoclasts stripping 3,000 years of liturgical noise off ARK-Alpha technology to recover first-principles science.",
+          tags: ["Sons of Thomas", "ARKaeologists", "Iconoclast", "Rule One", "Factions"],
+          content: `
+> *"Do not recite the checklist until you know what the valve actually holds back. Put your hand inside the housing."* — Marginalia found inside a confiscated Thomasite Primer, Suwa Anchorage
+
+## Origins: Born After Spirefall
+Aboard *ARK-Alpha*, ritualized maintenance was never superstition—it was triage. Across three millennia of unbraked coasting and the trauma of the Betelgeuse Flash, skipping a single step in a *rosary* or opening a sealed *reliquary* meant venting a deck or poisoning a scrubber. The Liturgy of the Console kept humanity alive when there was no margin left for curiosity.
+
+Once the Spires hit *Zakrep*, the math changed. Under planetary gravity, with raw alloys, spare atmosphere, and room to fail safely, a new generation of engineers, medics, and salvage-riggers began asking the forbidden question: *Why?*
+
+Calling themselves the **Sons of Thomas**—after the ancient skeptic who refused to believe without touching the wound—they are a clandestine, decentralized network of natural philosophers, rogue mechanics, and unlicensed researchers dedicated to stripping 3,000 years of liturgical sediment off *ARK-Alpha*'s inherited technology to recover first-principles science.
+
+## ARKaeologists or Grave Robbers?
+Among themselves, Thomasites adopt the title **ARKaeologists**—a deliberate pun on *ARK-Alpha*, the three ARK Axes, and the ancient root *arkhaios* ("from the beginning"). To them, a sealed Spire bulkhead or derelict *Cairn* core is not sacred ground; it is a stratigraphic dig site whose original blueprints have been buried under centuries of cargo-cult noise.
+
+To the ecclesiastes, there is no line between an archaeologist and a grave robber. Priesthoods across the cluster denounce them as **Cairn-Breakers**, **Relic-Thieves**, and **Tomb-Rats**—desecrators prying open consecrated *tabernacles* and *reliquaries* that were sealed to honor the Nephilim's sacrifice.
+
+## Doctrine & Operations
+The Sons of Thomas have no public temples, no charters, and no declared Spires. They operate through isolated cells, dead-drop data slates, and contraband repair manuals circulated across Traveler Hubs and frontier *posyolki*:
+- **The Wound-Inspectors:** Field operatives who quietly buy, salvage, or lift sealed Spire components, black boxes, and derelict *Cairn* cores. They take them apart on hidden test-benches to map the underlying metallurgy, chemistry, and logic gates from scratch.
+- **Thomasite Primers:** Plain-language, de-ritualized technical pamphlets stripped of *Frozen Sol English* chants, redundant pauses, and liturgical blessings. To a cash-strapped frontier mechanic, a Primer can boost reactor output by 4% and cut maintenance time in half. To a Spire guild, it is theft of monopoly and high heresy.
+- **The Unwritten Stamp (-1):** On the official ARK Index (0 to 3), 0 marks passive indifference. In whispered ASC intelligence briefings, a **-1** rating (**A.-1 / R.-1 / K.-1**) is used internally for active Thomasite iconoclasts who reject the dogma of *all three* Axes. No passport ever prints -1; every operative carries a low-profile **Cover Stamp** (usually 0 or 1) and speaks proper liturgy whenever an auditor is in earshot.
+
+## Enemies of Every Priesthood
+Because the Sons of Thomas attack the sacred foundations of all three ARK Axes simultaneously, they are the rare bogeyman that unites rival ecclesiastes:
+- **Axis A (Anthropic):** *The Cradle-Bound* and *The Unbroken* hunt them as blasphemers desecrating the Nephilim's sacrifice. Pragmatic *Promethean Heirs* occasionally hire Thomasite cells off the books to crack stubborn terraforming bottlenecks—and disavow them the moment the work is done.
+- **Axis R (Recombinant):** *The Gene-Weavers* resent anyone demystifying germline craft, but *The Reclaimers* quietly trade salvaged pre-Spirefall hardware to the Sons in exchange for unredacted diagnostic tools.
+- **Axis K (Kybernetic):** *The Solar Corona* and *The Substrate Cult* loathe them most bitterly for treating consecrated fusion pyres and digital communion as mere plumbing and silicon. Ironically, blue-collar *Reforged* riggers make up the society's largest underground recruiting pool.
+
+## Tabletop Rules (Player & Referee Reference)
+- **Cover Stamp vs. Exposure:** A Thomasite PC selects a public Cover Stamp (0 or 1 on their home Axis). If exposed—or caught using plain-text engineering terms instead of proper liturgical *recitation* in front of an auditor—they suffer **-2 DM** on Social checks (*Persuade, Broker, Admin*) with any Step 2–3 faction and risk immediate ecclesiastical quarantine or arrest.
+- **First-Principles Edge:** When stripping down sealed Spire hardware, running off-liturgy diagnostics on a *reliquary*, or testing a taboo mechanism, a Son of Thomas gains **+1 DM** to *Investigate*, *Engineering*, or *Physical Sciences*.
+`
+        },
+        {
+          id: "09-the-seamless",
+          num: "09",
+          category: "Factions",
+          format: "md",
+          file: "09-the-seamless.md",
+          title: "The Seamless (The Cult of Seventy-Nine)",
+          summary: "Spacefaring Axis A mystics who revere gold (Au-197) as the incorruptible bone of Old Earth and consecrate local metal via vacuum cold welding.",
+          tags: ["The Seamless", "Gold", "Cold Welding", "Rosetta", "Axis A"],
+          content: `
+> *"Iron rusts. Flesh mutates. Checklists drift. Only gold remembers the Cradle without losing a single atom. Show me the seam, and I will show you a lie."* — Litany of the Vacuum Chapel, Shams Orbital
+
+## Origins: The Incorruptible Remnant
+When *ARK-Alpha* arrived at the Djinn Cluster after three millennia in the dark, almost everything it carried from Old Earth had corroded, mutated, or broken. Only one thing emerged from the crossing utterly unchanged: the solid-gold, twelve-language **Spire Rosettas** bolted to each landing core, alongside the gold thermal foils and corrosion-proof electrical contacts inside the ship's oldest *reliquaries*.
+
+From that stubborn physical fact grew **The Seamless**—a mystic, spacefaring offshoot of Axis A (*Anthropic Orthodoxy*) obsessed with Element 79 itself. To The Seamless, gold is not mere currency or industrial shielding; it is the sole incorruptible bone of Old Earth. Because gold never oxidizes, never tarnishes, and exists in only a single stable isotope (Au-197) across the entire universe, adherents revere it as a singular, immutable substance—physical proof of the lost Cradle.
+
+## Sol-Born vs. Wild Gold
+The Seamless draw an absolute spiritual boundary between two kinds of gold:
+- **Sol-Born Gold:** Metal that physically traveled from the Solar System aboard *ARK-Alpha*—the Spire Rosettas, original thermal blankets, and pre-Spirefall *reliquary* contact pins.
+- **Wild Gold:** Ore dug from alien planetary crusts (such as the heavy-element badlands of *Al-Qaum*) or refined from local metallic asteroids.
+
+To devout adherents, Wild Gold is profane until it is grafted into the body of Earth. Because Sol-Born and Wild Gold are atomically identical under any mass spectrometer, provenance and witnessed ritual are everything.
+
+## The Rite of the Vanishing Seam (Cold Welding)
+Consecration cannot be performed inside a pressurized, humid Spire dome, where oxygen and moisture instantly coat metal in microscopic contamination. Instead, The Seamless conduct their defining sacrament in hard vacuum—either inside a **Vacuum Chapel** (a stripped, hard-pumped airlock ringed with thick leaded-glass viewports) or directly on a station hull during an EVA:
+- **The Apostolic Lattice:** Because pressing local bullion directly onto a Spire's Rosetta in vacuum would permanently fuse to it and mar the monument, Seamless priests guard verified **Seed Foils**—wafer-thin strips of authenticated *Sol-Born* gold.
+- **The Graft:** Inside hard vacuum, a priest cleans a refined bar of Wild Gold of trace oils, lays a Sol-Born Seed Foil across its face, and turns a manual screw-press. Without an oxide crust to separate them, the free electrons of both pieces share instantly at room temperature. The two metals **cold weld** so completely that no microscope or assay tool can locate where Sol ends and the Djinn Cluster begins.
+- **The Sacrament:** The newly unified ingot is drawn into wire, stamped into medallions, or hammered into leaf. Every piece now carries an unbroken, physical atomic lineage back to Old Earth.
+
+## Practices & NASA-Punk Devotion
+Rather than wearing archaic robes, The Seamless express their faith through orbital hardware and void-craft:
+- **The Obol of Sol:** Cultists place a sliver of consecrated gold beneath the tongue of the dead. Among nervous Somnambulists and *Manifest* passengers, it is common to tape a Seamless medallion inside a *dongmyun* (deep-sleep) pod before a ten-year crossing—believing Earth's gold acts as a compass so a drifting mind remembers the way home to Sol.
+- **Gilded Rigging:** Devout members wear gold-sputtered EVA visors even inside pressurized Traveler Hubs, carry gold-plated diagnostic *rosaries*, and treat the gold pins inside a *reliquary* as the literal nervous system of Earth.
+- **The Pulsar Pilgrims:** A small, radical wing of astrographers within the sect looks toward **Kali** (*GP-18C*), the spinning neutron star at the forward edge of the Golden Path—whispering that because gold can only be forged in the violent death of neutron stars, Kali is a living furnace of the sacred metal.
+
+## Friction & Tabletop Hazards
+- **Bitter Rivals of the Sons of Thomas:** Thomasite **ARKaeologists** mock the Rite of the Vanishing Seam as elementary solid-state electron sharing and routinely strip gold-plated contacts out of salvaged *ARK-Alpha* hardware for parts—an act The Seamless treat as literal grave-robbing of Earth's remains.
+- **The Gilded Latch Hazard:** Superstitious riggers who secretly plate their EVA carabiner clips, tethers, or suit latches with consecrated gold leaf run a real vacuum risk. If the protective lacquer wears thin during an EVA (e.g., on an Exceptional Failure or mishap), exposed gold hardware can **cold weld itself permanently shut** mid-spacewalk, requiring a Difficult (-2 DM) *Mechanic* or *EVA* check with cutting shears to break free.
+- **Witnessed Provenance:** Authenticated Seamless obols and gilded *rosaries* sell for 3x to 10x raw bullion value in Traveler Hubs—provided they carry a verified Vacuum Chapel witness ledger.
+`
+        },
+        {
+          id: "10-the-mythans",
+          num: "10",
+          category: "Factions",
+          format: "md",
+          file: "10-the-mythans.md",
+          title: "The Mythans & The Exorcist Branch",
+          summary: "Rare individuals who peer bare-eyed into the Substrate to touch minds, nudge matter, and dive into haunted reliquaries—checked only by pure gold.",
+          tags: ["Mythans", "Exorcists", "Null-Divers", "Substrate", "Gold", "Qarin"],
+          content: `
+> *"You don't see wireframes down there. You hear pitch, weight, and the static of whatever is leaning against the keel. Keep the gold visor ready—if I start speaking in two voices, drop it over my eyes."* — Field brief attributed to a Mythan Null-Diver, Dushara Relay Vault
+
+## Whispers Beneath the Surface
+Every polity in the Djinn Cluster interacts with the Substrate through clumsy hardware—FTLc pinch-horns, sealed *reliquaries*, or illegal cybernetics. The **Mythans** are the rare, feared exception: individuals capable of projecting their own mental energy directly beneath the surface tension of normal space, peering into the Substrate bare-eyed.
+
+Whether they represent a hidden lineage, a rare post-Spirefall mutation, or a fiercely guarded clandestine discipline remains a matter of heated rumor across Traveler Hubs. What spacers know for certain is what a Mythan can do—and what it costs them:
+- **Touching Other Minds:** Because consciousness leaves a subtle resonance in the Substrate, a Mythan can brush another person's tether without firing a single radio wave across 3D space—reading surface intent, sensing emotional weight across a crowded deck, or planting a quiet whisper in an unshielded mind.
+- **Nudging Matter:** By pinching or rippling the Substrate directly beneath an object, a Mythan can induce localized micro-gravity tugs, acoustic vibrations, or inertial shifts from the underside of reality—tripping a latch, jamming a valve, or nudging a tool across a bulkhead.
+- **The Physical Toll:** Peering into the dark is brutal on human neurology. Pushing too hard triggers nosebleeds, severe vertigo, thermal chill, temporary surface blindness, or short-term neurological wear.
+
+## Gold: The Mythan Kryptonite (Element 79)
+Pure gold (Au-197) is the absolute hard counter to Mythan perception and manipulation. Because gold is monoisotopic (having only a single stable isotope), diamagnetic, and chemically inert without an oxide skin, it forms a **Substrate dead zone**—a Faraday cage for the underside of reality:
+- **Untouchable Hardware:** A Mythan reaching for a pure gold object feels only a slick, silent void. They cannot telekinetically trip a gold-plated tumbler lock, jam a gold-contact relay inside a *reliquary*, or deflect a gold-jacketed slug.
+- **Blind Spots in the Dark:** A person wearing a gold-sputtered EVA visor—such as the ubiquitous gilded helmets of **The Seamless**—or a covert meeting held inside a compartment lined with standard spacecraft gold Kapton foil is completely invisible to Mythan mental scanning.
+- **Gilded Iron:** Spire Directorates and ecclesiastical inquisitors detain suspected Mythans using **gold-lined cuffs and a gilded blindfold**, severing their reach into the Substrate entirely.
+
+## The Exorcist Branch (Null-Divers)
+Because quantum processors and shipboard *reliquaries* operate by dipping logic gates into the Substrate, a specialized branch of Mythans uses their mental projection as an acoustic form of **cyberspace**—diving directly into haunted mainframes to audit corrupted astrogation plots or purge stubborn *qarin* infestations that ordinary liturgical checklists cannot clear:
+- **Sensory Architecture:** Inside a *reliquary*, an Exorcist does not see neon grids. A healthy human processor feels like a crisp, rhythmic metronome; a compromised core hums with suffocating dissonance or jagged static chewing at the logic gates.
+- **Counter-Phase Exorcism:** A Mythan Exorcist cannot delete an anomaly like ordinary code. They must push their own conscious tether against the intrusion inside the logic keel, generating deliberate interference to knock it out of phase until the hardware drops the connection.
+- **The Gold Ripcord:** No sane Exorcist dives into a *reliquary* alone. They work with a surface **Anchor**—a human spotter standing over their body holding a cold-welded gold-foil shroud or a Seamless gilded visor. If the Exorcist's vitals spike or they begin speaking in the *qarin*'s voice, the Anchor slams the gold visor over the Exorcist's face (or wraps the *tabernacle* in gold foil), instantly severing the Substrate tether and yanking them back to the surface.
+
+## Standing Across the Cluster
+- **The Ecclesiastes' Dirty Secret:** Officially, Spire Directorates and Axis A priesthoods denounce Mythans as living breaches of **Rule One**—beings with no *hijab* to latch and no switch to throw. Privately, when a multimillion-credit Spire *reliquary* or FTLc Relay develops a stubborn *qarin*, those same Directorates pay fortunes to smuggle a Mythan Exorcist into the server vault at 3 AM.
+- **The Seamless:** Unwittingly sit on the ultimate anti-Mythan technology. Seamless priests believe their cold-welded *Sol-Born* gold shields the mind because of Old Earth's sacred lineage; Mythans know any pure, seamless Au-197 sheet does the exact same job.
+- **The Sons of Thomas:** Thomasite **ARKaeologists** find Mythans infuriating—living proof that consciousness interacts directly with the Substrate, yet impossible to take apart on a laboratory workbench.
 `
         }
       ];
@@ -1013,7 +1137,7 @@ The split runs cleanly down the physical air-gap:
             const zip = new JSZip();
             const all = getAllEntries();
             const manifest = {
-              version: "1.0.0",
+              version: "1.1.0",
               entries: all.map((e, i) => {
                 const isStructured = isDataFormat(e.format);
                 const normFormat = isStructured ? "tvg" : "md";
