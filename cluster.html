@@ -150,7 +150,6 @@
   </div>
   <script src="nav.js"></script>
   <script>
-    // Fallback header if nav.js is not present (e.g. standalone local testing)
     window.addEventListener('DOMContentLoaded', () => {
       const mount = document.getElementById('asterism-nav');
       if (mount) {
@@ -270,7 +269,7 @@
       <button id="btn-exit-fow" class="px-2 py-0.5 rounded bg-void/80 border border-amber-400/50 text-[10px] hover:bg-amber-400 hover:text-void">Return to GM</button>
     </div>
 
-    <!-- BOTTOM DOCKED TIMELINE SCRUBBER BAR (ALWAYS ON SAME INTERFACE) -->
+    <!-- BOTTOM DOCKED TIMELINE SCRUBBER BAR -->
     <section id="timeline-bar" class="absolute bottom-3 left-3 z-20 w-[740px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
       <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-hair/70 font-mono text-[10px]">
         <div class="flex items-center gap-2 min-w-0">
@@ -310,9 +309,8 @@
       </div>
     </section>
 
-    <!-- RIGHT SYSTEM INTERACTION WINDOW (OPENS WHEN ANY SYSTEM IS SELECTED) -->
+    <!-- RIGHT SYSTEM INTERACTION WINDOW -->
     <aside id="system-window" class="hidden absolute top-3 right-3 bottom-3 z-20 w-[460px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/96 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
-      <!-- Window Header -->
       <div class="p-3.5 border-b border-hair flex items-start justify-between gap-2 bg-void/75">
         <div class="min-w-0">
           <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
@@ -328,7 +326,6 @@
         </div>
       </div>
 
-      <!-- 4-Tab Bar -->
       <div id="win-tabs" class="grid grid-cols-4 border-b border-hair bg-void/50 font-mono text-[10.5px]">
         <button data-tab="astrometry" class="tab-btn is-active py-2 text-center text-slate-300 hover:text-white transition-colors">Astrometry</button>
         <button data-tab="nation" class="tab-btn py-2 text-center text-slate-400 hover:text-white transition-colors">Nation</button>
@@ -336,10 +333,8 @@
         <button data-tab="chronicle" class="tab-btn py-2 text-center text-slate-400 hover:text-white transition-colors">Chronicle</button>
       </div>
 
-      <!-- Tab Content -->
       <div id="win-body" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs select-text"></div>
 
-      <!-- Footer: Fog-of-War Share + Save Toast -->
       <div id="win-footer" class="p-2.5 border-t border-hair bg-void/80 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
         <div class="flex items-center gap-1.5">
           <span class="text-slate-400">Share:</span>
@@ -354,7 +349,7 @@
       </div>
     </aside>
 
-    <!-- CLUSTER-WIDE MASTER CHRONICLE & OFFICIAL TIMELINE PUBLISHER MODAL -->
+    <!-- MASTER CHRONICLE & OFFICIAL TIMELINE PUBLISHER MODAL -->
     <div id="chronicle-modal" class="hidden absolute inset-4 z-30 rounded-xl border border-cyan/40 bg-panel/97 backdrop-blur-lg shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
       <div class="px-4 py-3 border-b border-hair bg-void/85 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -391,7 +386,6 @@
         </div>
       </div>
 
-      <!-- Authoring Bar: Add Official Milestone -->
       <div id="chron-author-bar" class="px-4 py-2.5 border-b border-hair/80 bg-void/55 flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
         <span class="text-gold font-bold uppercase shrink-0">+ Add Milestone:</span>
         <input id="mc-ny" type="number" value="158" class="w-20 px-2 py-1 rounded bg-panel border border-hair text-white" title="Calendar Year (NY)" placeholder="NY" />
@@ -844,7 +838,7 @@
     }
 
     // =========================================================================
-    // 3. FACTION MATH, ARK STAMP, RELATIONS & BIOME ENGINE
+    // 3. FACTION MATH, ARK STAMP, PROBABILITY, RELATIONS & BIOME ENGINE
     // =========================================================================
     function computeArkFromFactions(f) {
       const sumA = (f.A1 || 0) + (f.A2 || 0) + (f.A3 || 0);
@@ -978,6 +972,26 @@
     function dist3D(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
     function transitTimes(ly) { return { tabletopNY: Math.ceil(ly / 0.5) + 1, shipYrs: ((ly / 0.5) * 0.866).toFixed(1) }; }
     function roll2d6() { return Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2; }
+    function prob2d6(dm, tn = 8) {
+      let wins = 0;
+      for (let d1 = 1; d1 <= 6; d1++) {
+        for (let d2 = 1; d2 <= 6; d2++) {
+          if (d1 + d2 + dm >= tn) wins++;
+        }
+      }
+      return Math.round((wins / 36) * 100);
+    }
+    function getSkillDM(skId, ark) {
+      const chainDM = activeSmena.chainDMs[skId] || 0;
+      const advDM = activeSmena.advisoryDM || 0;
+      const facDM = (ark.majority && (
+        (ark.majority.id === 'A1' && skId === 'pop') || (ark.majority.id === 'A2' && skId === 'ecology') ||
+        (ark.majority.id === 'A3' && skId === 'orbital') || (ark.majority.id === 'R1' && skId === 'mining') ||
+        (ark.majority.id === 'R2' && skId === 'ecology') || (ark.majority.id === 'R3' && skId === 'research') ||
+        (ark.majority.id === 'K1' && (skId === 'mining' || skId === 'orbital')) || (ark.majority.id === 'K2' && skId === 'fuel')
+      )) ? 1 : 0;
+      return { chainDM, advDM, facDM, total: chainDM + advDM + facDM };
+    }
     function rollNd6(n) { let s = 0; for (let i = 0; i < n; i++) s += Math.floor(Math.random() * 6) + 1; return s; }
     function clamp(v, lo = 0, hi = 12) { return Math.max(lo, Math.min(hi, v)); }
     function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -1332,7 +1346,7 @@
     }
 
     // =========================================================================
-    // 5. THREE.JS 3D SCENE (STARS, 3-STATE MARKERS, DIPLOMACY & ARK HALOS)
+    // 5. THREE.JS 3D SCENE
     // =========================================================================
     const canvas = document.getElementById('star-canvas');
     const labelsLayer = document.getElementById('labels-layer');
@@ -1862,9 +1876,15 @@
           <div class="grid grid-cols-2 gap-1 font-mono text-[10px]">
             ${COLONY_SKILLS.map(sk => {
               const done = activeSmena.attempted.has(sk.id);
-              const bonus = activeSmena.chainDMs[sk.id] || 0;
+              const { total: dm } = getSkillDM(sk.id, ark);
+              const pct = prob2d6(dm, 8);
+              const pctCls = pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-200' : 'text-rose-300';
               return `<button data-skill="${sk.id}" ${done || activeSmena.finished ? 'disabled' : ''} class="smena-skill-btn px-2 py-1.5 rounded border text-left transition-colors ${done ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 opacity-60' : activeSmena.finished ? 'border-hair bg-void text-slate-600' : 'border-hair bg-panel hover:border-gold text-slate-200'}">
-                <div class="flex justify-between"><span>${sk.name}</span>${bonus ? `<span class="text-gold">+${bonus}</span>` : ''}</div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="truncate">${sk.name}</span>
+                  ${done ? '<span class="text-[9px]">DONE</span>' : `<span class="shrink-0 font-bold ${pctCls}">${pct}%</span>`}
+                </div>
+                ${!done && dm !== 0 ? `<div class="text-[8.5px] text-slate-400">DM ${dm >= 0 ? '+' : ''}${dm}</div>` : ''}
               </button>`;
             }).join('')}
           </div>
@@ -1942,15 +1962,8 @@
       body.querySelectorAll('.smena-skill-btn').forEach(btn => btn.addEventListener('click', () => {
         const skId = btn.dataset.skill;
         const sk = COLONY_SKILLS.find(x => x.id === skId);
-        const chainDM = activeSmena.chainDMs[skId] || 0;
-        const advDM = activeSmena.advisoryDM || 0;
-        const facDM = (ark.majority && (
-          (ark.majority.id === 'A1' && skId === 'pop') || (ark.majority.id === 'A2' && skId === 'ecology') ||
-          (ark.majority.id === 'A3' && skId === 'orbital') || (ark.majority.id === 'R1' && skId === 'mining') ||
-          (ark.majority.id === 'R2' && skId === 'ecology') || (ark.majority.id === 'R3' && skId === 'research') ||
-          (ark.majority.id === 'K1' && (skId === 'mining' || skId === 'orbital')) || (ark.majority.id === 'K2' && skId === 'fuel')
-        )) ? 1 : 0;
-        const roll = roll2d6() + chainDM + advDM + facDM;
+        const { total: dm } = getSkillDM(skId, ark);
+        const roll = roll2d6() + dm;
         activeSmena.advisoryDM = 0;
         activeSmena.attempted.add(skId);
 
@@ -2104,6 +2117,9 @@
             const meta = RELATIONS_SCALE[String(rel)];
             const alignDM = getAlignmentDM(pol, o);
             const oArk = computeArkFromFactions(o.factions);
+            const nextRel = Math.min(3, rel + 1);
+            const tn = nextRel === 3 ? 12 : nextRel === 2 ? 10 : 8;
+            const dipPct = prob2d6(alignDM, tn);
             return `
               <div class="rounded-lg border border-hair bg-void/65 p-2.5 space-y-2">
                 <div class="flex items-start justify-between gap-2">
@@ -2116,9 +2132,9 @@
                 <p class="text-[10.5px] text-slate-400">${meta.effect}</p>
                 ${!fowMode ? `
                   <div class="flex flex-wrap gap-1 font-mono text-[9.5px]">
-                    <button data-dip-op="improve" data-dip-t="${o.systemId}" ${rel >= 3 ? 'disabled' : ''} class="dip-btn px-2 py-1 rounded border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 disabled:opacity-35">Negotiate (+1)</button>
+                    <button data-dip-op="improve" data-dip-t="${o.systemId}" ${rel >= 3 ? 'disabled' : ''} class="dip-btn px-2 py-1 rounded border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 disabled:opacity-35">Negotiate (+1)${rel < 3 ? ` · ${dipPct}%` : ''}</button>
                     <button data-dip-op="escalate" data-dip-t="${o.systemId}" ${rel <= -3 ? 'disabled' : ''} class="dip-btn px-2 py-1 rounded border border-rose-500/50 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 disabled:opacity-35">Escalate (-1)</button>
-                    ${rel === -2 ? `<button data-dip-op="proxy" data-dip-t="${o.systemId}" class="dip-btn px-2 py-1 rounded border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200">Proxy Raid (8+)</button>` : ''}
+                    ${rel === -2 ? `<button data-dip-op="proxy" data-dip-t="${o.systemId}" class="dip-btn px-2 py-1 rounded border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200">Proxy Raid (8+ · 42%)</button>` : ''}
                   </div>` : ''}
               </div>`;
           }).join('')}
@@ -2164,7 +2180,6 @@
       }));
     }
 
-    // --- TAB 4: SYSTEM CHRONICLE + RESOURCE HISTORY LINE GRAPH ---
     function renderChronicleTab(item, body) {
       const evts = getAllEvents().filter(e => e.systemId === item.id);
       const pol = state.polities[item.id];
@@ -2543,7 +2558,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.3.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.4.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
