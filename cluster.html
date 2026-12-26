@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -1814,7 +1814,7 @@
               <span class="text-slate-300"><strong class="text-amber-200">${bp.sizeClass}</strong> &middot; ${bp.totalSlots} Biomes <span class="text-slate-400">(${bp.aquaticCount} Aq / ${bp.landCount} Land)</span></span>
               <div class="flex items-center gap-1 shrink-0">
                 ${!fowMode && !isPopulated ? `<button data-rw-z="${zKey}" data-rw-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-world-btn px-1.5 py-0.5 rounded border border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/25 text-amber-200 text-[9px]">Re-Roll World</button>` : ''}
-                ${!fowMode ? `<button data-rb-z="${zKey}" data-rb-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px]">Re-Roll Biomes</button>` : ''}
+                ${!fowMode && !isPopulated ? `<button data-rb-z="${zKey}" data-rb-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px]">Re-Roll Biomes</button>` : ''}
               </div>
             </div>
             <div class="flex flex-wrap gap-1">${grouped.map(g => `<span title="${g.meta.desc.replace(/"/g, '&quot;')}" class="px-1.5 py-0.5 rounded border font-mono text-[9.5px] cursor-help ${tone(g.meta.cat)}">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}</span>`).join('')}</div>
@@ -1859,6 +1859,7 @@
         openSystemWindow('SYSTEM', item);
       }));
       body.querySelectorAll('.reroll-biome-btn').forEach(b => b.addEventListener('click', () => {
+        if (isPopulated) return;
         const z = b.dataset.rbZ, bn = b.dataset.rbB;
         let target = null;
         for (const x of (eff.zones[z] || [])) { if (x.name === bn) target = x; else if (x.moons) target = x.moons.find(m => m.name === bn) || target; }
@@ -2682,7 +2683,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.8.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
