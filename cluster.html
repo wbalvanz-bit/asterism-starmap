@@ -135,8 +135,8 @@
 </head>
 <body class="bg-void text-slate-200 select-none">
 
-  <!-- SHARED TOP NAVIGATION (nav.js) WITH STANDALONE FALLBACK -->
-  <div id="asterism-nav" data-subtitle="UNIFIED CLUSTER DECK // MAP · COLONIES · TIMELINE">
+  <!-- SHARED TOP NAVIGATION (nav.js) WITH AUTHOR-ONLY CANON CONTROLS -->
+  <div id="asterism-nav" data-subtitle="AUTHOR PORTAL // CANON · COLONIES · TIMELINE" data-hide-store="true">
     <button id="btn-open-chronicle" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 font-mono text-[11px] font-semibold transition-colors">
       Master Chronicle
     </button>
@@ -164,7 +164,7 @@
               <span class="font-mono text-xs sm:text-sm font-bold tracking-wider text-white group-hover:text-gold transition-colors">ASTERISM RHAPSODY</span>
             </a>
             <span class="hidden lg:inline text-slate-600 font-mono text-xs">//</span>
-            <span class="hidden lg:inline font-mono text-[11px] text-cyan truncate">UNIFIED CLUSTER DECK (MAP · COLONIES · TIMELINE)</span>
+            <span class="hidden lg:inline font-mono text-[11px] text-cyan truncate">AUTHOR PORTAL (CANON · COLONIES · TIMELINE)</span>
           </div>
           <div id="fallback-nav-right" class="flex items-center gap-1.5">
             <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-hair bg-void text-slate-300 hover:text-white font-mono text-[11px]">Hub</a>
@@ -2752,7 +2752,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.4',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.5',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
