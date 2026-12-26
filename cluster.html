@@ -2497,6 +2497,15 @@
         for (const { dist } of (neighborsMap.get(sys.id) || [])) if (dist > maxD) maxD = dist;
         const fitDist = (maxD * 1.35) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
         animateCameraTo(center, Math.max(10.0, Math.min(16.5, fitDist)));
+
+        // Auto-snap timeline to this populated nation's latest year (GM mode only)
+        const pol = state.polities[sys.id];
+        if (!fowMode && pol && typeof pol.ny === 'number') {
+          selectedId = sys.id;
+          jumpTimelineToNY(pol.ny);
+          return;
+        }
+
         openSystemWindow('SYSTEM', sys);
       }
     }
@@ -2681,7 +2690,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.1',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.2',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
