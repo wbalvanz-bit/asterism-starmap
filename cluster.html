@@ -1823,6 +1823,7 @@
           state.states[item.id] = 'surveyed';
           addTimelineEvent({ ny: foundingNy, systemId: item.id, systemName: item.name, category: 'osvoy', title: `${name} Founded in ${item.name}`, originSystemId: parentId || null });
           updateStarVisual(item);
+          updateNextTurnButton();
           document.getElementById('hud-count').textContent = `${systems.length} Stars · ${Object.keys(state.polities).length} Nations`;
           openSystemWindow('SYSTEM', item);
         });
@@ -1847,7 +1848,7 @@
               <div class="font-mono text-[10px] text-amber-200">${tierInfo.label} &middot; ${ark.stamp}</div>
             </div>
             <div class="text-right font-mono">
-              <div class="text-xs font-bold text-cyan">${pol.ny} NY</div>
+              <button id="btn-sync-ny" class="text-xs font-bold text-cyan hover:text-gold transition-colors" title="Move timeline scrubber to this nation's current year">${pol.ny} NY &#8629;</button>
               <div class="text-[9.5px] text-slate-400">POP ${pol.pop} (10<sup>${pol.pop}</sup>)</div>
             </div>
           </div>
@@ -1894,7 +1895,7 @@
                 <span>GENERATION LENGTH: +${activeSmena.lastGen.finalNY} NY</span>
                 <span class="text-cyan">${activeSmena.lastGen.prevNY} &rarr; ${activeSmena.lastGen.nextNY} NY</span>
               </div>
-              <div class="text-[9px] text-slate-300">Roll ${activeSmena.lastGen.diceExpr} = ${activeSmena.lastGen.rawDice}${activeSmena.lastGen.modNotes.length ? ` &middot; Mods: ${activeSmena.lastGen.modNotes.join(', ')}` : ''} &middot; Timeline synced</div>
+              <div class="text-[9px] text-slate-300">Roll ${activeSmena.lastGen.diceExpr} = ${activeSmena.lastGen.rawDice}${activeSmena.lastGen.modNotes.length ? ` &middot; Mods: ${activeSmena.lastGen.modNotes.join(', ')}` : ''} &middot; Event logged (slider stays put)</div>
             </div>` : ''}
           ${activeSmena.log.length ? `<div class="max-h-24 overflow-y-auto rounded bg-void p-2 border border-hair/70 font-mono text-[9.5px] space-y-0.5">${activeSmena.log.map(l => `<div>${l}</div>`).join('')}</div>` : ''}
           <div class="flex gap-1.5 font-mono text-[10px]">
@@ -1945,6 +1946,10 @@
           ` : '<div class="text-slate-500">No reachable neighbors within 5.00 ly.</div>'}
         </div>
       `;
+
+      document.getElementById('btn-sync-ny')?.addEventListener('click', () => {
+        jumpTimelineToNY(pol.ny);
+      });
 
       document.getElementById('sel-smena-clock')?.addEventListener('change', e => {
         smenaClockMode = e.target.value;
@@ -2009,7 +2014,8 @@
           activeSmena.log.push(`<span class="text-rose-400">✕ ${sk.name} (${roll} vs 8+): MISHAP — ${sk.mishap}. Gen +${gen.finalNY} NY → ${pol.ny} NY.</span>`);
           dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
           addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Mishap (${sk.name} · +${gen.finalNY} NY)` });
-          jumpTimelineToNY(pol.ny);
+          updateNextTurnButton();
+          renderNationTab(item, eff, body);
           return;
         }
         renderNationTab(item, eff, body);
@@ -2025,7 +2031,8 @@
         activeSmena.log.push(`<span class="text-gold">★ Smena Banked cleanly (+${gen.finalNY} NY → ${pol.ny} NY).</span>`);
         dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
         addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Completes Smena (+${gen.finalNY} NY · POP ${pol.pop})` });
-        jumpTimelineToNY(pol.ny);
+        updateNextTurnButton();
+        renderNationTab(item, eff, body);
       });
 
       document.getElementById('btn-next-smena')?.addEventListener('click', () => {
@@ -2090,6 +2097,7 @@
         addTimelineEvent({ ny: foundingNy, systemId: tId, systemName: tSys.name, category: 'osvoy', title: `Stanka ${tSys.name} Founded (${ch.name})`, originSystemId: item.id });
         updateStarVisual(tSys);
         updateDiplomacyLines();
+        updateNextTurnButton();
         document.getElementById('hud-count').textContent = `${systems.length} Stars · ${Object.keys(state.polities).length} Nations`;
         focusById(tId);
       });
@@ -2558,7 +2566,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.4.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.5.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
