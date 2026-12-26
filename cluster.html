@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -914,7 +914,7 @@
         if (!parts.includes(myId)) continue;
         const otherId = parts[0] === myId ? parts[1] : parts[0];
         const other = state.polities[otherId];
-        if (!other) continue;
+        if (!other || (other.foundingNy ?? 0) > pol.ny) continue;
         if (rating === -3) {
           pol.mcr = Math.max(0, pol.mcr - 2);
           pol.fuel = Math.max(0, pol.fuel - 1);
@@ -1544,6 +1544,9 @@
         const a = sysById.get(idA), b = sysById.get(idB);
         if (!a || !b) continue;
         if (timelineMode) {
+          const polA = state.polities[idA], polB = state.polities[idB];
+          if (!polA || !polB) continue;
+          if ((polA.foundingNy ?? 0) > currentNY || (polB.foundingNy ?? 0) > currentNY) continue;
           const stA = getTimelineSystemInfo(a, currentNY).state;
           const stB = getTimelineSystemInfo(b, currentNY).state;
           if (stA === 'unexplored' || stB === 'unexplored') continue;
@@ -2217,14 +2220,19 @@
         body.innerHTML = `<div class="p-3 rounded-lg border border-hair bg-void/60 text-slate-400 font-mono text-[11px]">No active polity in ${item.name}. Open the <strong>Nation</strong> tab to found a colony first.</div>`;
         return;
       }
-      const others = Object.values(state.polities).filter(p => p.systemId !== item.id);
+      const activeNY = timelineMode ? currentNY : pol.ny;
+      const others = Object.values(state.polities).filter(p => p.systemId !== item.id && (p.foundingNy ?? 0) <= activeNY);
       const sysById = new Map(systems.map(s => [s.id, s]));
 
       body.innerHTML = `
         <div class="p-2.5 rounded-lg border border-hair bg-void/70 font-mono text-[10px] text-slate-300 space-y-1">
-          <div class="font-bold text-gold uppercase">Bilateral Relations Track (-3 Voyna ↔ +3 Soyuz)</div>
-          <div>Improve (+1): <strong>2d6 + Alignment DM</strong> vs 8+ (0/+1), 10+ (+2 Pakt), 12+ (+3 Soyuz). Escalate (-1) is unilateral.</div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gold uppercase">Bilateral Relations (-3 Voyna ↔ +3 Soyuz)</span>
+            <span class="text-cyan">${activeNY} NY</span>
+          </div>
+          <div>Improve (+1): <strong>2d6 + Alignment DM</strong> vs 8+ (0/+1), 10+ (+2 Pakt), 12+ (+3 Soyuz). Showing nations founded by <strong>${activeNY} NY</strong>.</div>
         </div>
+        ${others.length ? `
         <div class="space-y-2">
           ${others.map(o => {
             const oSys = sysById.get(o.systemId);
@@ -2254,7 +2262,7 @@
                   </div>` : ''}
               </div>`;
           }).join('')}
-        </div>
+        </div>` : `<div class="p-3 rounded-lg border border-dashed border-hair bg-void/50 text-center font-mono text-[11px] text-slate-400">No other nations have reached Spirefall / Founding by ${activeNY} NY.</div>`}
       `;
 
       body.querySelectorAll('.jump-link-btn').forEach(b => b.addEventListener('click', () => focusById(b.dataset.jump)));
@@ -2674,7 +2682,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.7.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.8.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
