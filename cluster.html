@@ -981,7 +981,25 @@
       }
       return Math.round((wins / 36) * 100);
     }
-    function getSkillDM(skId, ark) {
+
+    function getCapitalSpheres(eff, pol) {
+      if (!eff || !eff.zones) return null;
+      const allBodies = [];
+      ['green', 'red', 'blue', 'white'].forEach(z => {
+        (eff.zones[z] || []).forEach(b => {
+          if (b.spheres) allBodies.push(b);
+          (b.moons || []).forEach(m => { if (m.spheres) allBodies.push(m); });
+        });
+      });
+      if (!allBodies.length) return null;
+      if (pol && pol.capitalWorld) {
+        const match = allBodies.find(b => b.name === pol.capitalWorld);
+        if (match) return match.spheres;
+      }
+      return allBodies[0].spheres;
+    }
+
+    function getSkillDM(skId, ark, pol, eff) {
       const chainDM = activeSmena.chainDMs[skId] || 0;
       const advDM = activeSmena.advisoryDM || 0;
       const facDM = (ark.majority && (
@@ -990,8 +1008,52 @@
         (ark.majority.id === 'R2' && skId === 'ecology') || (ark.majority.id === 'R3' && skId === 'research') ||
         (ark.majority.id === 'K1' && (skId === 'mining' || skId === 'orbital')) || (ark.majority.id === 'K2' && skId === 'fuel')
       )) ? 1 : 0;
-      return { chainDM, advDM, facDM, total: chainDM + advDM + facDM };
+
+      const sp = getCapitalSpheres(eff, pol);
+      const sc = (pol && pol.scope) ? pol.scope : { S: 8, C: 8, O: 8, P: 8, E: 8 };
+      let envDM = 0;
+      const parts = [];
+
+      if (sp) {
+        if (skId === 'mining') {
+          const litMod = sp.LIT <= 3 ? -1 : sp.LIT <= 8 ? 0 : 2;
+          envDM += litMod; if (litMod) parts.push(`LIT ${litMod >= 0 ? '+' : ''}${litMod}`);
+          if (sp.LIT >= 9 && sc.C < 10) { envDM -= 1; parts.push('High-G -1'); }
+        } else if (skId === 'fuel') {
+          const hydMod = sp.HYD <= 1 ? -2 : sp.HYD <= 6 ? 0 : sp.HYD <= 9 ? 2 : 1;
+          envDM += hydMod; if (hydMod) parts.push(`HYD ${hydMod >= 0 ? '+' : ''}${hydMod}`);
+        } else if (skId === 'ecology') {
+          const bioMod = sp.BIO <= 1 ? (sc.E >= 9 ? 0 : -1) : sp.BIO <= 4 ? 0 : sp.BIO <= 7 ? 1 : sp.BIO <= 10 ? -1 : -2;
+          envDM += bioMod; if (bioMod) parts.push(`BIO ${bioMod >= 0 ? '+' : ''}${bioMod}`);
+        } else if (skId === 'orbital') {
+          const magMod = sp.MAG <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.MAG <= 9 ? 0 : -1;
+          envDM += magMod; if (magMod) parts.push(`MAG ${magMod >= 0 ? '+' : ''}${magMod}`);
+        } else if (skId === 'pop') {
+          const atmMod = sp.ATM <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.ATM <= 5 ? -1 : sp.ATM <= 8 ? 2 : sp.ATM <= 10 ? -1 : (sc.C >= 10 ? 0 : -2);
+          envDM += atmMod; if (atmMod) parts.push(`ATM ${atmMod >= 0 ? '+' : ''}${atmMod}`);
+        }
+      }
+      if (skId === 'pop' && pol && (pol.lsm ?? 0) < 0) {
+        envDM -= 1; parts.push('LSM -1');
+      }
+      if (skId === 'trade' && sc.P >= 10) {
+        envDM += 1; parts.push('P10+ +1');
+      }
+
+      if (chainDM) parts.push(`Chain +${chainDM}`);
+      if (advDM) parts.push(`SS +${advDM}`);
+      if (facDM) parts.push(`Fac +${facDM}`);
+
+      return {
+        chainDM,
+        advDM,
+        facDM,
+        envDM,
+        total: chainDM + advDM + facDM + envDM,
+        parts: parts.join(' · ')
+      };
     }
+
     function rollNd6(n) { let s = 0; for (let i = 0; i < n; i++) s += Math.floor(Math.random() * 6) + 1; return s; }
     function clamp(v, lo = 0, hi = 12) { return Math.max(lo, Math.min(hi, v)); }
     function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -1989,15 +2051,15 @@
           <div class="grid grid-cols-2 gap-1 font-mono text-[10px]">
             ${COLONY_SKILLS.map(sk => {
               const done = activeSmena.attempted.has(sk.id);
-              const { total: dm } = getSkillDM(sk.id, ark);
-              const pct = prob2d6(dm, 8);
+              const dmInfo = getSkillDM(sk.id, ark, pol, eff);
+              const pct = prob2d6(dmInfo.total, 8);
               const pctCls = pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-200' : 'text-rose-300';
               return `<button data-skill="${sk.id}" ${done || activeSmena.finished ? 'disabled' : ''} class="smena-skill-btn px-2 py-1.5 rounded border text-left transition-colors ${done ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 opacity-60' : activeSmena.finished ? 'border-hair bg-void text-slate-600' : 'border-hair bg-panel hover:border-gold text-slate-200'}">
                 <div class="flex items-center justify-between gap-1">
                   <span class="truncate">${sk.name}</span>
                   ${done ? '<span class="text-[9px]">DONE</span>' : `<span class="shrink-0 font-bold ${pctCls}">${pct}%</span>`}
                 </div>
-                ${!done && dm !== 0 ? `<div class="text-[8.5px] text-slate-400">DM ${dm >= 0 ? '+' : ''}${dm}</div>` : ''}
+                ${!done && dmInfo.parts ? `<div class="text-[8.5px] text-slate-400 truncate" title="${dmInfo.parts}">${dmInfo.parts}</div>` : ''}
               </button>`;
             }).join('')}
           </div>
@@ -2079,7 +2141,7 @@
       body.querySelectorAll('.smena-skill-btn').forEach(btn => btn.addEventListener('click', () => {
         const skId = btn.dataset.skill;
         const sk = COLONY_SKILLS.find(x => x.id === skId);
-        const { total: dm } = getSkillDM(skId, ark);
+        const { total: dm } = getSkillDM(skId, ark, pol, eff);
         const roll = roll2d6() + dm;
         activeSmena.advisoryDM = 0;
         activeSmena.attempted.add(skId);
@@ -2690,7 +2752,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.3',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.4',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
