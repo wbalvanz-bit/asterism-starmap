@@ -2007,7 +2007,7 @@
                 <span>GENERATION LENGTH: +${activeSmena.lastGen.finalNY} NY</span>
                 <span class="text-cyan">${activeSmena.lastGen.prevNY} &rarr; ${activeSmena.lastGen.nextNY} NY</span>
               </div>
-              <div class="text-[9px] text-slate-300">Roll ${activeSmena.lastGen.diceExpr} = ${activeSmena.lastGen.rawDice}${activeSmena.lastGen.modNotes.length ? ` &middot; Mods: ${activeSmena.lastGen.modNotes.join(', ')}` : ''} &middot; Event logged (slider stays put)</div>
+              <div class="text-[9px] text-slate-300">Roll ${activeSmena.lastGen.diceExpr} = ${activeSmena.lastGen.rawDice}${activeSmena.lastGen.modNotes.length ? ` &middot; Mods: ${activeSmena.lastGen.modNotes.join(', ')}` : ''} &middot; Timeline advanced to next Smena</div>
             </div>` : ''}
           ${activeSmena.log.length ? `<div class="max-h-24 overflow-y-auto rounded bg-void p-2 border border-hair/70 font-mono text-[9.5px] space-y-0.5">${activeSmena.log.map(l => `<div>${l}</div>`).join('')}</div>` : ''}
           <div class="flex gap-1.5 font-mono text-[10px]">
@@ -2126,8 +2126,7 @@
           activeSmena.log.push(`<span class="text-rose-400">✕ ${sk.name} (${roll} vs 8+): MISHAP — ${sk.mishap}. Gen +${gen.finalNY} NY → ${pol.ny} NY.</span>`);
           dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
           addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Mishap (${sk.name} · +${gen.finalNY} NY)` });
-          updateNextTurnButton();
-          renderNationTab(item, eff, body);
+          jumpTimelineToNY(pol.ny);
           return;
         }
         renderNationTab(item, eff, body);
@@ -2143,8 +2142,7 @@
         activeSmena.log.push(`<span class="text-gold">★ Smena Banked cleanly (+${gen.finalNY} NY → ${pol.ny} NY).</span>`);
         dipNotes.forEach(n => activeSmena.log.push(`<span class="text-amber-300">• ${n}</span>`));
         addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Completes Smena (+${gen.finalNY} NY · POP ${pol.pop})` });
-        updateNextTurnButton();
-        renderNationTab(item, eff, body);
+        jumpTimelineToNY(pol.ny);
       });
 
       document.getElementById('btn-next-smena')?.addEventListener('click', () => {
@@ -2683,7 +2681,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.1',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
