@@ -118,6 +118,10 @@
       color: #fde68a;
       background: rgba(245, 176, 65, 0.08);
     }
+    .res-toggle.is-off {
+      opacity: 0.4;
+      filter: grayscale(0.8);
+    }
   </style>
 
   <script type="importmap">
@@ -367,6 +371,9 @@
           <button id="btn-export-tl-only" class="px-2 py-1 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 transition-colors" title="Export timeline-data.tvg compatible with timeline.html">
             Export timeline-data.tvg
           </button>
+          <button id="btn-fresh-zero" class="px-2 py-1 rounded border border-rose-400/50 bg-rose-500/10 hover:bg-rose-500/25 text-rose-200 transition-colors" title="Wipe to a blank 0 NY Shams start for alternate histories">
+            Fresh 0 NY
+          </button>
           <button id="btn-reset-canon" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-200 transition-colors" title="Clear local edits and reload hosted GitHub Official Canon">
             Reset to Canon
           </button>
@@ -424,6 +431,14 @@
     const LEGACY_TL_KEY = 'asterism_rhapsody_timeline_draft_v1';
     const PRE_ARRIVAL_KEY = 'asterism_rhapsody_pre_arrival_pack_v1';
     const JUMP_RANGE = 5.0;
+
+    const RESOURCE_SERIES = [
+      { key: 'mcr',    label: 'MCr',    color: '#f5b041' },
+      { key: 'fuel',   label: 'Fuel',   color: '#38bdf8' },
+      { key: 'sparks', label: 'Sparks', color: '#a78bfa' },
+      { key: 'lsm',    label: 'LSM',    color: '#10b981' }
+    ];
+    let visibleSeries = { mcr: true, fuel: true, sparks: true, lsm: true };
 
     const FACTIONS = [
       { id: 'A1', axis: 'A', name: 'The Unbroken', short: 'Unbroken', bonus: '+1 DM Pop Growth & quarantine', friction: 'Demands bio-screening vs R/K' },
@@ -488,25 +503,25 @@
     const GP_TIMELINE_BY_ID = new Map(CANON_GP_TIMELINE.map(g => [g.id, g]));
 
     const DEFAULT_SPIRES = [
-      { systemId: 'GP-01', name: 'Shams Directorate', foundingNy: -24, zakrepNy: 0, ny: 158, pop: 7, stb: 9, mcr: 34, fuel: 10, sparks: 6, scope: { S:10, C:10, O:11, P:11, E:10 }, factions: { A1:6, A2:3, A3:1, R1:0, R2:0, R3:0, K1:0, K2:0, K3:0 } },
-      { systemId: 'GP-03', name: 'Al-Lat Qasr Union', foundingNy: -4, zakrepNy: 17, ny: 158, pop: 7, stb: 8, mcr: 26, fuel: 8, sparks: 3, scope: { S:9, C:9, O:10, P:9, E:11 }, factions: { A1:1, A2:0, A3:0, R1:3, R2:6, R3:0, K1:0, K2:0, K3:0 } },
-      { systemId: 'GP-06', name: 'Al-Uzza Foundry Oblast', foundingNy: 23, zakrepNy: 50, ny: 158, pop: 6, stb: 8, mcr: 32, fuel: 9, sparks: 5, scope: { S:10, C:10, O:11, P:11, E:9 }, factions: { A1:1, A2:0, A3:0, R1:0, R2:0, R3:0, K1:6, K2:3, K3:0 } },
-      { systemId: 'GP-07', name: 'Manat Naval Command', foundingNy: 33, zakrepNy: 52, ny: 158, pop: 6, stb: 8, mcr: 24, fuel: 9, sparks: 3, scope: { S:9, C:10, O:11, P:10, E:9 }, factions: { A1:3, A2:6, A3:0, R1:1, R2:0, R3:0, K1:0, K2:0, K3:0 } },
-      { systemId: 'GP-10', name: 'Dushara Substrate Enclave', foundingNy: 59, zakrepNy: 85, ny: 158, pop: 6, stb: 7, mcr: 22, fuel: 7, sparks: 2, scope: { S:11, C:9, O:10, P:9, E:9 }, factions: { A1:0, A2:0, A3:0, R1:1, R2:0, R3:0, K1:3, K2:0, K3:6 } },
-      { systemId: 'GP-13', name: 'Ruda Pelagic Consortium', foundingNy: 86, zakrepNy: 115, ny: 158, pop: 6, stb: 7, mcr: 20, fuel: 8, sparks: 2, scope: { S:9, C:9, O:9, P:9, E:11 }, factions: { A1:1, A2:0, A3:0, R1:0, R2:3, R3:6, K1:0, K2:0, K3:0 } },
-      { systemId: 'GP-15', name: 'Al-Qaum High-G Bastion', foundingNy: 104, zakrepNy: 126, ny: 158, pop: 6, stb: 8, mcr: 25, fuel: 9, sparks: 5, scope: { S:9, C:10, O:10, P:11, E:8 }, factions: { A1:1, A2:0, A3:0, R1:1, R2:0, R3:0, K1:2, K2:6, K3:0 } },
-      { systemId: 'GP-17', name: 'Manaf Cairn Yards', foundingNy: 124, zakrepNy: 142, ny: 158, pop: 5, stb: 8, mcr: 22, fuel: 8, sparks: 3, scope: { S:9, C:9, O:11, P:9, E:9 }, factions: { A1:3, A2:0, A3:6, R1:0, R2:0, R3:0, K1:1, K2:0, K3:0 } },
-      { systemId: 'GP-18', name: 'Quzah Frontier Capital', foundingNy: 135, zakrepNy: 158, ny: 158, pop: 5, stb: 7, mcr: 18, fuel: 7, sparks: 2, scope: { S:9, C:9, O:10, P:9, E:9 }, factions: { A1:1, A2:0, A3:0, R1:6, R2:0, R3:2, K1:1, K2:0, K3:0 } }
+      { systemId: 'GP-01', name: 'Shams Directorate', foundingNy: -24, zakrepNy: 0, ny: 158, pop: 7, stb: 9, mcr: 34, fuel: 10, sparks: 6, lsm: 3, scope: { S:10, C:10, O:11, P:11, E:10 }, factions: { A1:6, A2:3, A3:1, R1:0, R2:0, R3:0, K1:0, K2:0, K3:0 } },
+      { systemId: 'GP-03', name: 'Al-Lat Qasr Union', foundingNy: -4, zakrepNy: 17, ny: 158, pop: 7, stb: 8, mcr: 26, fuel: 8, sparks: 3, lsm: 2, scope: { S:9, C:9, O:10, P:9, E:11 }, factions: { A1:1, A2:0, A3:0, R1:3, R2:6, R3:0, K1:0, K2:0, K3:0 } },
+      { systemId: 'GP-06', name: 'Al-Uzza Foundry Oblast', foundingNy: 23, zakrepNy: 50, ny: 158, pop: 6, stb: 8, mcr: 32, fuel: 9, sparks: 5, lsm: 2, scope: { S:10, C:10, O:11, P:11, E:9 }, factions: { A1:1, A2:0, A3:0, R1:0, R2:0, R3:0, K1:6, K2:3, K3:0 } },
+      { systemId: 'GP-07', name: 'Manat Naval Command', foundingNy: 33, zakrepNy: 52, ny: 158, pop: 6, stb: 8, mcr: 24, fuel: 9, sparks: 3, lsm: 2, scope: { S:9, C:10, O:11, P:10, E:9 }, factions: { A1:3, A2:6, A3:0, R1:1, R2:0, R3:0, K1:0, K2:0, K3:0 } },
+      { systemId: 'GP-10', name: 'Dushara Substrate Enclave', foundingNy: 59, zakrepNy: 85, ny: 158, pop: 6, stb: 7, mcr: 22, fuel: 7, sparks: 2, lsm: 1, scope: { S:11, C:9, O:10, P:9, E:9 }, factions: { A1:0, A2:0, A3:0, R1:1, R2:0, R3:0, K1:3, K2:0, K3:6 } },
+      { systemId: 'GP-13', name: 'Ruda Pelagic Consortium', foundingNy: 86, zakrepNy: 115, ny: 158, pop: 6, stb: 7, mcr: 20, fuel: 8, sparks: 2, lsm: 2, scope: { S:9, C:9, O:9, P:9, E:11 }, factions: { A1:1, A2:0, A3:0, R1:0, R2:3, R3:6, K1:0, K2:0, K3:0 } },
+      { systemId: 'GP-15', name: 'Al-Qaum High-G Bastion', foundingNy: 104, zakrepNy: 126, ny: 158, pop: 6, stb: 8, mcr: 25, fuel: 9, sparks: 5, lsm: 1, scope: { S:9, C:10, O:10, P:11, E:8 }, factions: { A1:1, A2:0, A3:0, R1:1, R2:0, R3:0, K1:2, K2:6, K3:0 } },
+      { systemId: 'GP-17', name: 'Manaf Cairn Yards', foundingNy: 124, zakrepNy: 142, ny: 158, pop: 5, stb: 8, mcr: 22, fuel: 8, sparks: 3, lsm: 2, scope: { S:9, C:9, O:11, P:9, E:9 }, factions: { A1:3, A2:0, A3:6, R1:0, R2:0, R3:0, K1:1, K2:0, K3:0 } },
+      { systemId: 'GP-18', name: 'Quzah Frontier Capital', foundingNy: 135, zakrepNy: 158, ny: 158, pop: 5, stb: 7, mcr: 18, fuel: 7, sparks: 2, lsm: 1, scope: { S:9, C:9, O:10, P:9, E:9 }, factions: { A1:1, A2:0, A3:0, R1:6, R2:0, R3:2, K1:1, K2:0, K3:0 } }
     ];
 
     const DEFAULT_RELATIONS = {
-      'GP-01::GP-07': 2,  // Shams <-> Manat (Axis A Pakt)
-      'GP-01::GP-17': 1,  // Shams <-> Manaf (Dogovor)
-      'GP-01::GP-13': -1, // Shams <-> Ruda (Bio Quarantine Embargo)
-      'GP-01::GP-10': -1, // Shams <-> Dushara (Rule One Friction)
-      'GP-06::GP-15': 2,  // Al-Uzza <-> Al-Qaum (Spark Axis Pakt)
-      'GP-03::GP-13': 1,  // Al-Lat <-> Ruda (Bio Trade Dogovor)
-      'GP-15::GP-18': 1   // Al-Qaum <-> Quzah (Spark Supply Dogovor)
+      'GP-01::GP-07': 2,
+      'GP-01::GP-17': 1,
+      'GP-01::GP-13': -1,
+      'GP-01::GP-10': -1,
+      'GP-06::GP-15': 2,
+      'GP-03::GP-13': 1,
+      'GP-15::GP-18': 1
     };
 
     const SINGULARITY = {
@@ -664,7 +679,7 @@
     ];
 
     // =========================================================================
-    // 2. UNIFIED CAMPAIGN STATE & PERSISTENCE
+    // 2. UNIFIED CAMPAIGN STATE, RESOURCE HISTORY & PERSISTENCE
     // =========================================================================
     let systems = structuredClone(EMBEDDED_SYSTEMS);
     let state = loadUnifiedState();
@@ -674,11 +689,9 @@
     let selectedNeighborIds = new Set();
     let fowMode = null;
 
-    // Active Smena session state (in-memory per turn)
-    let activeSmena = null; // { systemId, advisoryDM, attempted: Set, chainDMs: {}, log: [], finished: false, lastGen: null }
-    let smenaClockMode = 'generational'; // 'generational' (6d6/8d6 NY) | 'annual' (1/1d3 NY)
+    let activeSmena = null;
+    let smenaClockMode = 'generational';
 
-    // Timeline & Pre-Arrival Expansion Pack state
     let timelineMode = false;
     let currentNY = 158;
     let maxTimelineNY = 220;
@@ -694,9 +707,41 @@
 
     function relKey(a, b) { return a < b ? `${a}::${b}` : `${b}::${a}`; }
 
+    function ensurePolityResources(pol) {
+      if (!pol) return;
+      if (pol.lsm === undefined || pol.lsm === null) pol.lsm = pol.pop >= 5 ? 2 : 1;
+      if (!Array.isArray(pol.resourceHistory) || pol.resourceHistory.length === 0) {
+        pol.resourceHistory = [{
+          ny: Number(pol.ny) || 0,
+          label: 'Baseline',
+          mcr: Number(pol.mcr) || 0,
+          fuel: Number(pol.fuel) || 0,
+          sparks: Number(pol.sparks) || 0,
+          lsm: Number(pol.lsm) || 0
+        }];
+      }
+    }
+
+    function recordResourceSnapshot(pol, label) {
+      if (!pol) return;
+      ensurePolityResources(pol);
+      pol.resourceHistory.push({
+        ny: Number(pol.ny) || 0,
+        label: label || `Update (${pol.ny} NY)`,
+        mcr: Number(pol.mcr) || 0,
+        fuel: Number(pol.fuel) || 0,
+        sparks: Number(pol.sparks) || 0,
+        lsm: Number(pol.lsm) || 0
+      });
+    }
+
     function makeDefaultState() {
       const polities = {};
-      for (const sp of DEFAULT_SPIRES) polities[sp.systemId] = structuredClone(sp);
+      for (const sp of DEFAULT_SPIRES) {
+        const p = structuredClone(sp);
+        ensurePolityResources(p);
+        polities[sp.systemId] = p;
+      }
       return {
         version: 3,
         generated: {},
@@ -709,21 +754,45 @@
       };
     }
 
+    function makeFreshZeroState() {
+      const shams = structuredClone(DEFAULT_SPIRES[0]);
+      shams.ny = 0;
+      shams.pop = 4;
+      shams.stb = 6;
+      shams.mcr = 12;
+      shams.fuel = 2;
+      shams.sparks = 0;
+      shams.lsm = 3;
+      shams.scope = { S: 10, C: 10, O: 7, P: 9, E: 10 };
+      shams.resourceHistory = [{ ny: 0, label: '0 NY Shams Zakrep', mcr: 12, fuel: 2, sparks: 0, lsm: 3 }];
+      return {
+        version: 3,
+        generated: {},
+        notes: {},
+        states: { 'GP-01': 'populated' },
+        biomes: {},
+        polities: { 'GP-01': shams },
+        relations: {},
+        events: []
+      };
+    }
+
     function loadUnifiedState() {
       const def = makeDefaultState();
       try {
         const raw = localStorage.getItem(UNIFIED_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const polities = { ...def.polities, ...(parsed.polities || {}) };
+          Object.values(polities).forEach(ensurePolityResources);
           return {
             ...def,
             ...parsed,
-            polities: { ...def.polities, ...(parsed.polities || {}) },
+            polities,
             relations: { ...def.relations, ...(parsed.relations || {}) },
             events: Array.isArray(parsed.events) ? parsed.events : []
           };
         }
-        // Migrate from legacy starmap v2 if present
         const legMap = localStorage.getItem(LEGACY_MAP_KEY);
         if (legMap) {
           const m = JSON.parse(legMap);
@@ -739,7 +808,6 @@
     function saveUnifiedState() {
       try {
         localStorage.setItem(UNIFIED_KEY, JSON.stringify(state));
-        // Mirror compatible subsets so index.html, ships.html, chargen.html, phenotypes.html stay in sync
         localStorage.setItem(LEGACY_MAP_KEY, JSON.stringify({
           version: 2, generated: state.generated, notes: state.notes, states: state.states, biomes: state.biomes
         }));
@@ -755,7 +823,17 @@
     }
 
     function addTimelineEvent(evt) {
-      const rec = { id: `evt-${Date.now()}-${Math.floor(Math.random()*999)}`, source: 'campaign', ...evt };
+      const pol = evt.systemId ? state.polities[evt.systemId] : null;
+      const snapshot = evt.snapshot || (pol ? {
+        pop: pol.pop,
+        scope: ['S','C','O','P','E'].map(k => `${k}${pol.scope[k]}`).join('·'),
+        ark: computeArkFromFactions(pol.factions).stamp,
+        capital: pol.mcr,
+        fuel: pol.fuel,
+        sparks: pol.sparks,
+        lsm: pol.lsm ?? 0
+      } : undefined);
+      const rec = { id: `evt-${Date.now()}-${Math.floor(Math.random()*999)}`, source: 'campaign', ...evt, ...(snapshot ? { snapshot } : {}) };
       state.events.push(rec);
       if (rec.ny > maxTimelineNY - 15) {
         maxTimelineNY = Math.ceil((rec.ny + 25) / 10) * 10;
@@ -816,19 +894,9 @@
         const rawDice = isMishap ? (Math.floor(Math.random() * 3) + 1) : 1;
         const diceExpr = isMishap ? '1d3' : '1';
         const finalNY = rawDice;
-        return {
-          mode: 'annual',
-          rawDice,
-          diceExpr,
-          modTotal: 0,
-          modNotes: [],
-          finalNY,
-          prevNY,
-          nextNY: prevNY + finalNY
-        };
+        return { mode: 'annual', rawDice, diceExpr, modTotal: 0, modNotes: [], finalNY, prevNY, nextNY: prevNY + finalNY };
       }
 
-      // Generational Mode: 6d6 NY (Banked) vs 8d6 NY (Failed/Mishap) + ARK/Frontier modifiers (min 6 NY)
       const diceCount = isMishap ? 8 : 6;
       const rawDice = rollNd6(diceCount);
       const diceExpr = `${diceCount}d6`;
@@ -836,30 +904,12 @@
       let modTotal = 0;
       const modNotes = [];
 
-      if (ark.sums.R >= 3) {
-        modTotal -= 2;
-        modNotes.push('Axis R -2');
-      }
-      if (ark.sums.K >= 3 || (pol.scope && pol.scope.S >= 11)) {
-        modTotal += 4;
-        modNotes.push('Axis K/Longevity +4');
-      }
-      if (pol.stb <= 4 || hasHarshEnvironment(eff)) {
-        modTotal -= 3;
-        modNotes.push('Harsh Frontier -3');
-      }
+      if (ark.sums.R >= 3) { modTotal -= 2; modNotes.push('Axis R -2'); }
+      if (ark.sums.K >= 3 || (pol.scope && pol.scope.S >= 11)) { modTotal += 4; modNotes.push('Axis K/Longevity +4'); }
+      if (pol.stb <= 4 || hasHarshEnvironment(eff)) { modTotal -= 3; modNotes.push('Harsh Frontier -3'); }
 
       const finalNY = Math.max(6, rawDice + modTotal);
-      return {
-        mode: 'generational',
-        rawDice,
-        diceExpr,
-        modTotal,
-        modNotes,
-        finalNY,
-        prevNY,
-        nextNY: prevNY + finalNY
-      };
+      return { mode: 'generational', rawDice, diceExpr, modTotal, modNotes, finalNY, prevNY, nextNY: prevNY + finalNY };
     }
 
     function applyEndOfSmenaDiplomacy(pol) {
@@ -895,9 +945,7 @@
       isPlaying = false;
       const playBtn = document.getElementById('btn-tl-play');
       if (playBtn) playBtn.innerHTML = '&#9654;';
-      if (yr > maxTimelineNY) {
-        maxTimelineNY = Math.ceil((yr + 25) / 10) * 10;
-      }
+      if (yr > maxTimelineNY) maxTimelineNY = Math.ceil((yr + 25) / 10) * 10;
       currentNY = yr;
       syncTimelineBounds();
       applyTimelineFrame();
@@ -912,17 +960,13 @@
       return { tier: 1, label: 'Tier 1 · Stanka (Cairn)' };
     }
 
-    function getRelation(idA, idB) {
-      return state.relations[relKey(idA, idB)] ?? 0;
-    }
-
+    function getRelation(idA, idB) { return state.relations[relKey(idA, idB)] ?? 0; }
     function setRelation(idA, idB, val) {
       const clamped = Math.max(-3, Math.min(3, val));
       state.relations[relKey(idA, idB)] = clamped;
       saveUnifiedState();
       updateDiplomacyLines();
     }
-
     function getAlignmentDM(polA, polB) {
       const a = computeArkFromFactions(polA.factions).domAxis;
       const b = computeArkFromFactions(polB.factions).domAxis;
@@ -936,6 +980,7 @@
     function roll2d6() { return Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2; }
     function rollNd6(n) { let s = 0; for (let i = 0; i < n; i++) s += Math.floor(Math.random() * 6) + 1; return s; }
     function clamp(v, lo = 0, hi = 12) { return Math.max(lo, Math.min(hi, v)); }
+    function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
     function spectralColor(spectral) {
       const s = (spectral || '').toUpperCase();
@@ -947,6 +992,72 @@
       if (c === 'G') return 0xfacc15;
       if (c === 'K') return 0xfb923c;
       return 0xf87171;
+    }
+
+    function buildResourceChartSVG(pol) {
+      ensurePolityResources(pol);
+      const pts = pol.resourceHistory.slice().sort((a, b) => a.ny - b.ny);
+      const activeKeys = RESOURCE_SERIES.filter(s => visibleSeries[s.key]);
+      if (!activeKeys.length) {
+        return `<div class="h-32 flex items-center justify-center font-mono text-[10px] text-slate-500">Toggle a resource above to plot.</div>`;
+      }
+
+      const W = 400, H = 145;
+      const padL = 32, padR = 14, padT = 12, padB = 24;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+
+      const minNY = pts[0].ny;
+      const maxNY = pts[pts.length - 1].ny;
+      const spanNY = Math.max(1, maxNY - minNY);
+
+      let minVal = 0, maxVal = 4;
+      pts.forEach(pt => {
+        activeKeys.forEach(s => {
+          const v = Number(pt[s.key]) || 0;
+          if (v < minVal) minVal = v;
+          if (v > maxVal) maxVal = v;
+        });
+      });
+      if (maxVal === minVal) maxVal = minVal + 4;
+      const spanVal = maxVal - minVal;
+
+      const xOf = ny => pts.length === 1 ? padL + innerW / 2 : padL + ((ny - minNY) / spanNY) * innerW;
+      const yOf = val => padT + innerH - ((val - minVal) / spanVal) * innerH;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 3; i++) {
+        const val = minVal + (spanVal * i) / 3;
+        const y = yOf(val);
+        const lbl = Number.isInteger(val) ? val : val.toFixed(1);
+        gridSvg += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(30,41,59,0.9)" stroke-dasharray="${val === 0 ? '' : '3,3'}" />
+          <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.5">${lbl}</text>
+        `;
+      }
+
+      let xAxisSvg = '';
+      if (pts.length === 1) {
+        xAxisSvg = `<text x="${xOf(minNY)}" y="${H - 7}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5">${minNY} NY</text>`;
+      } else {
+        const idxs = pts.length > 2 ? [0, Math.floor(pts.length / 2), pts.length - 1] : [0, pts.length - 1];
+        idxs.forEach((idx, pos) => {
+          const pt = pts[idx];
+          const anchor = pos === 0 ? 'start' : pos === idxs.length - 1 ? 'end' : 'middle';
+          xAxisSvg += `<text x="${xOf(pt.ny)}" y="${H - 7}" text-anchor="${anchor}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5">${pt.ny} NY</text>`;
+        });
+      }
+
+      const linesSvg = activeKeys.map(s => {
+        const d = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.ny).toFixed(1)},${yOf(Number(pt[s.key]) || 0).toFixed(1)}`).join(' ');
+        const dots = pts.map(pt => {
+          const v = Number(pt[s.key]) || 0;
+          return `<circle cx="${xOf(pt.ny).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.8" fill="${s.color}" stroke="#070a10" stroke-width="1"><title>${escHtml(pt.label)} (${pt.ny} NY) — ${s.label}: ${v}</title></circle>`;
+        }).join('');
+        return `${pts.length > 1 ? `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />` : ''}${dots}`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Resource History Line Graph">${gridSvg}${linesSvg}${xAxisSvg}</svg>`;
     }
 
     // --- 5-'Sphere Biome Engine ---
@@ -1106,12 +1217,12 @@
 
       if (officialCanonData) {
         const hasLocal = !!localStorage.getItem(UNIFIED_KEY);
-        // Merge official hosted canon underneath any local GM overlay
         if (officialCanonData.polities && typeof officialCanonData.polities === 'object') {
           const canonPols = Array.isArray(officialCanonData.polities)
             ? Object.fromEntries(officialCanonData.polities.map(p => [p.systemId, p]))
             : officialCanonData.polities;
           state.polities = hasLocal ? { ...canonPols, ...state.polities } : structuredClone(canonPols);
+          Object.values(state.polities).forEach(ensurePolityResources);
         }
         if (officialCanonData.relations && typeof officialCanonData.relations === 'object') {
           state.relations = hasLocal ? { ...officialCanonData.relations, ...state.relations } : structuredClone(officialCanonData.relations);
@@ -1133,15 +1244,12 @@
             }
           }
           if (hasLocal) {
-            for (const e of state.events) {
-              byId.set(e.id || `local-${e.ny}-${e.title}`, e);
-            }
+            for (const e of state.events) byId.set(e.id || `local-${e.ny}-${e.title}`, e);
           }
           state.events = Array.from(byId.values());
         }
       }
 
-      // Expand maxTimelineNY to fit all loaded events
       const maxEvt = getAllEvents().reduce((m, e) => Math.max(m, e.ny), 158);
       maxTimelineNY = Math.max(220, Math.ceil((maxEvt + 20) / 10) * 10);
       updateCanonStatusPill();
@@ -1159,7 +1267,6 @@
     }
 
     function buildOfficialCanonPayload() {
-      // Deduplicate all public events (strictly excluding Pre-Arrival GM spoilers)
       const byId = new Map();
       for (const e of buildCanonEvents()) byId.set(e.id, e);
       for (const e of state.events) {
@@ -1245,7 +1352,6 @@
     let camAnim = null;
     controls.addEventListener('start', () => { camAnim = null; });
 
-    // Background dust + subtle reference grid
     {
       const bgGeo = new THREE.BufferGeometry();
       const pts = [];
@@ -1315,7 +1421,6 @@
       }
       mesh.material.needsUpdate = true;
 
-      // ARK Axis Ideology Halo
       const showArk = document.getElementById('toggle-ark-halos')?.checked;
       const pol = state.polities[sys.id];
       if (arkHalo) {
@@ -1398,7 +1503,6 @@
       starGroup.clear(); linkGroup.clear(); highlightLinkGroup.clear(); waypointGroup.clear();
       interactiveMeshes.length = 0; meshById.clear(); labelsLayer.innerHTML = ''; labelElems.clear(); neighborsMap = new Map();
 
-      // The Djinn
       const bhMesh = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
       bhMesh.userData = { kind: 'DJINN', data: SINGULARITY };
       const acc = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.95, 48), new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
@@ -1408,7 +1512,6 @@
       starGroup.add(bhMesh); interactiveMeshes.push(bhMesh); meshById.set('DJINN', bhMesh);
       addLabel('DJINN', 'THE DJINN [0,0,0]', 'djinn', new THREE.Vector3(0, 0, 0), true);
 
-      // 113 Systems
       const sphereGeo = new THREE.SphereGeometry(1, 16, 16);
       const glowTex = createGlowTexture('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.18)');
       const ringHollowTex = createRingTexture(false);
@@ -1450,7 +1553,6 @@
         addLabel(sys.id, `${sys.id} ${sys.name}`, sys.group === 'GP' ? 'gp' : sys.group === 'FS' ? 'fs' : '', mesh.position, isKey);
       }
 
-      // Jump Links <= 5.00 ly
       const gpPts = [], fsPts = [], otherPts = [];
       for (let i = 0; i < systems.length; i++) {
         for (let j = i + 1; j < systems.length; j++) {
@@ -1467,7 +1569,6 @@
       const addLS = (pts, col, op) => { if (!pts.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); linkGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op }))); };
       addLS(gpPts, 0xf5b041, 0.55); addLS(fsPts, 0xa78bfa, 0.38); addLS(otherPts, 0x38bdf8, 0.2);
 
-      // Waypoints
       for (const wp of WAYPOINTS) {
         const pos = new THREE.Vector3(...wp.visualCoords);
         const holder = new THREE.Group(); holder.position.copy(pos);
@@ -1518,7 +1619,7 @@
     }
 
     // =========================================================================
-    // 6. SYSTEM INTERACTION WINDOW (4 TABS: ASTROMETRY / NATION / DIPLOMACY / CHRONICLE)
+    // 6. SYSTEM INTERACTION WINDOW (4 TABS)
     // =========================================================================
     function getEffectiveSystem(sys) {
       return sys.canon ? sys : (state.generated[sys.id] ? { ...sys, ...state.generated[sys.id] } : sys);
@@ -1571,7 +1672,6 @@
       else renderChronicleTab(item, body);
     }
 
-    // --- TAB 1: ASTROMETRY & BIOMES ---
     function renderAstrometryTab(item, eff, body) {
       const tier = fowMode ? fowMode.tier : 2;
       const curSt = getExplorationState(item);
@@ -1654,7 +1754,6 @@
       if (notes) notes.addEventListener('input', () => { state.notes[item.id] = notes.value; saveUnifiedState(); });
     }
 
-    // --- TAB 2: NATION & SMENA ENGINE + 9-FACTION POOL + SCOPE + OSVOY ---
     function renderNationTab(item, eff, body) {
       if (fowMode) {
         body.innerHTML = `<div class="p-3 rounded-lg border border-amber-400/40 bg-amber-500/10 font-mono text-[11px] text-amber-200">Nation &amp; Smena Simulator is GM-only in Fog-of-War mode.</div>`;
@@ -1699,12 +1798,14 @@
             foundingNy = state.polities[parentId].ny + transitTimes(d).tabletopNY + 1;
             setRelation(parentId, item.id, 1);
           }
-          state.polities[item.id] = {
+          const newPol = {
             systemId: item.id, name, originSystemId: parentId || null,
             foundingNy, zakrepNy: null, ny: foundingNy,
-            pop: 2, stb: 7, mcr: 10, fuel: 4, sparks: 1,
+            pop: 2, stb: 7, mcr: 10, fuel: 4, sparks: 1, lsm: 1,
             scope: { S:8, C:8, O:8, P:8, E:8 }, factions: facs
           };
+          newPol.resourceHistory = [{ ny: foundingNy, label: 'Founding', mcr: 10, fuel: 4, sparks: 1, lsm: 1 }];
+          state.polities[item.id] = newPol;
           state.states[item.id] = 'surveyed';
           addTimelineEvent({ ny: foundingNy, systemId: item.id, systemName: item.name, category: 'osvoy', title: `${name} Founded in ${item.name}`, originSystemId: parentId || null });
           updateStarVisual(item);
@@ -1714,6 +1815,7 @@
         return;
       }
 
+      ensurePolityResources(pol);
       const ark = computeArkFromFactions(pol.factions);
       const tierInfo = getPolityTier(pol);
       if (!activeSmena || activeSmena.systemId !== item.id) {
@@ -1724,7 +1826,6 @@
       const neighbors = neighborsMap.get(item.id) || [];
 
       body.innerHTML = `
-        <!-- Polity KPI Header -->
         <div class="rounded-lg border border-gold/40 bg-void/75 p-2.5 space-y-2">
           <div class="flex items-center justify-between">
             <div>
@@ -1736,15 +1837,15 @@
               <div class="text-[9.5px] text-slate-400">POP ${pol.pop} (10<sup>${pol.pop}</sup>)</div>
             </div>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 font-mono text-[10px] text-center">
-            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8.5px]">STB</span><strong class="text-emerald-300">${pol.stb}</strong></div>
-            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8.5px]">MCr</span><strong class="text-amber-200">${pol.mcr}</strong></div>
-            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8.5px]">FUEL</span><strong class="text-sky-300">${pol.fuel}</strong></div>
-            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8.5px]">SPARKS</span><strong class="text-violet-300">${pol.sparks}</strong></div>
+          <div class="grid grid-cols-5 gap-1 font-mono text-[10px] text-center">
+            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">STB</span><strong class="text-emerald-300">${pol.stb}</strong></div>
+            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">MCr</span><strong class="text-amber-200">${pol.mcr}</strong></div>
+            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">FUEL</span><strong class="text-sky-300">${pol.fuel}</strong></div>
+            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">SPARKS</span><strong class="text-violet-300">${pol.sparks}</strong></div>
+            <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">LSM</span><strong class="${pol.lsm < 0 ? 'text-rose-300' : 'text-emerald-300'}">${pol.lsm >= 0 ? '+' : ''}${pol.lsm}</strong></div>
           </div>
         </div>
 
-        <!-- Press-Your-Luck Smena Turn Engine -->
         <div class="rounded-lg border border-cyan/40 bg-void/65 p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1 font-mono text-[10px]">
             <span class="font-bold text-cyan uppercase">// SMENA ENGINE (2d6 vs 8+)</span>
@@ -1782,7 +1883,6 @@
           </div>
         </div>
 
-        <!-- SCOPE Tech Bay (TL 7-12) -->
         <div class="rounded-lg border border-hair bg-void/65 p-2.5 space-y-1.5">
           <div class="flex justify-between font-mono text-[10px] text-slate-400 uppercase"><span>SCOPE Tech Bay (TL 7–12)</span><span>Click to Upgrade (4 MCr)</span></div>
           <div class="grid grid-cols-5 gap-1 font-mono text-[10px] text-center">
@@ -1790,7 +1890,6 @@
           </div>
         </div>
 
-        <!-- 9-Faction Strength Pool (10 Points) -->
         <div class="rounded-lg border border-hair bg-void/65 p-2.5 space-y-2">
           <div class="flex items-center justify-between font-mono text-[10px]">
             <span class="font-bold text-gold uppercase">9-Faction Strength Pool</span>
@@ -1813,7 +1912,6 @@
           </div>
         </div>
 
-        <!-- Osvoy Colony Launcher -->
         <div class="rounded-lg border border-hair bg-void/65 p-2.5 space-y-2 font-mono text-[10px]">
           <div class="font-bold text-sky-300 uppercase">// OSVOY COLONY LAUNCHER (&le;5.0 ly)</div>
           ${neighbors.length ? `
@@ -1828,13 +1926,11 @@
         </div>
       `;
 
-      // Wire Smena Clock Selector
       document.getElementById('sel-smena-clock')?.addEventListener('change', e => {
         smenaClockMode = e.target.value;
         renderNationTab(item, eff, body);
       });
 
-      // Wire SS Advisory
       document.getElementById('btn-ss-advise')?.addEventListener('click', () => {
         if (activeSmena.advisoryDM !== null) return;
         const r = roll2d6() + Math.max(0, pol.scope.S - 8) + (ark.majority?.id === 'K3' ? 1 : 0);
@@ -1843,7 +1939,6 @@
         renderNationTab(item, eff, body);
       });
 
-      // Wire Colony Skills (Press-Your-Luck)
       body.querySelectorAll('.smena-skill-btn').forEach(btn => btn.addEventListener('click', () => {
         const skId = btn.dataset.skill;
         const sk = COLONY_SKILLS.find(x => x.id === skId);
@@ -1862,8 +1957,8 @@
         if (roll >= 8) {
           const effect = roll - 8;
           if (skId === 'mining') pol.mcr += 3 + Math.floor(effect / 2);
-          if (skId === 'fuel') pol.fuel += 2;
-          if (skId === 'ecology') pol.stb = Math.min(12, pol.stb + 1);
+          if (skId === 'fuel') { pol.fuel += 2; pol.lsm += 1; }
+          if (skId === 'ecology') { pol.stb = Math.min(12, pol.stb + 1); pol.lsm += 1; }
           if (skId === 'pop') {
             pol.pop = Math.min(10, pol.pop + 1);
             if (pol.pop >= 4 && !pol.zakrepNy) {
@@ -1878,23 +1973,24 @@
           if (skId === 'security') pol.stb = Math.min(12, pol.stb + 1);
           if (skId === 'research') pol.mcr += 2;
 
-          // Unlock next chain DM
           const nextMap = { mining:'orbital', fuel:'trade', ecology:'pop', pop:'research', orbital:'security', trade:'mining', security:'ecology', research:'fuel' };
           activeSmena.chainDMs[nextMap[skId]] = (activeSmena.chainDMs[nextMap[skId]] || 0) + 1;
           activeSmena.log.push(`<span class="text-emerald-300">✓ ${sk.name} (${roll} vs 8+): Success! (${sk.chain})</span>`);
           saveUnifiedState();
         } else {
-          // Forced Stop & Mishap -> Calculate Generation Length & Jump Timeline
           const gen = computeSmenaAdvance(pol, eff, true);
           pol.ny = gen.nextNY;
           pol.stb = Math.max(1, pol.stb - 1);
           pol.mcr = Math.max(0, pol.mcr - 2);
+          if (skId === 'fuel') pol.fuel = Math.max(0, pol.fuel - 1);
+          if (skId === 'ecology') pol.lsm -= 1;
           if (skId === 'trade' && ark.majority && ark.opposition.length) {
             const opp = ark.opposition[0];
             pol.factions[ark.majority.id] = Math.max(0, pol.factions[ark.majority.id] - 1);
             pol.factions[opp.id] = Math.min(10, (pol.factions[opp.id] || 0) + 1);
           }
           const dipNotes = applyEndOfSmenaDiplomacy(pol);
+          recordResourceSnapshot(pol, `Mishap (${sk.name})`);
           activeSmena.finished = true;
           activeSmena.lastGen = gen;
           activeSmena.log.push(`<span class="text-rose-400">✕ ${sk.name} (${roll} vs 8+): MISHAP — ${sk.mishap}. Gen +${gen.finalNY} NY → ${pol.ny} NY.</span>`);
@@ -1906,11 +2002,11 @@
         renderNationTab(item, eff, body);
       }));
 
-      // Bank Wins -> Calculate Generation Length & Jump Timeline
       document.getElementById('btn-bank-smena')?.addEventListener('click', () => {
         const gen = computeSmenaAdvance(pol, eff, false);
         pol.ny = gen.nextNY;
         const dipNotes = applyEndOfSmenaDiplomacy(pol);
+        recordResourceSnapshot(pol, `Smena Banked (+${gen.finalNY} NY)`);
         activeSmena.finished = true;
         activeSmena.lastGen = gen;
         activeSmena.log.push(`<span class="text-gold">★ Smena Banked cleanly (+${gen.finalNY} NY → ${pol.ny} NY).</span>`);
@@ -1924,17 +2020,16 @@
         renderNationTab(item, eff, body);
       });
 
-      // SCOPE Upgrade
       body.querySelectorAll('.scope-up-btn').forEach(b => b.addEventListener('click', () => {
         const k = b.dataset.scope;
         if (pol.scope[k] >= 12) return;
         if (pol.mcr < 4) { alert('Need 4 MCr to upgrade SCOPE domain.'); return; }
         pol.mcr -= 4; pol.scope[k] += 1;
+        recordResourceSnapshot(pol, `SCOPE ${k}${pol.scope[k]}`);
         addTimelineEvent({ ny: pol.ny, systemId: item.id, systemName: item.name, category: 'smena', title: `${pol.name} Upgrades SCOPE ${k} to TL ${pol.scope[k]}` });
         renderNationTab(item, eff, body);
       }));
 
-      // 9-Faction Strength Steppers
       body.querySelectorAll('.fac-step-btn').forEach(b => b.addEventListener('click', () => {
         const fid = b.dataset.fId, d = Number(b.dataset.fD);
         const cur = pol.factions[fid] || 0;
@@ -1947,7 +2042,6 @@
         renderNationTab(item, eff, body);
       }));
 
-      // Osvoy Launcher
       document.getElementById('btn-launch-osvoy')?.addEventListener('click', () => {
         const tId = document.getElementById('osvoy-target').value;
         const ch = OSVOY_CHARTERS.find(x => x.id === document.getElementById('osvoy-charter').value);
@@ -1959,6 +2053,7 @@
         const d = dist3D(item.coords, tSys.coords);
         const foundingNy = pol.ny + transitTimes(d).tabletopNY + 1;
         pol.mcr -= ch.mcr; pol.fuel -= ch.fuel; pol.sparks -= ch.sparks;
+        recordResourceSnapshot(pol, `Osvoy → ${tSys.name}`);
 
         const childFacs = structuredClone(pol.factions);
         if (ch.id === 'exile' && ark.opposition.length && ark.majority) {
@@ -1972,7 +2067,8 @@
         state.polities[tId] = {
           systemId: tId, name: `Stanka ${tSys.name}`, originSystemId: item.id,
           foundingNy, zakrepNy: null, ny: foundingNy,
-          pop: 2, stb: 7, mcr: 8, fuel: 3, sparks: 1,
+          pop: 2, stb: 7, mcr: 8, fuel: 3, sparks: 1, lsm: 1,
+          resourceHistory: [{ ny: foundingNy, label: 'Founding', mcr: 8, fuel: 3, sparks: 1, lsm: 1 }],
           scope: { S:8, C:8, O:8, P:8, E:8 }, factions: childFacs
         };
         state.states[tId] = 'surveyed';
@@ -1986,7 +2082,6 @@
       });
     }
 
-    // --- TAB 3: BILATERAL RELATIONS (-3 VOYNA TO +3 SOYUZ) ---
     function renderDiplomacyTab(item, body) {
       const pol = state.polities[item.id];
       if (!pol) {
@@ -2057,6 +2152,7 @@
           if (r >= 8) {
             target.mcr = Math.max(0, target.mcr - 2);
             target.fuel = Math.max(0, target.fuel - 1);
+            recordResourceSnapshot(target, 'Kholod Proxy Raid');
             addTimelineEvent({ ny: pol.ny, systemId: tId, systemName: target.name, category: 'treaty', title: `Kholod Proxy Raid strikes ${target.name} (-2 MCr, -1 Fuel)` });
           } else {
             pol.stb = Math.max(1, pol.stb - 1);
@@ -2068,10 +2164,26 @@
       }));
     }
 
-    // --- TAB 4: SYSTEM CHRONICLE ---
+    // --- TAB 4: SYSTEM CHRONICLE + RESOURCE HISTORY LINE GRAPH ---
     function renderChronicleTab(item, body) {
       const evts = getAllEvents().filter(e => e.systemId === item.id);
+      const pol = state.polities[item.id];
+      const chartHtml = pol ? `
+        <div class="rounded-lg border border-hair bg-void/70 p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1 font-mono text-[9.5px]">
+            <span class="font-bold text-cyan uppercase">// Resource History</span>
+            <div class="flex flex-wrap gap-1">
+              ${RESOURCE_SERIES.map(s => `
+                <button type="button" data-toggle-series="${s.key}" class="res-toggle ${visibleSeries[s.key] ? '' : 'is-off'} inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-hair bg-panel text-slate-200 hover:border-cyan/60">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${s.color}"></span>${s.label}
+                </button>`).join('')}
+            </div>
+          </div>
+          ${buildResourceChartSVG(pol)}
+        </div>` : '';
+
       body.innerHTML = `
+        ${chartHtml}
         ${!fowMode ? `
           <div class="rounded-lg border border-hair bg-void/65 p-2.5 space-y-1.5 font-mono text-[10px]">
             <div class="font-bold text-gold uppercase">+ Log Custom System Event</div>
@@ -2088,6 +2200,12 @@
               <div class="text-[11px] font-medium mt-0.5">${ev.title}</div>
             </button>`).join('') : '<div class="font-mono text-[11px] text-slate-500">No historical milestones logged for this system yet.</div>'}
         </div>`;
+
+      body.querySelectorAll('[data-toggle-series]').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.toggleSeries;
+        visibleSeries[k] = !visibleSeries[k];
+        renderChronicleTab(item, body);
+      }));
 
       body.querySelectorAll('.sys-evt-btn').forEach(b => b.addEventListener('click', () => {
         timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;';
@@ -2329,6 +2447,17 @@
       a.click();
     });
 
+    document.getElementById('btn-fresh-zero').addEventListener('click', () => {
+      if (!confirm('Start a fresh 0 NY simulation with only Shams Directorate? This replaces your local sandbox state (GitHub canon is untouched).')) return;
+      state = makeFreshZeroState();
+      saveUnifiedState();
+      currentNY = 0;
+      timelineMode = false;
+      buildScene();
+      applyTimelineFrame();
+      renderMasterChronicle();
+    });
+
     document.getElementById('btn-reset-canon').addEventListener('click', async () => {
       if (!confirm('Reset your local sandbox edits and reload the hosted Official Canon from GitHub?')) return;
       try { localStorage.removeItem(UNIFIED_KEY); } catch (e) {}
@@ -2339,7 +2468,6 @@
       renderMasterChronicle();
     });
 
-    // Search
     const searchInput = document.getElementById('search-input'), searchResults = document.getElementById('search-results');
     searchInput.addEventListener('input', () => {
       const q = searchInput.value.trim().toLowerCase();
@@ -2353,7 +2481,6 @@
       searchResults.classList.remove('hidden');
     });
 
-    // Raycast Click -> Zoom & Frame Neighbors + Open System Window
     const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
     canvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
@@ -2367,7 +2494,6 @@
       if (hits.length) focusById(hits[0].object.userData.data.id);
     });
 
-    // Timeline Controls
     document.getElementById('btn-tl-mode').addEventListener('click', () => { timelineMode = !timelineMode; if (!timelineMode) { isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; } applyTimelineFrame(); });
     document.getElementById('btn-tl-play').addEventListener('click', () => { if (!timelineMode) { timelineMode = true; if (currentNY >= maxTimelineNY) currentNY = Number(document.getElementById('timeline-slider').min); } isPlaying = !isPlaying; document.getElementById('btn-tl-play').innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;'; lastPlayTick = performance.now(); applyTimelineFrame(); });
     document.getElementById('btn-tl-speed').addEventListener('click', () => { playSpeedIdx = (playSpeedIdx + 1) % PLAY_SPEEDS.length; document.getElementById('btn-tl-speed').textContent = `${PLAY_SPEEDS[playSpeedIdx]}x`; });
@@ -2383,7 +2509,6 @@
     });
     document.getElementById('tl-ticker-btn').addEventListener('click', e => { if (e.currentTarget.dataset.sysId) focusById(e.currentTarget.dataset.sysId); });
 
-    // Pre-Arrival Expansion Pack Loader
     document.getElementById('btn-pre-arrival').addEventListener('click', () => {
       if (!preArrivalPack) document.getElementById('file-pre-arrival').click();
       else { preArrivalEnabled = !preArrivalEnabled; updatePreArrivalUI(); if (preArrivalEnabled && !timelineMode) { timelineMode = true; currentNY = -727; } applyTimelineFrame(); }
@@ -2405,7 +2530,6 @@
       updatePreArrivalUI(); applyTimelineFrame();
     });
 
-    // Share & Unified Export / Import
     document.getElementById('btn-copy-share').addEventListener('click', async () => {
       if (!selectedId) return;
       const url = `${location.origin}${location.pathname}#share=${btoa(JSON.stringify({ id: selectedId, tier: Number(document.getElementById('share-tier').value) }))}`;
@@ -2419,7 +2543,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.2.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.3.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
@@ -2433,7 +2557,10 @@
       try {
         const p = JSON.parse(await file.text());
         if (Array.isArray(p.systems)) systems = p.systems;
-        if (p.state) state = { ...makeDefaultState(), ...p.state };
+        if (p.state) {
+          state = { ...makeDefaultState(), ...p.state };
+          Object.values(state.polities).forEach(ensurePolityResources);
+        }
         saveUnifiedState(); buildScene(); applyTimelineFrame();
       } catch (err) { alert('Could not parse .tvg / .json campaign file.'); }
       e.target.value = '';
@@ -2496,11 +2623,9 @@
       updateLabels();
     }
 
-    // Boot
     (async () => {
       resize();
       await tryLoadOfficialCanon();
-      // Load saved Pre-Arrival Pack if present in GM localStorage
       try {
         const savedPre = localStorage.getItem(PRE_ARRIVAL_KEY);
         if (savedPre) { preArrivalPack = JSON.parse(savedPre); preArrivalBySys = new Map(preArrivalPack.systems.map(x => [x.systemId, x])); }
