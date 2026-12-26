@@ -62,6 +62,10 @@
       background: rgba(245, 158, 11, 0.08);
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
     }
+    .res-toggle.is-off {
+      opacity: 0.4;
+      filter: grayscale(0.8);
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
@@ -175,7 +179,7 @@
           </button>
           <button type="button" class="ws-tab px-3 py-2.5 rounded-lg border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-tab="log">
             <div class="text-[9px] text-slate-400 uppercase tracking-wider">Tab 04</div>
-            <div>Chronicle &amp; Log</div>
+            <div>Chronicle &amp; Graph</div>
           </button>
         </div>
 
@@ -188,7 +192,7 @@
         <!-- TAB 3: OSVOY COLONY LAUNCHER -->
         <div id="tab-osvoy" class="ws-panel hidden space-y-4"></div>
 
-        <!-- TAB 4: POLITY CHRONICLE & LOG -->
+        <!-- TAB 4: POLITY CHRONICLE & RESOURCE GRAPH -->
         <div id="tab-log" class="ws-panel hidden space-y-4"></div>
       </section>
     </div>
@@ -441,6 +445,13 @@
         { id: "trade", name: "Trade & Diplomacy", govLabel: "ECN (+1 P10+)", effect: "+1d6+Eff MCr (+1 STB Eff 4+)", chainLabel: "+1 DM → Pop Growth", chainTo: ["pop"], mishap: "Embargo / Axis Schism: -1 STB." }
       ];
 
+      const RESOURCE_SERIES = [
+        { key: "mcr",    label: "Capital (MCr)", color: "#f59e0b" },
+        { key: "fuel",   label: "Helio-3 Fuel",  color: "#38bdf8" },
+        { key: "sparks", label: "Spark Cells",   color: "#a78bfa" },
+        { key: "lsm",    label: "LSM",           color: "#10b981" }
+      ];
+
       // =======================================================================
       // 2. STATE & HELPERS
       // =======================================================================
@@ -454,6 +465,7 @@
       };
       let activeTab = "smena";
       let pendingArkUpgrade = null; // { domain, cost }
+      let visibleSeries = { mcr: true, fuel: true, sparks: true, lsm: true };
 
       const d6 = () => Math.floor(Math.random() * 6) + 1;
       const roll2d6 = () => d6() + d6();
@@ -514,6 +526,31 @@
         return { tier: 1, label: "Tier 1 Stanka (Cairn Camp)", cap: 1 };
       }
 
+      function recordResourceSnapshot(p, label) {
+        if (!Array.isArray(p.resourceHistory)) p.resourceHistory = [];
+        p.resourceHistory.push({
+          ny: Number(p.currentNY) || 0,
+          label: label || `Smena ${p.smenaCount}`,
+          mcr: Number(p.resources.mcr) || 0,
+          fuel: Number(p.resources.fuel) || 0,
+          sparks: Number(p.resources.sparks) || 0,
+          lsm: Number(p.resources.lsm) || 0
+        });
+      }
+
+      function ensureResourceHistory(p) {
+        if (!Array.isArray(p.resourceHistory) || p.resourceHistory.length === 0) {
+          p.resourceHistory = [{
+            ny: Number(p.currentNY) || 0,
+            label: "Baseline",
+            mcr: Number(p.resources.mcr) || 0,
+            fuel: Number(p.resources.fuel) || 0,
+            sparks: Number(p.resources.sparks) || 0,
+            lsm: Number(p.resources.lsm) || 0
+          }];
+        }
+      }
+
       function newSmenaState() {
         return {
           normaDone: false,
@@ -536,6 +573,13 @@
         const origin = opts.origin || "colony";
         const isSpire = origin === "spire";
         const isWay = origin === "waystation";
+        const resources = isSpire
+          ? { mcr: 12, fuel: 2, sparks: 0, lsm: 3 }
+          : isWay
+            ? { mcr: 10, fuel: 6, sparks: 1, lsm: 0 }
+            : { mcr: 6, fuel: 4, sparks: 1, lsm: 1 };
+        const startNY = opts.currentNY ?? 0;
+
         return {
           id: opts.id || `pol-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
           name: opts.name,
@@ -560,11 +604,15 @@
             : isWay
               ? { INF: 4, SCI: 3, STB: 5, ECN: 4, SEC: 3 }
               : { INF: 3, SCI: 3, STB: 5, ECN: 3, SEC: 3 },
-          resources: isSpire
-            ? { mcr: 12, fuel: 2, sparks: 0, lsm: 3 }
-            : isWay
-              ? { mcr: 10, fuel: 6, sparks: 1, lsm: 0 }
-              : { mcr: 6, fuel: 4, sparks: 1, lsm: 1 },
+          resources,
+          resourceHistory: [{
+            ny: Number(startNY) || 0,
+            label: isSpire ? "Spirefall" : "Founding",
+            mcr: resources.mcr,
+            fuel: resources.fuel,
+            sparks: resources.sparks,
+            lsm: resources.lsm
+          }],
           skills: isSpire
             ? { mining: 1, fuel: 0, ecology: 1, research: 1, orbital: 0, pop: 1, security: 0, trade: 0 }
             : isWay
@@ -578,7 +626,7 @@
             foundingNY: opts.foundingNY ?? opts.currentNY ?? 0,
             zakrepNY: isSpire ? (opts.currentNY ?? 0) : null
           }, opts.provenance || {}),
-          currentNY: opts.currentNY ?? 0,
+          currentNY: startNY,
           smenaCount: 1,
           smena: newSmenaState(),
           log: []
@@ -610,6 +658,7 @@
           if (parsed && Array.isArray(parsed.polities) && parsed.polities.length) {
             state = parsed;
             if (!Array.isArray(state.unlockedSpireIds)) state.unlockedSpireIds = state.polities.map((p) => p.systemId);
+            state.polities.forEach(ensureResourceHistory);
             return true;
           }
         } catch { /* ignore */ }
@@ -660,7 +709,15 @@
             title,
             summary,
             originSystemId: originSystemId || null,
-            snapshot: { pop: p.pop, scope: scopeString(p), ark: arkString(p.ark) },
+            snapshot: {
+              pop: p.pop,
+              scope: scopeString(p),
+              ark: arkString(p.ark),
+              capital: p.resources.mcr,
+              fuel: p.resources.fuel,
+              sparks: p.resources.sparks,
+              lsm: p.resources.lsm
+            },
             source: "draft"
           };
           arr.push(ev);
@@ -925,16 +982,19 @@
 
         const startNY = p.currentNY;
         const endNY = Number((startNY + nyGain).toFixed(2));
-        const summary = `${wasFailed ? "FAILED" : "BANKED"} Smena ${p.smenaCount} (${p.smena.successCount} successes, +${nyGain} NY → ${endNY} NY).${mishapNote ? " " + mishapNote : ""}`;
+        const smenaNum = p.smenaCount;
+        const summary = `${wasFailed ? "FAILED" : "BANKED"} Smena ${smenaNum} (${p.smena.successCount} successes, +${nyGain} NY → ${endNY} NY).${mishapNote ? " " + mishapNote : ""}`;
 
-        p.log.unshift({ ny: endNY, smena: p.smenaCount, failed: wasFailed, summary });
+        p.log.unshift({ ny: endNY, smena: smenaNum, failed: wasFailed, summary });
         p.currentNY = endNY;
         p.smenaCount += 1;
+
+        recordResourceSnapshot(p, `Smena ${smenaNum}${wasFailed ? " (Mishap)" : ""}`);
 
         emitTimelineEvent(
           p,
           wasFailed ? "mishap" : "smena",
-          `${p.name} — Smena ${p.smenaCount - 1} (${wasFailed ? "Mishap" : "Banked"})`,
+          `${p.name} — Smena ${smenaNum} (${wasFailed ? "Mishap" : "Banked"})`,
           summary,
           null
         );
@@ -971,7 +1031,87 @@
       }
 
       // =======================================================================
-      // 5. RENDERING
+      // 5. RESOURCE LINE GRAPH (INLINE SVG)
+      // =======================================================================
+      function buildResourceChartSVG(p) {
+        ensureResourceHistory(p);
+        const pts = p.resourceHistory.slice().sort((a, b) => a.ny - b.ny);
+        const activeKeys = RESOURCE_SERIES.filter((s) => visibleSeries[s.key]);
+
+        if (!activeKeys.length) {
+          return `<div class="h-48 flex items-center justify-center font-mono text-xs text-slate-500">Toggle at least one resource series above to render the graph.</div>`;
+        }
+
+        const W = 680, H = 220;
+        const padL = 44, padR = 20, padT = 18, padB = 34;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+
+        const minNY = pts[0].ny;
+        const maxNY = pts[pts.length - 1].ny;
+        const spanNY = Math.max(1, maxNY - minNY);
+
+        let minVal = 0, maxVal = 4;
+        pts.forEach((pt) => {
+          activeKeys.forEach((s) => {
+            const v = Number(pt[s.key]) || 0;
+            if (v < minVal) minVal = v;
+            if (v > maxVal) maxVal = v;
+          });
+        });
+        if (maxVal === minVal) maxVal = minVal + 4;
+        const spanVal = maxVal - minVal;
+
+        const xOf = (ny) => pts.length === 1 ? padL + innerW / 2 : padL + ((ny - minNY) / spanNY) * innerW;
+        const yOf = (val) => padT + innerH - ((val - minVal) / spanVal) * innerH;
+
+        // Horizontal gridlines (4 ticks)
+        const yTicks = 4;
+        let gridSvg = "";
+        for (let i = 0; i <= yTicks; i++) {
+          const val = minVal + (spanVal * i) / yTicks;
+          const y = yOf(val);
+          const lbl = Number.isInteger(val) ? val : val.toFixed(1);
+          gridSvg += `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(30,47,74,0.8)" stroke-dasharray="${val === 0 ? "" : "3,4"}" />
+            <text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">${lbl}</text>
+          `;
+        }
+
+        // X-axis labels (first, middle if >2, last)
+        let xAxisSvg = "";
+        if (pts.length === 1) {
+          xAxisSvg = `<text x="${xOf(minNY)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">${fmtNY(minNY)}</text>`;
+        } else {
+          const indices = pts.length > 2 ? [0, Math.floor(pts.length / 2), pts.length - 1] : [0, pts.length - 1];
+          indices.forEach((idx, pos) => {
+            const pt = pts[idx];
+            const anchor = pos === 0 ? "start" : pos === indices.length - 1 ? "end" : "middle";
+            xAxisSvg += `<text x="${xOf(pt.ny)}" y="${H - 12}" text-anchor="${anchor}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">${fmtNY(pt.ny)}</text>`;
+          });
+        }
+
+        // Polylines & dots
+        const linesSvg = activeKeys.map((s) => {
+          const d = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.ny).toFixed(1)},${yOf(Number(pt[s.key]) || 0).toFixed(1)}`).join(" ");
+          const dots = pts.map((pt) => {
+            const v = Number(pt[s.key]) || 0;
+            return `<circle cx="${xOf(pt.ny).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.2" fill="${s.color}" stroke="#070b12" stroke-width="1.2"><title>${esc(pt.label)} (${fmtNY(pt.ny)}) — ${s.label}: ${v}</title></circle>`;
+          }).join("");
+          return `${pts.length > 1 ? `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />` : ""}${dots}`;
+        }).join("");
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Resource History Line Graph for ${esc(p.name)}">
+            ${gridSvg}
+            ${linesSvg}
+            ${xAxisSvg}
+          </svg>
+        `;
+      }
+
+      // =======================================================================
+      // 6. RENDERING
       // =======================================================================
       function updateStatusPill() {
         const cls = "px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px] font-mono";
@@ -1201,7 +1341,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
               <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">CAPITAL</div><div class="font-bold text-amber-200">${p.resources.mcr} MCr</div></div>
               <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">HELIO-3 FUEL</div><div class="font-bold text-cyan">${p.resources.fuel}</div></div>
-              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">SPARK CELLS</div><div class="font-bold text-gold">${p.resources.sparks}</div></div>
+              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">SPARK CELLS</div><div class="font-bold text-violet-300">${p.resources.sparks}</div></div>
               <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">LSM</div><div class="font-bold ${p.resources.lsm < 0 ? "text-red-300" : "text-emerald-300"}">${p.resources.lsm >= 0 ? "+" : ""}${p.resources.lsm}</div></div>
             </div>
 
@@ -1306,6 +1446,7 @@
           p.scopeBranches[dom] = branch;
           p.ark[branch] = Math.min(3, (p.ark[branch] || 0) + 1);
         }
+        recordResourceSnapshot(p, `SCOPE ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}`);
         emitTimelineEvent(p, "scope_milestone", `${p.name} reaches SCOPE ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}`, `Upgraded ${SCOPE_DESC[dom].name} to TL ${p.scope[dom]}.`, null);
         checkQuzahBaseline(p);
         saveSimState();
@@ -1409,6 +1550,7 @@
           p.resources.fuel -= ch.costFuel;
           p.resources.sparks -= ch.sparksNeeded;
           if (ch.id === "exile") p.stats.STB = Math.min(12, p.stats.STB + 1);
+          recordResourceSnapshot(p, `Osvoy → ${target.name}`);
 
           const colName = document.getElementById("osv-name").value.trim() || `Stanka ${target.name}`;
           const newCol = buildPolityFromOrigin({
@@ -1423,7 +1565,10 @@
             currentNY: foundingNY,
             provenance: { originPolity: p.name, charter: ch.name, launchNY: p.currentNY, foundingNY, zakrepNY: null }
           });
-          if (ch.id === "directorate") newCol.resources.mcr += 2;
+          if (ch.id === "directorate") {
+            newCol.resources.mcr += 2;
+            newCol.resourceHistory[0].mcr = newCol.resources.mcr;
+          }
           if (ch.id === "syndicate") newCol.skills.trade = Math.max(newCol.skills.trade, 1);
           if (ch.id === "exile") newCol.stats.STB = Math.min(12, newCol.stats.STB + 1);
 
@@ -1440,7 +1585,58 @@
       function renderLogTab(p) {
         const el = document.getElementById("tab-log");
         if (!p) return;
+        ensureResourceHistory(p);
+        const histRows = p.resourceHistory.slice().reverse();
+
         el.innerHTML = `
+          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
+              <div>
+                <div class="font-mono text-[10px] font-bold uppercase text-cyan">// Resource History Over Time</div>
+                <h2 class="text-lg font-bold text-white">${esc(p.name)} — Stockpile Curve</h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                ${RESOURCE_SERIES.map((s) => `
+                  <button type="button" data-toggle-series="${s.key}" class="res-toggle ${visibleSeries[s.key] ? "" : "is-off"} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-hair bg-inset text-slate-200 hover:border-cyan/60 transition-all">
+                    <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>
+                    ${s.label}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-hair bg-inset p-3">
+              ${buildResourceChartSVG(p)}
+            </div>
+
+            <div class="overflow-x-auto rounded-lg border border-hair bg-inset max-h-48 overflow-y-auto">
+              <table class="w-full text-left border-collapse font-mono text-[10.5px]">
+                <thead>
+                  <tr class="bg-void/90 text-[9.5px] uppercase text-slate-400 border-b border-hair">
+                    <th class="p-2">NY</th>
+                    <th class="p-2">Milestone</th>
+                    <th class="p-2 text-amber-200">MCr</th>
+                    <th class="p-2 text-cyan">Fuel</th>
+                    <th class="p-2 text-violet-300">Sparks</th>
+                    <th class="p-2 text-emerald-300">LSM</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hair/60 text-slate-200">
+                  ${histRows.map((h) => `
+                    <tr>
+                      <td class="p-2 text-gold">${fmtNY(h.ny)}</td>
+                      <td class="p-2 font-sans text-xs">${esc(h.label)}</td>
+                      <td class="p-2 text-amber-200">${h.mcr}</td>
+                      <td class="p-2 text-cyan">${h.fuel}</td>
+                      <td class="p-2 text-violet-300">${h.sparks}</td>
+                      <td class="p-2 ${h.lsm < 0 ? "text-red-300" : "text-emerald-300"}">${h.lsm >= 0 ? "+" : ""}${h.lsm}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
               <div>
@@ -1464,6 +1660,14 @@
             </div>
           </div>
         `;
+
+        el.querySelectorAll("[data-toggle-series]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.toggleSeries;
+            visibleSeries[k] = !visibleSeries[k];
+            renderLogTab(p);
+          });
+        });
       }
 
       function renderAll() {
@@ -1478,7 +1682,7 @@
       }
 
       // =======================================================================
-      // 6. EXPORTS & EVENT WIRING
+      // 7. EXPORTS & EVENT WIRING
       // =======================================================================
       function downloadFile(name, text, mime) {
         const blob = new Blob([text], { type: mime });
@@ -1577,6 +1781,7 @@
                 const parsed = JSON.parse(String(r.result));
                 if (!parsed || !Array.isArray(parsed.polities)) throw new Error("Invalid save");
                 state = parsed;
+                state.polities.forEach(ensureResourceHistory);
                 saveSimState();
                 renderAll();
                 showToast("Imported colony simulation save (.tvg)!");
@@ -1600,7 +1805,8 @@
             polities: state.polities.map((p) => ({
               id: p.id, name: p.name, systemId: p.systemId, systemName: p.systemName,
               pop: p.pop, scope: scopeString(p), ark: arkString(p.ark),
-              currentNY: p.currentNY, vested: p.vested, provenance: p.provenance
+              currentNY: p.currentNY, vested: p.vested, provenance: p.provenance,
+              resources: p.resources, resourceHistory: p.resourceHistory
             }))
           };
           downloadFile("cluster-colonies-canon.tvg", JSON.stringify(patch, null, 2), "text/plain;charset=utf-8");
