@@ -1,34 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asterism Rhapsody // Nation &amp; Colony Builder</title>
 
-  <!-- Fonts matching Asterism Rhapsody Web Hub -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           },
           colors: {
-            void: '#070b12',
-            panel: '#0d1522',
-            inset: '#080e18',
-            hair: '#1e2f4a',
-            gold: '#f59e0b',
+            void: '#070a10',
+            panel: '#0e1420',
+            inset: '#090d16',
+            hair: '#1e293b',
+            gold: '#f5b041',
             cyan: '#38bdf8',
             emerald: '#10b981',
-            crimson: '#ef4444',
+            crimson: '#ef4444'
           }
         }
       }
@@ -36,31 +35,28 @@
   </script>
 
   <style>
-    body {
-      background-color: #070b12;
-      background-image:
-        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
-        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
-        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #070a10;
+      color: #e2e8f0;
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070b12; }
-    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    ::-webkit-scrollbar-track { background: #070a10; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
     .ws-tab.is-active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.65);
-      color: #e0f2fe;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+      border-bottom: 2px solid #f5b041;
+      color: #fde68a;
+      background: rgba(245, 176, 65, 0.08);
     }
     .polity-card.is-active {
-      border-color: rgba(245, 158, 11, 0.78);
-      background: rgba(245, 158, 11, 0.08);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 176, 65, 0.85);
+      background: rgba(245, 176, 65, 0.08);
+      box-shadow: 0 0 16px rgba(245, 176, 65, 0.12);
     }
     .res-toggle.is-off {
       opacity: 0.4;
@@ -68,132 +64,108 @@
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
+<body class="min-h-screen bg-void text-slate-200 font-sans antialiased selection:bg-cyan/30 selection:text-white">
 
-  <!-- SHARED TOP NAVIGATION BAR (mounted by nav.js) -->
-  <div id="asterism-nav" data-subtitle="NATION & COLONY BUILDER // SMENA SIM" data-status-id="col-source-pill">
+  <!-- SHARED TOP NAVIGATION BAR (nav.js + asterism-store.js) -->
+  <div id="asterism-nav" data-subtitle="NATION &amp; COLONY BUILDER // SMENA SIM" data-status-id="col-source-pill">
     <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
       <button type="button" id="btn-new-polity" class="px-2.5 py-1.5 rounded-md border border-emerald/50 bg-emerald/15 hover:bg-emerald/25 text-emerald-200 font-semibold transition-colors whitespace-nowrap">+ New Polity</button>
-      <button type="button" id="btn-import-save" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors whitespace-nowrap">Import .tvg</button>
-      <input type="file" id="file-import-save" accept=".tvg,.json,application/json" class="hidden" />
-      <button type="button" id="btn-export-save" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors whitespace-nowrap">Export Save (.tvg)</button>
-      <button type="button" id="btn-export-canon" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-semibold transition-colors whitespace-nowrap">Export Canon Cluster (.tvg)</button>
-      <button type="button" id="btn-export-md" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-emerald text-slate-300 hover:text-emerald-200 transition-colors whitespace-nowrap">Export Chronicle (.md)</button>
+      <button type="button" id="btn-export-md" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white transition-colors whitespace-nowrap">Export .md</button>
     </div>
   </div>
   <script src="nav.js"></script>
 
   <!-- MAIN WORKSPACE -->
-  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 space-y-5">
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 space-y-4">
 
-    <!-- 1. TOP KPI & BASELINE BANNER -->
-    <section class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-4">
-      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-gold via-cyan to-emerald opacity-80"></div>
-
+    <!-- 1. COMPACT COMMAND HEADER & KPIs -->
+    <section class="rounded-xl border border-hair bg-panel/95 p-4 shadow-2xl space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-gold">
-            <span>// MODULE 07 // PRESS-YOUR-LUCK POLITY SIMULATOR</span>
-            <span id="inline-source-pill" class="px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px]">EMBEDDED CANON</span>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
+            <span>// COLONIES &amp; NATIONS</span>
+            <span id="inline-source-pill" class="px-1.5 py-0.5 rounded border border-hair bg-void text-slate-300 text-[9px]">SYNCED</span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">Nation &amp; Colony Builder</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-white mt-0.5">Nation &amp; Colony Builder</h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-          <label for="sel-play-mode" class="text-[10px] uppercase text-slate-400">Smena Clock:</label>
-          <select id="sel-play-mode" class="px-2.5 py-1.5 rounded-lg border border-hair bg-inset text-amber-200 focus:border-gold focus:outline-none">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <label for="sel-play-mode" class="text-[10px] uppercase text-slate-400">Clock:</label>
+          <select id="sel-play-mode" class="px-2 py-1.5 rounded-md border border-hair bg-void text-amber-200 focus:border-gold focus:outline-none">
             <option value="generational">Generational (6d6 / 8d6 NY)</option>
             <option value="annual">Annual (1 NY / 1d3 NY)</option>
             <option value="crisis">Crisis / Cairn (0.25 NY)</option>
           </select>
-          <button type="button" id="btn-reset-sim" class="px-2.5 py-1.5 rounded-lg border border-crimson/50 bg-crimson/10 hover:bg-crimson/20 text-red-300 text-[10.5px] transition-colors">Reset Sim</button>
+          <button type="button" id="btn-reset-sim" class="px-2.5 py-1.5 rounded-md border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[10.5px] transition-colors">Reset Sim</button>
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono">
-        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
-          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Active Polity</div>
-          <div id="kpi-active-name" class="text-sm sm:text-base font-bold text-white mt-0.5 truncate">—</div>
-          <div id="kpi-active-sub" class="text-[10px] text-cyan mt-0.5 truncate">—</div>
+      <!-- 4 Compact KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 font-mono">
+        <div class="rounded-lg border border-hair bg-void/80 px-3 py-2">
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Active Polity</div>
+          <div id="kpi-active-name" class="text-sm font-bold text-white mt-0.5 truncate">—</div>
+          <div id="kpi-active-sub" class="text-[10px] text-cyan truncate">—</div>
         </div>
-        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
-          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Cluster Calendar</div>
-          <div id="kpi-cluster-ny" class="text-lg font-bold text-gold mt-0.5">0 NY</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">0 NY = Shams Zakrep</div>
+        <div class="rounded-lg border border-hair bg-void/80 px-3 py-2">
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Cluster Calendar</div>
+          <div id="kpi-cluster-ny" class="text-base font-bold text-gold mt-0.5">0 NY</div>
+          <div class="text-[9.5px] text-slate-400">0 NY = Shams Zakrep</div>
         </div>
-        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
-          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Quzah O11 Readiness</div>
-          <div id="kpi-quzah-status" class="text-sm sm:text-base font-bold text-amber-200 mt-0.5">LOCKED (158 NY)</div>
-          <div id="kpi-quzah-sub" class="text-[10px] text-slate-400 mt-0.5">Goal: SCOPE O11 (Oblast)</div>
+        <div class="rounded-lg border border-hair bg-void/80 px-3 py-2">
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Quzah O11 Readiness</div>
+          <div id="kpi-quzah-status" class="text-sm font-bold text-amber-200 mt-0.5">LOCKED (158 NY)</div>
+          <div id="kpi-quzah-sub" class="text-[9.5px] text-slate-400">Goal: SCOPE O11 (Oblast)</div>
         </div>
-        <div class="rounded-lg border border-hair bg-inset px-3 py-2.5">
-          <div class="text-[9.5px] uppercase tracking-wider text-slate-500">Total Polities</div>
-          <div id="kpi-total-polities" class="text-lg font-bold text-emerald mt-0.5">0</div>
-          <div id="kpi-upcoming-count" class="text-[10px] text-slate-400 mt-0.5">0 Spires Pending</div>
+        <div class="rounded-lg border border-hair bg-void/80 px-3 py-2">
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Total Polities</div>
+          <div id="kpi-total-polities" class="text-base font-bold text-emerald-300 mt-0.5">0</div>
+          <div id="kpi-upcoming-count" class="text-[9.5px] text-slate-400">0 Spires Pending</div>
         </div>
       </div>
     </section>
 
     <!-- 2. MAIN 12-COL WORKSPACE -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT SIDEBAR: CHRONOLOGICAL TURN QUEUE (4 COLS) -->
-      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3 shadow-xl">
-          <div class="flex items-center justify-between border-b border-hair pb-2.5">
-            <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// TURN QUEUE (BY NY)</span>
+      <aside class="lg:col-span-4 lg:sticky lg:top-16 space-y-3">
+        <div class="rounded-xl border border-hair bg-panel/95 p-3.5 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-hair pb-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">// TURN QUEUE</span>
             <span class="font-mono text-[9.5px] text-slate-400">Earliest First</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 font-mono text-[10.5px]">
-            <button type="button" id="btn-next-earliest" class="px-2.5 py-2 rounded-lg border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 font-bold transition-colors">Next Earliest Polity</button>
-            <button type="button" id="btn-autoplay-smena" class="px-2.5 py-2 rounded-lg border border-gold/50 bg-gold/15 hover:bg-gold/25 text-amber-200 font-bold transition-colors">Auto-Play 1 Smena</button>
+          <div class="grid grid-cols-2 gap-1.5 font-mono text-[10.5px]">
+            <button type="button" id="btn-next-earliest" class="px-2 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 font-bold transition-colors">Next Polity</button>
+            <button type="button" id="btn-autoplay-smena" class="px-2 py-1.5 rounded-md border border-gold/50 bg-gold/15 hover:bg-gold/25 text-amber-200 font-bold transition-colors">Auto 1 Smena</button>
           </div>
 
-          <div id="queue-list" class="max-h-[46vh] overflow-y-auto space-y-2 pr-1"></div>
+          <div id="queue-list" class="max-h-[48vh] overflow-y-auto space-y-1.5 pr-1"></div>
 
-          <!-- Upcoming / Locked Golden Path Spires -->
-          <div id="upcoming-spires-wrap" class="pt-3 border-t border-hair space-y-2">
+          <div id="upcoming-spires-wrap" class="pt-2.5 border-t border-hair space-y-1.5">
             <div class="font-mono text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Upcoming Golden Path Spires</div>
-            <div id="upcoming-spires-list" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+            <div id="upcoming-spires-list" class="max-h-44 overflow-y-auto space-y-1 pr-1"></div>
           </div>
         </div>
       </aside>
 
       <!-- RIGHT WORKSPACE (8 COLS) -->
-      <section class="lg:col-span-8 space-y-4">
-        <!-- 4 Workspace Tabs -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs" role="tablist">
-          <button type="button" class="ws-tab is-active px-3 py-2.5 rounded-lg border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-tab="smena">
-            <div class="text-[9px] text-gold uppercase tracking-wider">Tab 01</div>
-            <div>Smena Console</div>
-          </button>
-          <button type="button" class="ws-tab px-3 py-2.5 rounded-lg border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-tab="sheet">
-            <div class="text-[9px] text-cyan uppercase tracking-wider">Tab 02</div>
-            <div>Sheet &amp; SCOPE</div>
-          </button>
-          <button type="button" class="ws-tab px-3 py-2.5 rounded-lg border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-tab="osvoy">
-            <div class="text-[9px] text-emerald uppercase tracking-wider">Tab 03</div>
-            <div>Osvoy Launcher</div>
-          </button>
-          <button type="button" class="ws-tab px-3 py-2.5 rounded-lg border border-hair bg-panel text-slate-300 font-semibold text-left transition-all" data-tab="log">
-            <div class="text-[9px] text-slate-400 uppercase tracking-wider">Tab 04</div>
-            <div>Chronicle &amp; Graph</div>
-          </button>
+      <section class="lg:col-span-8 rounded-xl border border-hair bg-panel/95 shadow-2xl overflow-hidden flex flex-col">
+        <!-- 4 Underline Tabs matching cluster.html -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-hair bg-void/60 font-mono text-[11px]" role="tablist">
+          <button type="button" class="ws-tab is-active py-2.5 px-2 text-center text-slate-300 hover:text-white transition-colors" data-tab="smena">Smena Console</button>
+          <button type="button" class="ws-tab py-2.5 px-2 text-center text-slate-400 hover:text-white transition-colors" data-tab="sheet">Sheet &amp; SCOPE</button>
+          <button type="button" class="ws-tab py-2.5 px-2 text-center text-slate-400 hover:text-white transition-colors" data-tab="osvoy">Osvoy Launcher</button>
+          <button type="button" class="ws-tab py-2.5 px-2 text-center text-slate-400 hover:text-white transition-colors" data-tab="log">Chronicle &amp; Graph</button>
         </div>
 
-        <!-- TAB 1: SMENA TURN CONSOLE -->
-        <div id="tab-smena" class="ws-panel space-y-4"></div>
-
-        <!-- TAB 2: POLITY SHEET & SCOPE TECH BAY -->
-        <div id="tab-sheet" class="ws-panel hidden space-y-4"></div>
-
-        <!-- TAB 3: OSVOY COLONY LAUNCHER -->
-        <div id="tab-osvoy" class="ws-panel hidden space-y-4"></div>
-
-        <!-- TAB 4: POLITY CHRONICLE & RESOURCE GRAPH -->
-        <div id="tab-log" class="ws-panel hidden space-y-4"></div>
+        <div class="p-4 space-y-4">
+          <div id="tab-smena" class="ws-panel space-y-4"></div>
+          <div id="tab-sheet" class="ws-panel hidden space-y-4"></div>
+          <div id="tab-osvoy" class="ws-panel hidden space-y-4"></div>
+          <div id="tab-log" class="ws-panel hidden space-y-4"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -208,12 +180,12 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="np-name">Polity Name</label>
-          <input id="np-name" type="text" placeholder="e.g. Stanka Severny" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+          <input id="np-name" type="text" placeholder="e.g. Stanka Severny" class="w-full px-3 py-2 rounded-lg border border-hair bg-void text-white focus:border-emerald focus:outline-none" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="np-origin">Founding Origin</label>
-            <select id="np-origin" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white">
+            <select id="np-origin" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-void font-mono text-white">
               <option value="spire">Spireworld (First Harvest)</option>
               <option value="colony" selected>Frontier Colony (Cairn Seed-Ship)</option>
               <option value="waystation">Waystation Anchorage (Clan/Corp)</option>
@@ -221,22 +193,22 @@
           </div>
           <div>
             <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="np-system">Star System</label>
-            <select id="np-system" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset font-mono text-white"></select>
+            <select id="np-system" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-void font-mono text-white"></select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3 font-mono">
           <div>
             <label class="block text-[10px] uppercase text-slate-400 mb-1" for="np-ny">Founding / Zakrep NY</label>
-            <input id="np-ny" type="number" step="0.25" value="158" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white" />
+            <input id="np-ny" type="number" step="0.25" value="158" class="w-full px-3 py-2 rounded-lg border border-hair bg-void text-white" />
           </div>
           <div>
             <label class="block text-[10px] uppercase text-slate-400 mb-1" for="np-faction">Primary Faction</label>
-            <input id="np-faction" type="text" value="Independent Pioneers" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white font-sans" />
+            <input id="np-faction" type="text" value="Independent Pioneers" class="w-full px-3 py-2 rounded-lg border border-hair bg-void text-white font-sans" />
           </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-hair font-mono text-xs">
-        <button type="button" id="btn-cancel-new-polity" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300">Cancel</button>
+        <button type="button" id="btn-cancel-new-polity" class="px-3 py-1.5 rounded-lg border border-hair bg-void text-slate-300">Cancel</button>
         <button type="button" id="btn-create-new-polity" class="px-4 py-1.5 rounded-lg bg-emerald text-void font-bold hover:bg-emerald-400">Create Polity</button>
       </div>
     </div>
@@ -251,18 +223,18 @@
       </div>
       <div id="ark-branch-options" class="space-y-2"></div>
       <div class="flex justify-end pt-2 border-t border-hair font-mono text-xs">
-        <button type="button" id="btn-cancel-ark-branch" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300">Cancel</button>
+        <button type="button" id="btn-cancel-ark-branch" class="px-3 py-1.5 rounded-lg border border-hair bg-void text-slate-300">Cancel</button>
       </div>
     </div>
   </div>
 
-  <!-- RESET SIM CONFIRM MODAL (No native confirm()) -->
+  <!-- RESET SIM CONFIRM MODAL -->
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-void/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-xl border border-crimson/60 bg-panel p-5 space-y-4 shadow-2xl">
-      <h2 class="font-mono text-sm font-bold uppercase text-red-300">// Reset Simulation?</h2>
-      <p class="text-xs text-slate-300 leading-relaxed">This resets all active polities and Smena progress back to the canonical Golden Path starting roster.</p>
+    <div class="w-full max-w-sm rounded-xl border border-rose-500/50 bg-panel p-5 space-y-4 shadow-2xl">
+      <h2 class="font-mono text-sm font-bold uppercase text-rose-300">// Reset Simulation?</h2>
+      <p class="text-xs text-slate-300 leading-relaxed">This resets all active polities and Smena progress back to the canonical Shams 0 NY starting state.</p>
       <div class="flex justify-end gap-2 pt-2 border-t border-hair font-mono text-xs">
-        <button type="button" id="btn-cancel-reset" class="px-3 py-1.5 rounded-lg border border-hair bg-inset text-slate-300">Cancel</button>
+        <button type="button" id="btn-cancel-reset" class="px-3 py-1.5 rounded-lg border border-hair bg-void text-slate-300">Cancel</button>
         <button type="button" id="btn-confirm-reset" class="px-4 py-1.5 rounded-lg bg-crimson text-white font-bold hover:bg-red-500">Reset Sim</button>
       </div>
     </div>
@@ -275,143 +247,28 @@
     (function () {
       "use strict";
 
-      // =======================================================================
-      // 1. CONSTANTS, STORAGE KEYS & CANON DATA
-      // =======================================================================
       const COLONIES_KEY = "asterism_rhapsody_colonies_v1";
       const TIMELINE_DRAFT_KEY = "asterism_rhapsody_timeline_draft_v1";
-
-      const SCOPE_COSTS = { 8: 4, 9: 8, 10: 14, 11: 22 }; // key = current TL, value = cost to reach current+1
+      const SCOPE_COSTS = { 8: 4, 9: 8, 10: 14, 11: 22 };
 
       const SCOPE_DESC = {
-        S: {
-          name: "Systems (Rule One SS)",
-          levels: {
-            7: "Analog relays & basic telemetry",
-            8: "Standard Ship SS (Rule One air-gap)",
-            9: "Clustered Advisory Mainframe (+1 DM Rule One query)",
-            10: "Substrate-synced telemetry & Radiative VIN auditing",
-            11: "ARK Branch: A Hard-Gapped Failsafes · R Bio-Neural SS · K Predictive Nets",
-            12: "Peak Rule One edge-compute (+2 DM Advisory)"
-          },
-          branches: {
-            A: "Hard-Gapped Failsafes (A +1)",
-            R: "Bio-Neural SS (R +1)",
-            K: "Predictive Nets (K +1)"
-          }
-        },
-        C: {
-          name: "Construction (Habitats)",
-          levels: {
-            7: "Pressurized tin-can habitats",
-            8: "Stanka domes & spin-drums",
-            9: "Rad-bunkers & sealed arcologies (cancels MAG/ATM 0–2)",
-            10: "Heavy-G / corrosive alloys (cancels LIT 9+ / ATM 11–12)",
-            11: "ARK Branch: A Terraforming · R Germline Clades · K Cyber-Exosuit Cities",
-            12: "Megastructure spin-arcologies & planetary shielding"
-          },
-          branches: {
-            A: "Terraforming (A +1)",
-            R: "Germline Clades (R +1)",
-            K: "Cyber-Exosuit Cities (K +1)"
-          }
-        },
-        O: {
-          name: "Orbital (Triad & Yards)",
-          levels: {
-            7: "Sub-orbital / surface-bound (no interstellar Trade)",
-            8: "Seed Anchorage & ring-ice skimmers",
-            9: "FTLc Relay (Blind Needle) & system cutters",
-            10: "Full Blue Zone Triad (Relay + Anchorage + Traveler)",
-            11: "Oblast Drydocks (builds ODF Escorts & Cairn Seed-Ships)",
-            12: "Interstellar Carrier Spines (0.5c Clan logistics)"
-          }
-        },
-        P: {
-          name: "Power (Fuel & Reactors)",
-          levels: {
-            7: "Fission / chemical rockets",
-            8: "Heavy D-D fission-fusion hybrids",
-            9: "D-D Breeder & ice-cracking",
-            10: "Tritium Aging Vaults (Certified Helio-3; +1 DM Trade)",
-            11: "High-efficiency aneutronic torches",
-            12: "Red Zone Spark Accelerator (Bulkot Antimatter)"
-          }
-        },
-        E: {
-          name: "Ecology (Food & Med)",
-          levels: {
-            7: "Basic hydro-crops & field triage",
-            8: "Closed-loop algae & rad-chelation",
-            9: "Modular hydro-domes (cancels BIO 0–1 penalty); stasis kists",
-            10: "Closed-biome farming & quarantine labs",
-            11: "ARK Branch: A Sterile Pharma · R Vat-Organs · K Synthetic Cycling",
-            12: "Apex longevity / divergent phenotypes (Voidborn)"
-          },
-          branches: {
-            A: "Sterile Pharma (A +1)",
-            R: "Vat-Organs / Splicing (R +1)",
-            K: "Synthetic Cycling (K +1)"
-          }
-        }
+        S: { name: "Systems (Rule One SS)", levels: { 7: "Analog relays & basic telemetry", 8: "Standard Ship SS (Rule One air-gap)", 9: "Clustered Advisory Mainframe (+1 DM Rule One query)", 10: "Substrate-synced telemetry & Radiative VIN auditing", 11: "ARK Branch: A Hard-Gapped Failsafes · R Bio-Neural SS · K Predictive Nets", 12: "Peak Rule One edge-compute (+2 DM Advisory)" }, branches: { A: "Hard-Gapped Failsafes (A +1)", R: "Bio-Neural SS (R +1)", K: "Predictive Nets (K +1)" } },
+        C: { name: "Construction (Habitats)", levels: { 7: "Pressurized tin-can habitats", 8: "Stanka domes & spin-drums", 9: "Rad-bunkers & sealed arcologies (cancels MAG/ATM 0–2)", 10: "Heavy-G / corrosive alloys (cancels LIT 9+ / ATM 11–12)", 11: "ARK Branch: A Terraforming · R Germline Clades · K Cyber-Exosuit Cities", 12: "Megastructure spin-arcologies & planetary shielding" }, branches: { A: "Terraforming (A +1)", R: "Germline Clades (R +1)", K: "Cyber-Exosuit Cities (K +1)" } },
+        O: { name: "Orbital (Triad & Yards)", levels: { 7: "Sub-orbital / surface-bound (no interstellar Trade)", 8: "Seed Anchorage & ring-ice skimmers", 9: "FTLc Relay (Blind Needle) & system cutters", 10: "Full Blue Zone Triad (Relay + Anchorage + Traveler)", 11: "Oblast Drydocks (builds ODF Escorts & Cairn Seed-Ships)", 12: "Interstellar Carrier Spines (0.5c Clan logistics)" } },
+        P: { name: "Power (Fuel & Reactors)", levels: { 7: "Fission / chemical rockets", 8: "Heavy D-D fission-fusion hybrids", 9: "D-D Breeder & ice-cracking", 10: "Tritium Aging Vaults (Certified Helio-3; +1 DM Trade)", 11: "High-efficiency aneutronic torches", 12: "Red Zone Spark Accelerator (Bulkot Antimatter)" } },
+        E: { name: "Ecology (Food & Med)", levels: { 7: "Basic hydro-crops & field triage", 8: "Closed-loop algae & rad-chelation", 9: "Modular hydro-domes (cancels BIO 0–1 penalty); stasis kists", 10: "Closed-biome farming & quarantine labs", 11: "ARK Branch: A Sterile Pharma · R Vat-Organs · K Synthetic Cycling", 12: "Apex longevity / divergent phenotypes (Voidborn)" }, branches: { A: "Sterile Pharma (A +1)", R: "Vat-Organs / Splicing (R +1)", K: "Synthetic Cycling (K +1)" } }
       };
 
       const CANON_SPIRES = [
-        {
-          systemId: "GP-01", systemName: "Shams", role: "Spire 01 (Ground Zero)", spectral: "G2 V",
-          coords: [-5.7, 6.2, -13.9], zakrepNY: 0, worldName: "First Spirefall",
-          spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 },
-          ark: { A: 3, R: 0, K: 0 }, faction: "Unbroken (60%) / Promethean Heirs (30%) / Cradle-Bound (10%)",
-          hasSparkSite: true
-        },
-        {
-          systemId: "GP-03", systemName: "Al-Lat", role: "Spire 02", spectral: "K1 V",
-          coords: [0.9, 5.9, -13.0], zakrepNY: 17, worldName: "Al-Lat II (Qasr)",
-          spheres: { LIT: 6, MAG: 7, ATM: 6, HYD: 6, BIO: 7 },
-          ark: { A: 1, R: 2, K: 0 }, faction: "Grafters / Reclaimers", hasSparkSite: false
-        },
-        {
-          systemId: "GP-06", systemName: "Al-Uzza", role: "Spire 03", spectral: "G7 V",
-          coords: [8.1, 4.0, -8.4], zakrepNY: 50, worldName: "Al-Uzza II (Hadd)",
-          spheres: { LIT: 8, MAG: 6, ATM: 5, HYD: 3, BIO: 2 },
-          ark: { A: 1, R: 0, K: 2 }, faction: "Reforged / Solar Corona", hasSparkSite: true
-        },
-        {
-          systemId: "GP-07", systemName: "Manat", role: "Spire 04", spectral: "K4 V",
-          coords: [9.0, 3.1, -5.8], zakrepNY: 52, worldName: "Manat II (Safa)",
-          spheres: { LIT: 7, MAG: 6, ATM: 4, HYD: 5, BIO: 3 },
-          ark: { A: 2, R: 1, K: 0 }, faction: "Promethean Heirs / Unbroken", hasSparkSite: false
-        },
-        {
-          systemId: "GP-10", systemName: "Dushara", role: "Spire 05", spectral: "K2 V",
-          coords: [10.7, -0.6, 1.2], zakrepNY: 85, worldName: "Dushara II (Khor)",
-          spheres: { LIT: 7, MAG: 9, ATM: 8, HYD: 4, BIO: 4 },
-          ark: { A: 0, R: 1, K: 3 }, faction: "Substrate Cult / Reforged", hasSparkSite: false
-        },
-        {
-          systemId: "GP-13", systemName: "Ruda", role: "Spire 06", spectral: "G4 V",
-          coords: [8.1, -4.1, 8.5], zakrepNY: 115, worldName: "Ruda II (Bahr)",
-          spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 },
-          ark: { A: 1, R: 3, K: 1 }, faction: "Gene-Weavers / Grafters", hasSparkSite: false
-        },
-        {
-          systemId: "GP-15", systemName: "Al-Qaum", role: "Spire 07", spectral: "K6 V",
-          coords: [3.6, -5.0, 11.5], zakrepNY: 126, worldName: "Al-Qaum I (Matraq)",
-          spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 },
-          ark: { A: 1, R: 1, K: 2 }, faction: "Solar Corona / Reforged", hasSparkSite: true
-        },
-        {
-          systemId: "GP-17", systemName: "Manaf", role: "Spire 08", spectral: "G1 V / M4 V",
-          coords: [-2.3, -6.3, 14.2], zakrepNY: 142, worldName: "Manaf A-II (Mina)",
-          spheres: { LIT: 6, MAG: 7, ATM: 7, HYD: 6, BIO: 5 },
-          ark: { A: 2, R: 0, K: 1 }, faction: "Cradle-Bound / Unbroken", hasSparkSite: false
-        },
-        {
-          systemId: "GP-18", systemName: "Quzah", role: "Spire 09 (Apex)", spectral: "K0 V",
-          coords: [-5.7, -6.6, 13.6], zakrepNY: 158, worldName: "Quzah II (Haddad)",
-          spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 },
-          ark: { A: 1, R: 2, K: 1 }, faction: "Reclaimers / Gene-Weavers", hasSparkSite: false
-        }
+        { systemId: "GP-01", systemName: "Shams", role: "Spire 01 (Ground Zero)", spectral: "G2 V", coords: [-5.7, 6.2, -13.9], zakrepNY: 0, worldName: "First Spirefall", spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 }, ark: { A: 3, R: 0, K: 0 }, faction: "Unbroken (60%) / Promethean Heirs (30%) / Cradle-Bound (10%)", hasSparkSite: true },
+        { systemId: "GP-03", systemName: "Al-Lat", role: "Spire 02", spectral: "K1 V", coords: [0.9, 5.9, -13.0], zakrepNY: 17, worldName: "Al-Lat II (Qasr)", spheres: { LIT: 6, MAG: 7, ATM: 6, HYD: 6, BIO: 7 }, ark: { A: 1, R: 2, K: 0 }, faction: "Grafters / Reclaimers", hasSparkSite: false },
+        { systemId: "GP-06", systemName: "Al-Uzza", role: "Spire 03", spectral: "G7 V", coords: [8.1, 4.0, -8.4], zakrepNY: 50, worldName: "Al-Uzza II (Hadd)", spheres: { LIT: 8, MAG: 6, ATM: 5, HYD: 3, BIO: 2 }, ark: { A: 1, R: 0, K: 2 }, faction: "Reforged / Solar Corona", hasSparkSite: true },
+        { systemId: "GP-07", systemName: "Manat", role: "Spire 04", spectral: "K4 V", coords: [9.0, 3.1, -5.8], zakrepNY: 52, worldName: "Manat II (Safa)", spheres: { LIT: 7, MAG: 6, ATM: 4, HYD: 5, BIO: 3 }, ark: { A: 2, R: 1, K: 0 }, faction: "Promethean Heirs / Unbroken", hasSparkSite: false },
+        { systemId: "GP-10", systemName: "Dushara", role: "Spire 05", spectral: "K2 V", coords: [10.7, -0.6, 1.2], zakrepNY: 85, worldName: "Dushara II (Khor)", spheres: { LIT: 7, MAG: 9, ATM: 8, HYD: 4, BIO: 4 }, ark: { A: 0, R: 1, K: 3 }, faction: "Substrate Cult / Reforged", hasSparkSite: false },
+        { systemId: "GP-13", systemName: "Ruda", role: "Spire 06", spectral: "G4 V", coords: [8.1, -4.1, 8.5], zakrepNY: 115, worldName: "Ruda II (Bahr)", spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 }, ark: { A: 1, R: 3, K: 1 }, faction: "Gene-Weavers / Grafters", hasSparkSite: false },
+        { systemId: "GP-15", systemName: "Al-Qaum", role: "Spire 07", spectral: "K6 V", coords: [3.6, -5.0, 11.5], zakrepNY: 126, worldName: "Al-Qaum I (Matraq)", spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 }, ark: { A: 1, R: 1, K: 2 }, faction: "Solar Corona / Reforged", hasSparkSite: true },
+        { systemId: "GP-17", systemName: "Manaf", role: "Spire 08", spectral: "G1 V / M4 V", coords: [-2.3, -6.3, 14.2], zakrepNY: 142, worldName: "Manaf A-II (Mina)", spheres: { LIT: 6, MAG: 7, ATM: 7, HYD: 6, BIO: 5 }, ark: { A: 2, R: 0, K: 1 }, faction: "Cradle-Bound / Unbroken", hasSparkSite: false },
+        { systemId: "GP-18", systemName: "Quzah", role: "Spire 09 (Apex)", spectral: "K0 V", coords: [-5.7, -6.6, 13.6], zakrepNY: 158, worldName: "Quzah II (Haddad)", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 }, ark: { A: 1, R: 2, K: 1 }, faction: "Reclaimers / Gene-Weavers", hasSparkSite: false }
       ];
 
       const FALLBACK_SYSTEMS = CANON_SPIRES.map((s) => ({
@@ -435,52 +292,38 @@
       ];
 
       const SKILLS = [
-        { id: "mining", name: "Mining & Extraction", govLabel: "LIT", effect: "+1d6 + Effect MCr", chainLabel: "+1 DM → Orbital Ops", chainTo: ["orbital"], mishap: "Collapse / Seam Blowout: Lose 1d3 MCr or -1 INF." },
-        { id: "fuel", name: "Fuel & Ice Harvesting", govLabel: "HYD", effect: "+1 Fuel (+1/3 Eff) & +1 LSM", chainLabel: "+1 DM → Trade", chainTo: ["trade"], mishap: "Rigging / Tank Loss: -1 Fuel & -1 LSM." },
-        { id: "ecology", name: "Ecology & Food", govLabel: "BIO", effect: "+1 LSM (+2 on Eff 6+)", chainLabel: "+1 DM → Pop Growth", chainTo: ["pop"], mishap: "Blight / Algae Fouling: -2 LSM & -1 STB." },
-        { id: "research", name: "Research & Adaptation", govLabel: "SCI", effect: "SCOPE Discount Token (=Eff)", chainLabel: "+1 DM → ANY 1 Skill", chainTo: ["any"], mishap: "Rule One / Lab Cascade: -1 SCI or ARK drift." },
-        { id: "orbital", name: "Orbital / Triad Ops", govLabel: "MAG + INF", effect: "+1 INF (unlocks O/P upgrade)", chainLabel: "+1 DM → Security", chainTo: ["security"], mishap: "Solar Flare / Drydock Accident: -1 INF." },
-        { id: "pop", name: "Population Growth", govLabel: "ATM", effect: "+1 Growth Pip (+2 Eff 6+)", chainLabel: "+1 DM → Mining/Ecology", chainTo: ["mining", "ecology"], mishap: "Demographic Stall / Epidemic: -1 Pip & -1 STB." },
-        { id: "security", name: "Security & Vane Line", govLabel: "SEC", effect: "+1 SEC & clears threats", chainLabel: "+1 DM → Trade", chainTo: ["trade"], mishap: "Blackflag Raid / Mutiny: Lose 1d3 MCr or Fuel." },
-        { id: "trade", name: "Trade & Diplomacy", govLabel: "ECN (+1 P10+)", effect: "+1d6+Eff MCr (+1 STB Eff 4+)", chainLabel: "+1 DM → Pop Growth", chainTo: ["pop"], mishap: "Embargo / Axis Schism: -1 STB." }
+        { id: "mining", name: "Mining & Extraction", govLabel: "LIT", effect: "+1d6 + Effect MCr", chainLabel: "+1 DM → Orbital Ops", mishap: "Collapse / Seam Blowout: Lose 1d3 MCr or -1 INF." },
+        { id: "fuel", name: "Fuel & Ice Harvesting", govLabel: "HYD", effect: "+1 Fuel (+1/3 Eff) & +1 LSM", chainLabel: "+1 DM → Trade", mishap: "Rigging / Tank Loss: -1 Fuel & -1 LSM." },
+        { id: "ecology", name: "Ecology & Food", govLabel: "BIO", effect: "+1 LSM (+2 on Eff 6+)", chainLabel: "+1 DM → Pop Growth", mishap: "Blight / Algae Fouling: -2 LSM & -1 STB." },
+        { id: "research", name: "Research & Adaptation", govLabel: "SCI", effect: "SCOPE Discount Token (=Eff)", chainLabel: "+1 DM → ANY 1 Skill", mishap: "Rule One / Lab Cascade: -1 SCI or ARK drift." },
+        { id: "orbital", name: "Orbital / Triad Ops", govLabel: "MAG + INF", effect: "+1 INF (unlocks O/P upgrade)", chainLabel: "+1 DM → Security", mishap: "Solar Flare / Drydock Accident: -1 INF." },
+        { id: "pop", name: "Population Growth", govLabel: "ATM", effect: "+1 Growth Pip (+2 Eff 6+)", chainLabel: "+1 DM → Mining/Ecology", mishap: "Demographic Stall / Epidemic: -1 Pip & -1 STB." },
+        { id: "security", name: "Security & Vane Line", govLabel: "SEC", effect: "+1 SEC & clears threats", chainLabel: "+1 DM → Trade", mishap: "Blackflag Raid / Mutiny: Lose 1d3 MCr or Fuel." },
+        { id: "trade", name: "Trade & Diplomacy", govLabel: "ECN (+1 P10+)", effect: "+1d6+Eff MCr (+1 STB Eff 4+)", chainLabel: "+1 DM → Pop Growth", mishap: "Embargo / Axis Schism: -1 STB." }
       ];
 
       const RESOURCE_SERIES = [
-        { key: "mcr",    label: "Capital (MCr)", color: "#f59e0b" },
+        { key: "mcr",    label: "Capital (MCr)", color: "#f5b041" },
         { key: "fuel",   label: "Helio-3 Fuel",  color: "#38bdf8" },
         { key: "sparks", label: "Spark Cells",   color: "#a78bfa" },
         { key: "lsm",    label: "LSM",           color: "#10b981" }
       ];
 
-      // =======================================================================
-      // 2. STATE & HELPERS
-      // =======================================================================
       let clusterSystems = FALLBACK_SYSTEMS.slice();
-      let state = {
-        playMode: "generational",
-        activePolityId: "pol-gp01",
-        polities: [],
-        unlockedSpireIds: ["GP-01"],
-        quzahBaselineNY: null
-      };
+      let state = { playMode: "generational", activePolityId: "pol-gp01", polities: [], unlockedSpireIds: ["GP-01"], quzahBaselineNY: null };
       let activeTab = "smena";
-      let pendingArkUpgrade = null; // { domain, cost }
+      let pendingArkUpgrade = null;
       let visibleSeries = { mcr: true, fuel: true, sparks: true, lsm: true };
 
       const d6 = () => Math.floor(Math.random() * 6) + 1;
       const roll2d6 = () => d6() + d6();
       const rollNd6 = (n) => { let t = 0; for (let i = 0; i < n; i++) t += d6(); return t; };
+      const prob2d6 = (dm, tn = 8) => { let w = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b + dm >= tn) w++; return Math.round((w / 36) * 100); };
       const dist3D = (a, b) => Math.hypot((a[0] || 0) - (b[0] || 0), (a[1] || 0) - (b[1] || 0), (a[2] || 0) - (b[2] || 0));
       const statDM = (v) => (v <= 0 ? -3 : v <= 2 ? -2 : v <= 5 ? -1 : v <= 8 ? 0 : v <= 11 ? 1 : 2);
       const fmtDM = (n) => (n >= 0 ? `+${n}` : `${n}`);
-      const fmtNY = (val) => {
-        const n = Number(val);
-        if (Number.isNaN(n)) return "0 NY";
-        return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/, "")} NY`;
-      };
-      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      const fmtNY = (val) => { const n = Number(val); if (Number.isNaN(n)) return "0 NY"; return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/, "")} NY`; };
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
       let toastTimer = null;
       function showToast(msg) {
@@ -490,10 +333,7 @@
         el.classList.remove("opacity-0", "pointer-events-none");
         el.classList.add("opacity-100");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.add("opacity-0", "pointer-events-none");
-          el.classList.remove("opacity-100");
-        }, 2800);
+        toastTimer = setTimeout(() => { el.classList.add("opacity-0", "pointer-events-none"); el.classList.remove("opacity-100"); }, 2600);
       }
 
       async function fetchTvgOrJson(basePath) {
@@ -504,7 +344,7 @@
             const txt = await res.text();
             if (!txt || /^\s*<!doctype/i.test(txt) || /^\s*<html/i.test(txt)) continue;
             return { data: JSON.parse(txt), ext };
-          } catch { /* silent fallback */ }
+          } catch {}
         }
         return null;
       }
@@ -513,11 +353,7 @@
         const br = p.scopeBranches || {};
         return ["S", "C", "O", "P", "E"].map((k) => `${k}${p.scope[k]}${br[k] ? "-" + br[k] : ""}`).join("·");
       }
-
-      function arkString(a) {
-        return `A.${a.A}/R.${a.R}/K.${a.K}`;
-      }
-
+      function arkString(a) { return `A.${a.A}/R.${a.R}/K.${a.K}`; }
       function getTierInfo(p) {
         if (p.scope.P >= 12 || p.pop >= 8) return { tier: 5, label: "Tier 5 Soyuz (Hegemony)", cap: 5 };
         if (p.scope.O >= 11 && p.scope.P >= 10 && p.pop >= 6) return { tier: 4, label: "Tier 4 Oblast (System Nation)", cap: 4 };
@@ -528,125 +364,50 @@
 
       function recordResourceSnapshot(p, label) {
         if (!Array.isArray(p.resourceHistory)) p.resourceHistory = [];
-        p.resourceHistory.push({
-          ny: Number(p.currentNY) || 0,
-          label: label || `Smena ${p.smenaCount}`,
-          mcr: Number(p.resources.mcr) || 0,
-          fuel: Number(p.resources.fuel) || 0,
-          sparks: Number(p.resources.sparks) || 0,
-          lsm: Number(p.resources.lsm) || 0
-        });
+        p.resourceHistory.push({ ny: Number(p.currentNY) || 0, label: label || `Smena ${p.smenaCount}`, mcr: Number(p.resources.mcr) || 0, fuel: Number(p.resources.fuel) || 0, sparks: Number(p.resources.sparks) || 0, lsm: Number(p.resources.lsm) || 0 });
       }
-
       function ensureResourceHistory(p) {
         if (!Array.isArray(p.resourceHistory) || p.resourceHistory.length === 0) {
-          p.resourceHistory = [{
-            ny: Number(p.currentNY) || 0,
-            label: "Baseline",
-            mcr: Number(p.resources.mcr) || 0,
-            fuel: Number(p.resources.fuel) || 0,
-            sparks: Number(p.resources.sparks) || 0,
-            lsm: Number(p.resources.lsm) || 0
-          }];
+          p.resourceHistory = [{ ny: Number(p.currentNY) || 0, label: "Baseline", mcr: Number(p.resources.mcr) || 0, fuel: Number(p.resources.fuel) || 0, sparks: Number(p.resources.sparks) || 0, lsm: Number(p.resources.lsm) || 0 }];
         }
       }
-
       function newSmenaState() {
-        return {
-          normaDone: false,
-          advisoryDone: false,
-          advisoryDM: 0,
-          advisoryPenaltyNext: false,
-          usedSkills: [],
-          chainDMs: {},
-          anyChainAvailable: false,
-          anyChainTarget: "",
-          successCount: 0,
-          failed: false,
-          ended: false,
-          scopeDiscount: 0,
-          events: []
-        };
+        return { normaDone: false, advisoryDone: false, advisoryDM: 0, advisoryPenaltyNext: false, usedSkills: [], chainDMs: {}, anyChainAvailable: false, anyChainTarget: "", successCount: 0, failed: false, ended: false, scopeDiscount: 0, events: [] };
       }
 
       function buildPolityFromOrigin(opts) {
         const origin = opts.origin || "colony";
         const isSpire = origin === "spire";
         const isWay = origin === "waystation";
-        const resources = isSpire
-          ? { mcr: 12, fuel: 2, sparks: 0, lsm: 3 }
-          : isWay
-            ? { mcr: 10, fuel: 6, sparks: 1, lsm: 0 }
-            : { mcr: 6, fuel: 4, sparks: 1, lsm: 1 };
+        const resources = isSpire ? { mcr: 12, fuel: 2, sparks: 0, lsm: 3 } : isWay ? { mcr: 10, fuel: 6, sparks: 1, lsm: 0 } : { mcr: 6, fuel: 4, sparks: 1, lsm: 1 };
         const startNY = opts.currentNY ?? 0;
-
         return {
           id: opts.id || `pol-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-          name: opts.name,
-          origin,
-          systemId: opts.systemId,
-          systemName: opts.systemName,
-          worldName: opts.worldName || opts.systemName,
+          name: opts.name, origin, systemId: opts.systemId, systemName: opts.systemName, worldName: opts.worldName || opts.systemName,
           spheres: Object.assign({ LIT: 6, MAG: 6, ATM: 6, HYD: 5, BIO: 3 }, opts.spheres || {}),
-          hasSparkSite: Boolean(opts.hasSparkSite),
-          faction: opts.faction || "Independent Pioneers",
-          vested: isSpire,
-          pop: isSpire ? 4 : isWay ? 3 : 2,
-          growthPips: 0,
-          scope: isSpire
-            ? { S: 10, C: 10, O: 7, P: 9, E: 10 }
-            : isWay
-              ? { S: 9, C: 9, O: 10, P: 10, E: 8 }
-              : { S: 9, C: 8, O: 9, P: 9, E: 8 },
+          hasSparkSite: Boolean(opts.hasSparkSite), faction: opts.faction || "Independent Pioneers",
+          vested: isSpire, pop: isSpire ? 4 : isWay ? 3 : 2, growthPips: 0,
+          scope: isSpire ? { S: 10, C: 10, O: 7, P: 9, E: 10 } : isWay ? { S: 9, C: 9, O: 10, P: 10, E: 8 } : { S: 9, C: 8, O: 9, P: 9, E: 8 },
           scopeBranches: {},
-          stats: isSpire
-            ? { INF: 5, SCI: 5, STB: 6, ECN: 3, SEC: 2 }
-            : isWay
-              ? { INF: 4, SCI: 3, STB: 5, ECN: 4, SEC: 3 }
-              : { INF: 3, SCI: 3, STB: 5, ECN: 3, SEC: 3 },
+          stats: isSpire ? { INF: 5, SCI: 5, STB: 6, ECN: 3, SEC: 2 } : isWay ? { INF: 4, SCI: 3, STB: 5, ECN: 4, SEC: 3 } : { INF: 3, SCI: 3, STB: 5, ECN: 3, SEC: 3 },
           resources,
-          resourceHistory: [{
-            ny: Number(startNY) || 0,
-            label: isSpire ? "Spirefall" : "Founding",
-            mcr: resources.mcr,
-            fuel: resources.fuel,
-            sparks: resources.sparks,
-            lsm: resources.lsm
-          }],
-          skills: isSpire
-            ? { mining: 1, fuel: 0, ecology: 1, research: 1, orbital: 0, pop: 1, security: 0, trade: 0 }
-            : isWay
-              ? { mining: 0, fuel: 1, ecology: 0, research: 0, orbital: 1, pop: 0, security: 1, trade: 1 }
-              : { mining: 1, fuel: 1, ecology: 0, research: 0, orbital: 1, pop: 0, security: 0, trade: 0 },
+          resourceHistory: [{ ny: Number(startNY) || 0, label: isSpire ? "Spirefall" : "Founding", mcr: resources.mcr, fuel: resources.fuel, sparks: resources.sparks, lsm: resources.lsm }],
+          skills: isSpire ? { mining: 1, fuel: 0, ecology: 1, research: 1, orbital: 0, pop: 1, security: 0, trade: 0 } : isWay ? { mining: 0, fuel: 1, ecology: 0, research: 0, orbital: 1, pop: 0, security: 1, trade: 1 } : { mining: 1, fuel: 1, ecology: 0, research: 0, orbital: 1, pop: 0, security: 0, trade: 0 },
           ark: Object.assign({ A: 1, R: 1, K: 1 }, opts.ark || {}),
-          provenance: Object.assign({
-            originPolity: isSpire ? "ARK-Alpha" : "Unknown",
-            charter: isSpire ? "Spirefall First Harvest" : "Cairn Seed-Ship",
-            launchNY: opts.launchNY ?? null,
-            foundingNY: opts.foundingNY ?? opts.currentNY ?? 0,
-            zakrepNY: isSpire ? (opts.currentNY ?? 0) : null
-          }, opts.provenance || {}),
-          currentNY: startNY,
-          smenaCount: 1,
-          smena: newSmenaState(),
-          log: []
+          provenance: Object.assign({ originPolity: isSpire ? "ARK-Alpha" : "Unknown", charter: isSpire ? "Spirefall First Harvest" : "Cairn Seed-Ship", launchNY: opts.launchNY ?? null, foundingNY: opts.foundingNY ?? opts.currentNY ?? 0, zakrepNY: isSpire ? (opts.currentNY ?? 0) : null }, opts.provenance || {}),
+          currentNY: startNY, smenaCount: 1, smena: newSmenaState(), log: []
         };
       }
 
-      function getActivePolity() {
-        return state.polities.find((p) => p.id === state.activePolityId) || state.polities[0] || null;
-      }
-
-      function getClusterCurrentNY() {
-        if (!state.polities.length) return 0;
-        return Math.min(...state.polities.map((p) => Number(p.currentNY) || 0));
-      }
+      function getActivePolity() { return state.polities.find((p) => p.id === state.activePolityId) || state.polities[0] || null; }
+      function getClusterCurrentNY() { return state.polities.length ? Math.min(...state.polities.map((p) => Number(p.currentNY) || 0)) : 0; }
 
       function saveSimState() {
-        try {
-          localStorage.setItem(COLONIES_KEY, JSON.stringify(state));
-        } catch {
-          showToast("Browser storage full — export Save (.tvg).");
+        try { localStorage.setItem(COLONIES_KEY, JSON.stringify(state)); } catch {}
+        if (window.AsterismStore) {
+          const mapObj = {};
+          state.polities.forEach((p) => { mapObj[p.systemId] = p; });
+          window.AsterismStore.setSection("colonies", { polities: mapObj, relations: {} }, "colonies-edit");
         }
       }
 
@@ -661,38 +422,19 @@
             state.polities.forEach(ensureResourceHistory);
             return true;
           }
-        } catch { /* ignore */ }
+        } catch {}
         return false;
       }
 
       function resetToCanonicalStart() {
         const shams = CANON_SPIRES[0];
         state = {
-          playMode: "generational",
-          activePolityId: "pol-gp01",
-          unlockedSpireIds: ["GP-01"],
-          quzahBaselineNY: null,
-          polities: [
-            buildPolityFromOrigin({
-              id: "pol-gp01",
-              name: "Shams Directorate",
-              origin: "spire",
-              systemId: shams.systemId,
-              systemName: shams.systemName,
-              worldName: shams.worldName,
-              spheres: shams.spheres,
-              ark: shams.ark,
-              faction: shams.faction,
-              hasSparkSite: shams.hasSparkSite,
-              currentNY: 0,
-              provenance: { originPolity: "ARK-Alpha", charter: "Spirefall First Harvest", launchNY: -27, foundingNY: -24, zakrepNY: 0 }
-            })
-          ]
+          playMode: "generational", activePolityId: "pol-gp01", unlockedSpireIds: ["GP-01"], quzahBaselineNY: null,
+          polities: [buildPolityFromOrigin({ id: "pol-gp01", name: "Shams Directorate", origin: "spire", systemId: shams.systemId, systemName: shams.systemName, worldName: shams.worldName, spheres: shams.spheres, ark: shams.ark, faction: shams.faction, hasSparkSite: shams.hasSparkSite, currentNY: 0, provenance: { originPolity: "ARK-Alpha", charter: "Spirefall First Harvest", launchNY: -27, foundingNY: -24, zakrepNY: 0 } })]
         };
         saveSimState();
       }
 
-      // Emit event into shared asterism_rhapsody_timeline_draft_v1 for timeline.html & starmap.html
       function emitTimelineEvent(p, category, title, summary, originSystemId) {
         try {
           const raw = localStorage.getItem(TIMELINE_DRAFT_KEY);
@@ -700,143 +442,61 @@
           const arr = Array.isArray(list) ? list : (list && Array.isArray(list.events) ? list.events : []);
           const ev = {
             id: `evt-col-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-            ny: Number(p.currentNY) || 0,
-            systemId: p.systemId,
-            systemName: p.systemName,
-            polityId: p.id,
-            polityName: p.name,
-            category,
-            title,
-            summary,
-            originSystemId: originSystemId || null,
-            snapshot: {
-              pop: p.pop,
-              scope: scopeString(p),
-              ark: arkString(p.ark),
-              capital: p.resources.mcr,
-              fuel: p.resources.fuel,
-              sparks: p.resources.sparks,
-              lsm: p.resources.lsm
-            },
+            ny: Number(p.currentNY) || 0, systemId: p.systemId, systemName: p.systemName,
+            polityId: p.id, polityName: p.name, category, title, summary, originSystemId: originSystemId || null,
+            snapshot: { pop: p.pop, scope: scopeString(p), ark: arkString(p.ark), capital: p.resources.mcr, fuel: p.resources.fuel, sparks: p.resources.sparks, lsm: p.resources.lsm },
             source: "draft"
           };
           arr.push(ev);
           localStorage.setItem(TIMELINE_DRAFT_KEY, JSON.stringify(arr));
-        } catch { /* ignore */ }
+        } catch {}
       }
 
       function autoUnlockSpires() {
         const curNY = getClusterCurrentNY();
         CANON_SPIRES.forEach((sp) => {
-          if (state.unlockedSpireIds.includes(sp.systemId)) return;
-          if (curNY >= sp.zakrepNY) {
-            unlockSpire(sp, false);
-          }
+          if (!state.unlockedSpireIds.includes(sp.systemId) && curNY >= sp.zakrepNY) unlockSpire(sp, false);
         });
       }
 
       function unlockSpire(sp, selectIt) {
         if (state.unlockedSpireIds.includes(sp.systemId)) return;
         state.unlockedSpireIds.push(sp.systemId);
-        const pol = buildPolityFromOrigin({
-          id: `pol-${sp.systemId.toLowerCase()}`,
-          name: `${sp.systemName} Directorate`,
-          origin: "spire",
-          systemId: sp.systemId,
-          systemName: sp.systemName,
-          worldName: sp.worldName,
-          spheres: sp.spheres,
-          ark: sp.ark,
-          faction: sp.faction,
-          hasSparkSite: sp.hasSparkSite,
-          currentNY: sp.zakrepNY,
-          provenance: { originPolity: "ARK-Alpha", charter: "Spirefall First Harvest", launchNY: null, foundingNY: sp.zakrepNY, zakrepNY: sp.zakrepNY }
-        });
+        const pol = buildPolityFromOrigin({ id: `pol-${sp.systemId.toLowerCase()}`, name: `${sp.systemName} Directorate`, origin: "spire", systemId: sp.systemId, systemName: sp.systemName, worldName: sp.worldName, spheres: sp.spheres, ark: sp.ark, faction: sp.faction, hasSparkSite: sp.hasSparkSite, currentNY: sp.zakrepNY, provenance: { originPolity: "ARK-Alpha", charter: "Spirefall First Harvest", launchNY: null, foundingNY: sp.zakrepNY, zakrepNY: sp.zakrepNY } });
         state.polities.push(pol);
         if (selectIt) state.activePolityId = pol.id;
         saveSimState();
-        showToast(`Spire unlocked: ${sp.systemName} (${sp.zakrepNY} NY)!`);
+        showToast(`Spire unlocked: ${sp.systemName} (${sp.zakrepNY} NY)`);
       }
 
-      // =======================================================================
-      // 3. SKILL MODIFIER CALCULATION (EXACT v1.0 SPEC)
-      // =======================================================================
       function computeSkillDM(p, skillId) {
-        const sp = p.spheres;
-        const sc = p.scope;
-        const rank = p.skills[skillId] || 0;
-        let mod = 0;
-        const parts = [`Skill ${fmtDM(rank)}`];
+        const sp = p.spheres, sc = p.scope, rank = p.skills[skillId] || 0;
+        let mod = 0; const parts = [`Skill ${fmtDM(rank)}`];
+        if (skillId === "mining") { const litMod = sp.LIT <= 3 ? -1 : sp.LIT <= 8 ? 0 : 2; mod += litMod; parts.push(`LIT ${fmtDM(litMod)}`); if (sp.LIT >= 9 && sc.C < 10) { mod -= 1; parts.push("High-G -1"); } }
+        else if (skillId === "fuel") { const hydMod = sp.HYD <= 1 ? -2 : sp.HYD <= 6 ? 0 : sp.HYD <= 9 ? 2 : 1; mod += hydMod; parts.push(`HYD ${fmtDM(hydMod)}`); }
+        else if (skillId === "ecology") { const bioMod = sp.BIO <= 1 ? (sc.E >= 9 ? 0 : -1) : sp.BIO <= 4 ? 0 : sp.BIO <= 7 ? 1 : sp.BIO <= 10 ? -1 : -2; mod += bioMod; parts.push(`BIO ${fmtDM(bioMod)}`); }
+        else if (skillId === "research") { const sciMod = statDM(p.stats.SCI); mod += sciMod; parts.push(`SCI ${fmtDM(sciMod)}`); }
+        else if (skillId === "orbital") { const magMod = sp.MAG <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.MAG <= 9 ? 0 : -1; const infMod = statDM(p.stats.INF); mod += magMod + infMod; parts.push(`MAG ${fmtDM(magMod)}`, `INF ${fmtDM(infMod)}`); }
+        else if (skillId === "pop") { const atmMod = sp.ATM <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.ATM <= 5 ? -1 : sp.ATM <= 8 ? 2 : sp.ATM <= 10 ? -1 : (sc.C >= 10 ? 0 : -2); mod += atmMod; parts.push(`ATM ${fmtDM(atmMod)}`); if (p.resources.lsm < 0) { mod -= 1; parts.push("LSM -1"); } }
+        else if (skillId === "security") { const secMod = statDM(p.stats.SEC); mod += secMod; parts.push(`SEC ${fmtDM(secMod)}`); }
+        else if (skillId === "trade") { const ecnMod = statDM(p.stats.ECN); mod += ecnMod; parts.push(`ECN ${fmtDM(ecnMod)}`); if (sc.P >= 10) { mod += 1; parts.push("P10+ +1"); } }
 
-        if (skillId === "mining") {
-          const litMod = sp.LIT <= 3 ? -1 : sp.LIT <= 8 ? 0 : 2;
-          mod += litMod; parts.push(`LIT ${fmtDM(litMod)}`);
-          if (sp.LIT >= 9 && sc.C < 10) { mod -= 1; parts.push("High-G -1"); }
-        } else if (skillId === "fuel") {
-          const hydMod = sp.HYD <= 1 ? -2 : sp.HYD <= 6 ? 0 : sp.HYD <= 9 ? 2 : 1;
-          mod += hydMod; parts.push(`HYD ${fmtDM(hydMod)}`);
-        } else if (skillId === "ecology") {
-          const bioMod = sp.BIO <= 1 ? (sc.E >= 9 ? 0 : -1) : sp.BIO <= 4 ? 0 : sp.BIO <= 7 ? 1 : sp.BIO <= 10 ? -1 : -2;
-          mod += bioMod; parts.push(`BIO ${fmtDM(bioMod)}`);
-        } else if (skillId === "research") {
-          const sciMod = statDM(p.stats.SCI);
-          mod += sciMod; parts.push(`SCI ${fmtDM(sciMod)}`);
-        } else if (skillId === "orbital") {
-          const magMod = sp.MAG <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.MAG <= 9 ? 0 : -1;
-          const infMod = statDM(p.stats.INF);
-          mod += magMod + infMod;
-          parts.push(`MAG ${fmtDM(magMod)}`, `INF ${fmtDM(infMod)}`);
-        } else if (skillId === "pop") {
-          const atmMod = sp.ATM <= 2 ? (sc.C >= 9 ? 0 : -2) : sp.ATM <= 5 ? -1 : sp.ATM <= 8 ? 2 : sp.ATM <= 10 ? -1 : (sc.C >= 10 ? 0 : -2);
-          mod += atmMod; parts.push(`ATM ${fmtDM(atmMod)}`);
-          if (p.resources.lsm < 0) { mod -= 1; parts.push("LSM Deficit -1"); }
-        } else if (skillId === "security") {
-          const secMod = statDM(p.stats.SEC);
-          mod += secMod; parts.push(`SEC ${fmtDM(secMod)}`);
-        } else if (skillId === "trade") {
-          const ecnMod = statDM(p.stats.ECN);
-          mod += ecnMod; parts.push(`ECN ${fmtDM(ecnMod)}`);
-          if (sc.P >= 10) { mod += 1; parts.push("P10+ +1"); }
-        }
-
-        // Synergy Chain DM
         const ch = p.smena.chainDMs[skillId] || 0;
         if (ch > 0) { mod += ch; parts.push(`Chain +${ch}`); }
-
-        // Research ANY-1 Chain
-        if (p.smena.anyChainAvailable && p.smena.anyChainTarget === skillId) {
-          mod += 1; parts.push("Research +1");
-        }
-
-        // Advisory DM / Penalty
-        if (p.smena.advisoryPenaltyNext && p.smena.usedSkills.length === 0) {
-          mod -= 1; parts.push("SS Penalty -1");
-        }
-        if (p.smena.advisoryDM > 0) {
-          mod += p.smena.advisoryDM; parts.push(`Rule One +${p.smena.advisoryDM}`);
-        }
-
+        if (p.smena.anyChainAvailable && p.smena.anyChainTarget === skillId) { mod += 1; parts.push("Research +1"); }
+        if (p.smena.advisoryPenaltyNext && p.smena.usedSkills.length === 0) { mod -= 1; parts.push("SS -1"); }
+        if (p.smena.advisoryDM > 0) { mod += p.smena.advisoryDM; parts.push(`SS +${p.smena.advisoryDM}`); }
         return { total: rank + mod, parts: parts.join(" · ") };
       }
 
-      // =======================================================================
-      // 4. SMENA ACTIONS
-      // =======================================================================
       function runNormaCheck(p) {
         if (p.smena.normaDone) return;
         p.smena.normaDone = true;
         let msg = "Norma passed — Life Support stable.";
-        if (p.spheres.MAG <= 2 && p.scope.C < 9) {
-          p.resources.lsm -= 1;
-          msg = "MAG 0–2 radiation flare penalty: -1 LSM (build SCOPE C9 Rad-Bunkers to cancel).";
-        }
-        if (p.resources.lsm < 0) {
-          p.stats.STB = Math.max(0, p.stats.STB - 1);
-          msg += " LSM Deficit! -1 STB & -1 DM to Pop Growth.";
-        }
+        if (p.spheres.MAG <= 2 && p.scope.C < 9) { p.resources.lsm -= 1; msg = "MAG 0–2 radiation flare penalty: -1 LSM (SCOPE C9 cancels)."; }
+        if (p.resources.lsm < 0) { p.stats.STB = Math.max(0, p.stats.STB - 1); msg += " LSM Deficit! -1 STB & -1 DM Pop Growth."; }
         p.smena.events.unshift({ type: "norma", text: msg });
-        saveSimState();
-        renderAll();
+        saveSimState(); renderAll();
       }
 
       function runAdvisoryCheck(p) {
@@ -844,111 +504,45 @@
         p.smena.advisoryDone = true;
         const sBonus = p.scope.S >= 12 ? 2 : p.scope.S >= 9 ? 1 : 0;
         const dm = statDM(p.stats.SCI) + sBonus;
-        const r = roll2d6();
-        const tot = r + dm;
-        const eff = tot - 8;
-        if (tot >= 8) {
-          p.smena.advisoryDM = eff >= 6 ? 2 : 1;
-          p.smena.events.unshift({ type: "ok", text: `Rule One Advisory: ${r} ${fmtDM(dm)} = ${tot} (Eff ${fmtDM(eff)}) → +${p.smena.advisoryDM} DM banked!` });
-        } else {
-          p.smena.advisoryPenaltyNext = true;
-          p.smena.events.unshift({ type: "fail", text: `Rule One Advisory: ${r} ${fmtDM(dm)} = ${tot} → Corrupted tree (-1 DM on first roll).` });
-        }
-        saveSimState();
-        renderAll();
+        const r = roll2d6(), tot = r + dm, eff = tot - 8;
+        if (tot >= 8) { p.smena.advisoryDM = eff >= 6 ? 2 : 1; p.smena.events.unshift({ type: "ok", text: `Rule One SS: ${r} ${fmtDM(dm)} = ${tot} → +${p.smena.advisoryDM} DM banked!` }); }
+        else { p.smena.advisoryPenaltyNext = true; p.smena.events.unshift({ type: "fail", text: `Rule One SS: ${r} ${fmtDM(dm)} = ${tot} → -1 DM next roll.` }); }
+        saveSimState(); renderAll();
       }
 
       function rollColonySkill(p, skillId) {
         if (p.smena.ended || p.smena.usedSkills.includes(skillId)) return;
-        if (skillId === "trade" && p.scope.O < 9) {
-          showToast("Interstellar Trade locked until SCOPE O9 (FTLc Relay)!");
-          return;
-        }
+        if (skillId === "trade" && p.scope.O < 9) { showToast("Trade locked until SCOPE O9!"); return; }
         const sk = SKILLS.find((s) => s.id === skillId);
         const calc = computeSkillDM(p, skillId);
-        const r = roll2d6();
-        const tot = r + calc.total;
-        const eff = tot - 8;
-
-        // Consume one-shot modifiers
+        const r = roll2d6(), tot = r + calc.total, eff = tot - 8;
         if (p.smena.advisoryDM > 0) p.smena.advisoryDM = 0;
         if (p.smena.advisoryPenaltyNext && p.smena.usedSkills.length === 0) p.smena.advisoryPenaltyNext = false;
-        if (p.smena.anyChainAvailable && p.smena.anyChainTarget === skillId) {
-          p.smena.anyChainAvailable = false;
-          p.smena.anyChainTarget = "";
-        }
+        if (p.smena.anyChainAvailable && p.smena.anyChainTarget === skillId) { p.smena.anyChainAvailable = false; p.smena.anyChainTarget = ""; }
         p.smena.usedSkills.push(skillId);
 
         if (tot >= 8) {
           p.smena.successCount += 1;
           let detail = "";
-          if (skillId === "mining") {
-            const gain = d6() + eff;
-            p.resources.mcr += gain;
-            detail = `+${gain} MCr`;
-            p.smena.chainDMs.orbital = (p.smena.chainDMs.orbital || 0) + 1;
-          } else if (skillId === "fuel") {
-            const gain = 1 + Math.floor(eff / 3);
-            p.resources.fuel += gain;
-            p.resources.lsm += 1;
-            detail = `+${gain} Fuel, +1 LSM`;
-            p.smena.chainDMs.trade = (p.smena.chainDMs.trade || 0) + 1;
-          } else if (skillId === "ecology") {
-            const lsmGain = eff >= 6 ? 2 : 1;
-            p.resources.lsm += lsmGain;
-            detail = `+${lsmGain} LSM`;
-            p.smena.chainDMs.pop = (p.smena.chainDMs.pop || 0) + 1;
-          } else if (skillId === "research") {
-            p.smena.scopeDiscount += Math.max(1, eff);
-            p.smena.anyChainAvailable = true;
-            detail = `SCOPE Discount +${Math.max(1, eff)} MCr`;
-          } else if (skillId === "orbital") {
-            p.stats.INF = Math.min(12, p.stats.INF + 1);
-            detail = `+1 INF (now ${p.stats.INF})`;
-            p.smena.chainDMs.security = (p.smena.chainDMs.security || 0) + 1;
-          } else if (skillId === "pop") {
-            const pips = eff >= 6 ? 2 : 1;
-            p.growthPips += pips;
-            detail = `+${pips} Growth Pip(s)`;
+          if (skillId === "mining") { const g = d6() + eff; p.resources.mcr += g; detail = `+${g} MCr`; p.smena.chainDMs.orbital = (p.smena.chainDMs.orbital || 0) + 1; }
+          else if (skillId === "fuel") { const g = 1 + Math.floor(eff / 3); p.resources.fuel += g; p.resources.lsm += 1; detail = `+${g} Fuel, +1 LSM`; p.smena.chainDMs.trade = (p.smena.chainDMs.trade || 0) + 1; }
+          else if (skillId === "ecology") { const g = eff >= 6 ? 2 : 1; p.resources.lsm += g; detail = `+${g} LSM`; p.smena.chainDMs.pop = (p.smena.chainDMs.pop || 0) + 1; }
+          else if (skillId === "research") { p.smena.scopeDiscount += Math.max(1, eff); p.smena.anyChainAvailable = true; detail = `SCOPE Discount +${Math.max(1, eff)} MCr`; }
+          else if (skillId === "orbital") { p.stats.INF = Math.min(12, p.stats.INF + 1); detail = `+1 INF (${p.stats.INF})`; p.smena.chainDMs.security = (p.smena.chainDMs.security || 0) + 1; }
+          else if (skillId === "pop") {
+            const pips = eff >= 6 ? 2 : 1; p.growthPips += pips; detail = `+${pips} Pip(s)`;
             if (p.growthPips >= 2) {
-              p.growthPips -= 2;
-              p.pop = Math.min(12, p.pop + 1);
-              detail += ` → POP ${p.pop}!`;
-              if (p.pop >= 4 && !p.vested) {
-                p.vested = true;
-                p.provenance.zakrepNY = p.currentNY;
-                detail += ` ZAKREP / USTAV CHARTER ACHIEVED!`;
-                emitTimelineEvent(p, "zakrep", `Zakrep — ${p.name} Vested (POP 4)`, `${p.name} crossed POP 4 (10,000+ citizens) and filed its Ustav Charter.`, p.provenance.originPolity);
-              }
+              p.growthPips -= 2; p.pop = Math.min(12, p.pop + 1); detail += ` → POP ${p.pop}!`;
+              if (p.pop >= 4 && !p.vested) { p.vested = true; p.provenance.zakrepNY = p.currentNY; detail += " ZAKREP!"; emitTimelineEvent(p, "zakrep", `Zakrep — ${p.name} Vested (POP 4)`, `${p.name} reached POP 4.`, p.provenance.originPolity); }
             }
-            p.smena.chainDMs.mining = (p.smena.chainDMs.mining || 0) + 1;
-            p.smena.chainDMs.ecology = (p.smena.chainDMs.ecology || 0) + 1;
-          } else if (skillId === "security") {
-            p.stats.SEC = Math.min(12, p.stats.SEC + 1);
-            detail = `+1 SEC (now ${p.stats.SEC})`;
-            p.smena.chainDMs.trade = (p.smena.chainDMs.trade || 0) + 1;
-          } else if (skillId === "trade") {
-            const gain = d6() + eff;
-            p.resources.mcr += gain;
-            detail = `+${gain} MCr`;
-            if (eff >= 4) {
-              p.stats.STB = Math.min(12, p.stats.STB + 1);
-              detail += ", +1 STB";
-            }
-            p.smena.chainDMs.pop = (p.smena.chainDMs.pop || 0) + 1;
-          }
-
-          if (eff >= 6 && p.skills[skillId] < getTierInfo(p).cap) {
-            p.skills[skillId] += 1;
-            detail += ` · Skill Lv${p.skills[skillId]}!`;
-          }
-
-          p.smena.events.unshift({ type: "ok", text: `${sk.name}: ${r} ${fmtDM(calc.total)} = ${tot} (Eff ${fmtDM(eff)}) → ${detail}` });
+            p.smena.chainDMs.mining = (p.smena.chainDMs.mining || 0) + 1; p.smena.chainDMs.ecology = (p.smena.chainDMs.ecology || 0) + 1;
+          } else if (skillId === "security") { p.stats.SEC = Math.min(12, p.stats.SEC + 1); detail = `+1 SEC (${p.stats.SEC})`; p.smena.chainDMs.trade = (p.smena.chainDMs.trade || 0) + 1; }
+          else if (skillId === "trade") { const g = d6() + eff; p.resources.mcr += g; detail = `+${g} MCr`; if (eff >= 4) { p.stats.STB = Math.min(12, p.stats.STB + 1); detail += ", +1 STB"; } p.smena.chainDMs.pop = (p.smena.chainDMs.pop || 0) + 1; }
+          if (eff >= 6 && p.skills[skillId] < getTierInfo(p).cap) { p.skills[skillId] += 1; detail += ` · Lv${p.skills[skillId]}!`; }
+          p.smena.events.unshift({ type: "ok", text: `${sk.name}: ${r} ${fmtDM(calc.total)} = ${tot} → ${detail}` });
         } else {
-          // FORCED STOP & MISHAP
           p.smena.failed = true;
-          let mText = sk.mishap;
-          if (skillId === "mining") p.resources.mcr = Math.max(0, p.resources.mcr - (Math.ceil(d6() / 2)));
+          if (skillId === "mining") p.resources.mcr = Math.max(0, p.resources.mcr - Math.ceil(d6() / 2));
           else if (skillId === "fuel") { p.resources.fuel = Math.max(0, p.resources.fuel - 1); p.resources.lsm -= 1; }
           else if (skillId === "ecology") { p.resources.lsm -= 2; p.stats.STB = Math.max(0, p.stats.STB - 1); }
           else if (skillId === "research") p.stats.SCI = Math.max(0, p.stats.SCI - 1);
@@ -956,62 +550,38 @@
           else if (skillId === "pop") { p.growthPips = Math.max(0, p.growthPips - 1); p.stats.STB = Math.max(0, p.stats.STB - 1); }
           else if (skillId === "security") p.resources.mcr = Math.max(0, p.resources.mcr - Math.ceil(d6() / 2));
           else if (skillId === "trade") p.stats.STB = Math.max(0, p.stats.STB - 1);
-
-          p.smena.events.unshift({ type: "fail", text: `${sk.name} FAILED (${r} ${fmtDM(calc.total)} = ${tot})! MISHAP: ${mText}` });
-          finishSmena(p, true, mText);
-          return;
+          p.smena.events.unshift({ type: "fail", text: `${sk.name} FAILED (${r} ${fmtDM(calc.total)} = ${tot})! ${sk.mishap}` });
+          finishSmena(p, true, sk.mishap); return;
         }
-
-        saveSimState();
-        renderAll();
+        saveSimState(); renderAll();
       }
 
       function finishSmena(p, wasFailed, mishapNote) {
-        let nyGain = 0;
+        let nyGain = state.playMode === "generational" ? (wasFailed ? rollNd6(8) : rollNd6(6)) : state.playMode === "annual" ? (wasFailed ? Math.ceil(d6() / 2) : 1) : 0.25;
         if (state.playMode === "generational") {
-          nyGain = wasFailed ? rollNd6(8) : rollNd6(6);
           if (p.resources.lsm < 0) nyGain -= 3;
           if (p.ark.R >= 2) nyGain -= 2;
           if (p.ark.K >= 2) nyGain += 4;
           nyGain = Math.max(1, nyGain);
-        } else if (state.playMode === "annual") {
-          nyGain = wasFailed ? Math.ceil(d6() / 2) : 1;
-        } else {
-          nyGain = 0.25;
         }
-
-        const startNY = p.currentNY;
-        const endNY = Number((startNY + nyGain).toFixed(2));
+        const endNY = Number((p.currentNY + nyGain).toFixed(2));
         const smenaNum = p.smenaCount;
-        const summary = `${wasFailed ? "FAILED" : "BANKED"} Smena ${smenaNum} (${p.smena.successCount} successes, +${nyGain} NY → ${endNY} NY).${mishapNote ? " " + mishapNote : ""}`;
-
+        const summary = `${wasFailed ? "FAILED" : "BANKED"} Smena ${smenaNum} (${p.smena.successCount} wins, +${nyGain} NY → ${endNY} NY).${mishapNote ? " " + mishapNote : ""}`;
         p.log.unshift({ ny: endNY, smena: smenaNum, failed: wasFailed, summary });
-        p.currentNY = endNY;
-        p.smenaCount += 1;
-
+        p.currentNY = endNY; p.smenaCount += 1;
         recordResourceSnapshot(p, `Smena ${smenaNum}${wasFailed ? " (Mishap)" : ""}`);
-
-        emitTimelineEvent(
-          p,
-          wasFailed ? "mishap" : "smena",
-          `${p.name} — Smena ${smenaNum} (${wasFailed ? "Mishap" : "Banked"})`,
-          summary,
-          null
-        );
-
+        emitTimelineEvent(p, wasFailed ? "mishap" : "smena", `${p.name} — Smena ${smenaNum}`, summary, null);
         p.smena = newSmenaState();
         checkQuzahBaseline(p);
         autoUnlockSpires();
-        saveSimState();
-        renderAll();
+        saveSimState(); renderAll();
         showToast(`${p.name}: +${nyGain} NY (${fmtNY(p.currentNY)})`);
       }
 
       function checkQuzahBaseline(p) {
         if (p.systemId === "GP-18" && p.scope.O >= 11 && state.quzahBaselineNY === null) {
           state.quzahBaselineNY = p.currentNY;
-          emitTimelineEvent(p, "scope_milestone", "Quzah Achieves O11 Oblast Readiness", `GP-18 Quzah reached SCOPE O11 at ${fmtNY(p.currentNY)}, establishing the organic Present-Day Campaign Baseline.`, null);
-          showToast(`BASELINE LOCKED: Quzah reached O11 at ${fmtNY(p.currentNY)}!`);
+          emitTimelineEvent(p, "scope_milestone", "Quzah Achieves O11 Oblast Readiness", `GP-18 Quzah reached SCOPE O11 at ${fmtNY(p.currentNY)}.`, null);
         }
       }
 
@@ -1019,10 +589,8 @@
         if (!p) return;
         runNormaCheck(p);
         if (p.scope.S >= 9 && !p.smena.advisoryDone) runAdvisoryCheck(p);
-        const candidates = SKILLS.filter((s) => !(s.id === "trade" && p.scope.O < 9) && !p.smena.usedSkills.includes(s.id));
-        candidates.sort((a, b) => computeSkillDM(p, b.id).total - computeSkillDM(p, a.id).total);
-        const targetCount = Math.min(3, candidates.length);
-        for (let i = 0; i < targetCount; i++) {
+        const candidates = SKILLS.filter((s) => !(s.id === "trade" && p.scope.O < 9) && !p.smena.usedSkills.includes(s.id)).sort((a, b) => computeSkillDM(p, b.id).total - computeSkillDM(p, a.id).total);
+        for (let i = 0; i < Math.min(3, candidates.length); i++) {
           if (p.smena.ended || p.smena.failed) break;
           rollColonySkill(p, candidates[i].id);
           if (p.smena.failed) return;
@@ -1030,95 +598,36 @@
         if (!p.smena.failed) finishSmena(p, false, "");
       }
 
-      // =======================================================================
-      // 5. RESOURCE LINE GRAPH (INLINE SVG)
-      // =======================================================================
       function buildResourceChartSVG(p) {
         ensureResourceHistory(p);
         const pts = p.resourceHistory.slice().sort((a, b) => a.ny - b.ny);
         const activeKeys = RESOURCE_SERIES.filter((s) => visibleSeries[s.key]);
-
-        if (!activeKeys.length) {
-          return `<div class="h-48 flex items-center justify-center font-mono text-xs text-slate-500">Toggle at least one resource series above to render the graph.</div>`;
-        }
-
-        const W = 680, H = 220;
-        const padL = 44, padR = 20, padT = 18, padB = 34;
-        const innerW = W - padL - padR;
-        const innerH = H - padT - padB;
-
-        const minNY = pts[0].ny;
-        const maxNY = pts[pts.length - 1].ny;
-        const spanNY = Math.max(1, maxNY - minNY);
-
+        if (!activeKeys.length) return `<div class="h-44 flex items-center justify-center font-mono text-xs text-slate-500">Toggle a resource series above to plot.</div>`;
+        const W = 680, H = 210, padL = 42, padR = 18, padT = 16, padB = 30, innerW = W - padL - padR, innerH = H - padT - padB;
+        const minNY = pts[0].ny, maxNY = pts[pts.length - 1].ny, spanNY = Math.max(1, maxNY - minNY);
         let minVal = 0, maxVal = 4;
-        pts.forEach((pt) => {
-          activeKeys.forEach((s) => {
-            const v = Number(pt[s.key]) || 0;
-            if (v < minVal) minVal = v;
-            if (v > maxVal) maxVal = v;
-          });
-        });
+        pts.forEach((pt) => activeKeys.forEach((s) => { const v = Number(pt[s.key]) || 0; if (v < minVal) minVal = v; if (v > maxVal) maxVal = v; }));
         if (maxVal === minVal) maxVal = minVal + 4;
         const spanVal = maxVal - minVal;
-
         const xOf = (ny) => pts.length === 1 ? padL + innerW / 2 : padL + ((ny - minNY) / spanNY) * innerW;
         const yOf = (val) => padT + innerH - ((val - minVal) / spanVal) * innerH;
-
-        // Horizontal gridlines (4 ticks)
-        const yTicks = 4;
         let gridSvg = "";
-        for (let i = 0; i <= yTicks; i++) {
-          const val = minVal + (spanVal * i) / yTicks;
-          const y = yOf(val);
-          const lbl = Number.isInteger(val) ? val : val.toFixed(1);
-          gridSvg += `
-            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(30,47,74,0.8)" stroke-dasharray="${val === 0 ? "" : "3,4"}" />
-            <text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">${lbl}</text>
-          `;
+        for (let i = 0; i <= 4; i++) {
+          const val = minVal + (spanVal * i) / 4, y = yOf(val);
+          gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(30,41,59,0.9)" stroke-dasharray="${val === 0 ? "" : "3,4"}" /><text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">${Number.isInteger(val) ? val : val.toFixed(1)}</text>`;
         }
-
-        // X-axis labels (first, middle if >2, last)
         let xAxisSvg = "";
-        if (pts.length === 1) {
-          xAxisSvg = `<text x="${xOf(minNY)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">${fmtNY(minNY)}</text>`;
-        } else {
-          const indices = pts.length > 2 ? [0, Math.floor(pts.length / 2), pts.length - 1] : [0, pts.length - 1];
-          indices.forEach((idx, pos) => {
-            const pt = pts[idx];
-            const anchor = pos === 0 ? "start" : pos === indices.length - 1 ? "end" : "middle";
-            xAxisSvg += `<text x="${xOf(pt.ny)}" y="${H - 12}" text-anchor="${anchor}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">${fmtNY(pt.ny)}</text>`;
-          });
-        }
-
-        // Polylines & dots
+        const idxs = pts.length === 1 ? [0] : pts.length > 2 ? [0, Math.floor(pts.length / 2), pts.length - 1] : [0, pts.length - 1];
+        idxs.forEach((idx, pos) => {
+          const pt = pts[idx], anchor = pts.length === 1 ? "middle" : pos === 0 ? "start" : pos === idxs.length - 1 ? "end" : "middle";
+          xAxisSvg += `<text x="${xOf(pt.ny)}" y="${H - 10}" text-anchor="${anchor}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">${fmtNY(pt.ny)}</text>`;
+        });
         const linesSvg = activeKeys.map((s) => {
           const d = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.ny).toFixed(1)},${yOf(Number(pt[s.key]) || 0).toFixed(1)}`).join(" ");
-          const dots = pts.map((pt) => {
-            const v = Number(pt[s.key]) || 0;
-            return `<circle cx="${xOf(pt.ny).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.2" fill="${s.color}" stroke="#070b12" stroke-width="1.2"><title>${esc(pt.label)} (${fmtNY(pt.ny)}) — ${s.label}: ${v}</title></circle>`;
-          }).join("");
+          const dots = pts.map((pt) => `<circle cx="${xOf(pt.ny).toFixed(1)}" cy="${yOf(Number(pt[s.key]) || 0).toFixed(1)}" r="3" fill="${s.color}" stroke="#070a10" stroke-width="1.2"><title>${esc(pt.label)} (${fmtNY(pt.ny)}) — ${s.label}: ${Number(pt[s.key]) || 0}</title></circle>`).join("");
           return `${pts.length > 1 ? `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />` : ""}${dots}`;
         }).join("");
-
-        return `
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Resource History Line Graph for ${esc(p.name)}">
-            ${gridSvg}
-            ${linesSvg}
-            ${xAxisSvg}
-          </svg>
-        `;
-      }
-
-      // =======================================================================
-      // 6. RENDERING
-      // =======================================================================
-      function updateStatusPill() {
-        const cls = "px-2 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px] font-mono";
-        const navPill = document.getElementById("col-source-pill");
-        if (navPill) { navPill.textContent = "LOCAL SIM"; navPill.className = cls; }
-        const inPill = document.getElementById("inline-source-pill");
-        if (inPill) { inPill.textContent = "LOCAL SIM"; inPill.className = cls; }
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">${gridSvg}${linesSvg}${xAxisSvg}</svg>`;
       }
 
       function renderKPIs(p) {
@@ -1126,182 +635,128 @@
         document.getElementById("kpi-active-sub").textContent = p ? `${p.systemId} · ${fmtNY(p.currentNY)} · POP ${p.pop}` : "—";
         document.getElementById("kpi-cluster-ny").textContent = fmtNY(getClusterCurrentNY());
         const qPol = state.polities.find((x) => x.systemId === "GP-18");
-        const qEl = document.getElementById("kpi-quzah-status");
-        const qSub = document.getElementById("kpi-quzah-sub");
-        if (state.quzahBaselineNY !== null) {
-          qEl.textContent = `READY @ ${fmtNY(state.quzahBaselineNY)}`;
-          qEl.className = "text-sm sm:text-base font-bold text-emerald-300 mt-0.5";
-          qSub.textContent = "Present-Day Baseline Set";
-        } else if (qPol) {
-          qEl.textContent = `O${qPol.scope.O} / O11`;
-          qEl.className = "text-sm sm:text-base font-bold text-cyan mt-0.5";
-          qSub.textContent = `Quzah active @ ${fmtNY(qPol.currentNY)}`;
-        } else {
-          qEl.textContent = "LOCKED (158 NY)";
-          qEl.className = "text-sm sm:text-base font-bold text-amber-200 mt-0.5";
-          qSub.textContent = "Goal: SCOPE O11 (Oblast)";
-        }
+        const qEl = document.getElementById("kpi-quzah-status"), qSub = document.getElementById("kpi-quzah-sub");
+        if (state.quzahBaselineNY !== null) { qEl.textContent = `READY @ ${fmtNY(state.quzahBaselineNY)}`; qEl.className = "text-sm font-bold text-emerald-300 mt-0.5"; qSub.textContent = "Baseline Locked"; }
+        else if (qPol) { qEl.textContent = `O${qPol.scope.O} / O11`; qEl.className = "text-sm font-bold text-cyan mt-0.5"; qSub.textContent = `Quzah @ ${fmtNY(qPol.currentNY)}`; }
+        else { qEl.textContent = "LOCKED (158 NY)"; qEl.className = "text-sm font-bold text-amber-200 mt-0.5"; qSub.textContent = "Goal: SCOPE O11"; }
         document.getElementById("kpi-total-polities").textContent = String(state.polities.length);
-        const pending = CANON_SPIRES.filter((s) => !state.unlockedSpireIds.includes(s.systemId)).length;
-        document.getElementById("kpi-upcoming-count").textContent = `${pending} Spires Pending`;
+        document.getElementById("kpi-upcoming-count").textContent = `${CANON_SPIRES.filter((s) => !state.unlockedSpireIds.includes(s.systemId)).length} Spires Pending`;
       }
 
       function renderQueue() {
         const sorted = state.polities.slice().sort((a, b) => (a.currentNY || 0) - (b.currentNY || 0));
         const earliestId = sorted.length ? sorted[0].id : null;
         document.getElementById("queue-list").innerHTML = sorted.map((p) => {
-          const active = p.id === state.activePolityId;
-          const isNext = p.id === earliestId;
-          const t = getTierInfo(p);
+          const active = p.id === state.activePolityId, isNext = p.id === earliestId, t = getTierInfo(p);
           return `
-            <button type="button" data-sel-pol="${esc(p.id)}" class="polity-card ${active ? "is-active" : ""} w-full text-left rounded-lg border border-hair bg-inset p-3 hover:border-cyan/60 transition-all space-y-1">
+            <button type="button" data-sel-pol="${esc(p.id)}" class="polity-card ${active ? "is-active" : ""} w-full text-left rounded-lg border border-hair bg-void/80 p-2.5 hover:border-cyan/60 transition-all space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-xs text-white truncate">${esc(p.name)}</span>
                 <span class="font-mono text-[10px] font-bold text-gold shrink-0">${fmtNY(p.currentNY)}</span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 font-mono text-[9.5px]">
-                ${isNext ? `<span class="px-1.5 py-0.5 rounded bg-cyan/20 border border-cyan/50 text-sky-200 font-bold">NEXT UP</span>` : ""}
+              <div class="flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
+                ${isNext ? `<span class="px-1.5 py-0.5 rounded bg-cyan/20 border border-cyan/50 text-sky-200 font-bold">NEXT</span>` : ""}
                 <span class="px-1.5 py-0.5 rounded bg-panel border border-hair text-slate-300">${esc(p.systemId)}</span>
                 <span class="px-1.5 py-0.5 rounded bg-panel border border-hair text-emerald-300">T${t.tier} · P${p.pop}</span>
                 <span class="px-1.5 py-0.5 rounded bg-panel border border-hair text-amber-200">${arkString(p.ark)}</span>
               </div>
-              <div class="font-mono text-[9px] text-slate-400 truncate">${scopeString(p)}</div>
-            </button>
-          `;
+            </button>`;
         }).join("");
+        document.querySelectorAll("[data-sel-pol]").forEach((btn) => btn.addEventListener("click", () => { state.activePolityId = btn.dataset.selPol; saveSimState(); renderAll(); }));
 
-        document.querySelectorAll("[data-sel-pol]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.activePolityId = btn.dataset.selPol;
-            saveSimState();
-            renderAll();
-          });
-        });
-
-        // Upcoming locked spires
         const locked = CANON_SPIRES.filter((s) => !state.unlockedSpireIds.includes(s.systemId));
-        const upWrap = document.getElementById("upcoming-spires-wrap");
-        upWrap.classList.toggle("hidden", locked.length === 0);
+        document.getElementById("upcoming-spires-wrap").classList.toggle("hidden", locked.length === 0);
         document.getElementById("upcoming-spires-list").innerHTML = locked.map((sp) => `
-          <div class="flex items-center justify-between gap-2 rounded border border-hair/70 bg-inset/70 px-2.5 py-1.5 font-mono text-[10px]">
-            <div>
-              <span class="text-slate-300 font-bold">${sp.systemId} ${sp.systemName}</span>
-              <span class="text-slate-500 ml-1">${sp.zakrepNY} NY</span>
-            </div>
+          <div class="flex items-center justify-between gap-2 rounded border border-hair/70 bg-void/70 px-2.5 py-1.5 font-mono text-[10px]">
+            <div><span class="text-slate-300 font-bold">${sp.systemId} ${sp.systemName}</span> <span class="text-slate-500">${sp.zakrepNY} NY</span></div>
             <button type="button" data-unlock-sp="${sp.systemId}" class="px-2 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200 hover:bg-gold/25">Unlock</button>
-          </div>
-        `).join("");
-
-        document.querySelectorAll("[data-unlock-sp]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const sp = CANON_SPIRES.find((x) => x.systemId === btn.dataset.unlockSp);
-            if (sp) { unlockSpire(sp, true); renderAll(); }
-          });
-        });
+          </div>`).join("");
+        document.querySelectorAll("[data-unlock-sp]").forEach((btn) => btn.addEventListener("click", () => { const sp = CANON_SPIRES.find((x) => x.systemId === btn.dataset.unlockSp); if (sp) { unlockSpire(sp, true); renderAll(); } }));
       }
 
       function renderSmenaTab(p) {
         const el = document.getElementById("tab-smena");
         if (!p) { el.innerHTML = ""; return; }
         const sm = p.smena;
-        const spherePill = (k, v) => {
-          const isHaz = (k === "MAG" && v <= 2) || (k === "ATM" && (v <= 2 || v >= 11)) || (k === "BIO" && v >= 11) || (k === "HYD" && v <= 1);
-          const cls = isHaz ? "border-crimson/60 bg-crimson/15 text-red-200" : "border-hair bg-inset text-slate-200";
-          return `<span class="px-2 py-0.5 rounded border ${cls} font-mono text-[10px]">${k} <strong>${v}</strong></span>`;
-        };
-
+        const spherePill = (k, v) => `<span class="px-2 py-0.5 rounded border ${((k === "MAG" && v <= 2) || (k === "ATM" && (v <= 2 || v >= 11)) || (k === "BIO" && v >= 11) || (k === "HYD" && v <= 1)) ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : "border-hair bg-void text-slate-200"} font-mono text-[10px]">${k} <strong>${v}</strong></span>`;
         el.innerHTML = `
-          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
+            <div>
+              <div class="font-mono text-[10px] text-gold font-bold uppercase tracking-wider">SMENA ${p.smenaCount} // ${fmtNY(p.currentNY)}</div>
+              <h2 class="text-lg font-bold text-white">${esc(p.name)} <span class="font-mono text-xs text-cyan font-normal">(${esc(p.worldName)})</span></h2>
+            </div>
+            <div class="flex flex-wrap gap-1">${["LIT", "MAG", "ATM", "HYD", "BIO"].map((k) => spherePill(k, p.spheres[k])).join("")}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-lg border border-hair bg-void/75 p-3 flex items-center justify-between gap-2">
               <div>
-                <div class="font-mono text-[10px] text-gold font-bold uppercase tracking-wider">SMENA ${p.smenaCount} // ${fmtNY(p.currentNY)}</div>
-                <h2 class="text-lg font-bold text-white">${esc(p.name)} <span class="font-mono text-xs text-cyan font-normal">(${esc(p.worldName)})</span></h2>
+                <div class="font-mono text-[10px] font-bold text-cyan uppercase">Phase 1 — Norma</div>
+                <div class="text-[11px] text-slate-400">LSM <strong class="${p.resources.lsm < 0 ? "text-rose-300" : "text-emerald-300"}">${p.resources.lsm >= 0 ? "+" : ""}${p.resources.lsm}</strong> · Fuel ${p.resources.fuel} · ${p.resources.mcr} MCr</div>
               </div>
-              <div class="flex flex-wrap gap-1.5">${["LIT", "MAG", "ATM", "HYD", "BIO"].map((k) => spherePill(k, p.spheres[k])).join("")}</div>
+              <button type="button" id="btn-run-norma" ${sm.normaDone ? "disabled" : ""} class="px-3 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-bold disabled:opacity-40">${sm.normaDone ? "Done" : "Run Norma"}</button>
             </div>
-
-            <!-- Phase 1 & 2 Controls -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-lg border border-hair bg-inset p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div class="font-mono text-[10px] font-bold text-cyan uppercase">Phase 1 — Norma</div>
-                  <div class="text-[11px] text-slate-400">LSM: <strong class="${p.resources.lsm < 0 ? "text-red-300" : "text-emerald-300"}">${p.resources.lsm >= 0 ? "+" : ""}${p.resources.lsm}</strong> · Fuel ${p.resources.fuel} · ${p.resources.mcr} MCr</div>
-                </div>
-                <button type="button" id="btn-run-norma" ${sm.normaDone ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-bold disabled:opacity-40">${sm.normaDone ? "Done" : "Run Norma"}</button>
+            <div class="rounded-lg border border-hair bg-void/75 p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-[10px] font-bold text-gold uppercase">Phase 2 — Rule One SS</div>
+                <div class="text-[11px] text-slate-400">SCOPE S${p.scope.S} · SCI ${p.stats.SCI} (${fmtDM(statDM(p.stats.SCI))})</div>
               </div>
-              <div class="rounded-lg border border-hair bg-inset p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div class="font-mono text-[10px] font-bold text-gold uppercase">Phase 2 — Rule One SS</div>
-                  <div class="text-[11px] text-slate-400">SCOPE S${p.scope.S} · SCI ${p.stats.SCI} (${fmtDM(statDM(p.stats.SCI))})</div>
-                </div>
-                <button type="button" id="btn-run-advisory" ${sm.advisoryDone ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-bold disabled:opacity-40">${sm.advisoryDone ? "Done" : "Query SS"}</button>
-              </div>
-            </div>
-
-            ${sm.anyChainAvailable ? `
-              <div class="rounded-lg border border-emerald/50 bg-emerald/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-emerald-200">
-                <span><strong>Research Chain Active:</strong> Apply +1 DM to:</span>
-                <select id="sel-any-chain" class="px-2 py-1 rounded border border-emerald/50 bg-inset text-white">
-                  <option value="">-- Choose Skill --</option>
-                  ${SKILLS.filter((s) => !sm.usedSkills.includes(s.id)).map((s) => `<option value="${s.id}" ${sm.anyChainTarget === s.id ? "selected" : ""}>${s.name}</option>`).join("")}
-                </select>
-              </div>
-            ` : ""}
-
-            <!-- Phase 3: 8 Colony Skills -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              ${SKILLS.map((sk) => {
-                const used = sm.usedSkills.includes(sk.id);
-                const locked = sk.id === "trade" && p.scope.O < 9;
-                const calc = computeSkillDM(p, sk.id);
-                return `
-                  <div class="rounded-lg border ${used ? "border-hair/60 bg-inset/40 opacity-55" : locked ? "border-hair/60 bg-inset/60 opacity-65" : "border-hair bg-inset"} p-3 flex flex-col justify-between gap-2">
-                    <div>
-                      <div class="flex items-start justify-between gap-2">
-                        <div>
-                          <div class="font-bold text-xs text-white">${sk.name} <span class="font-mono text-[10px] text-cyan">Lv${p.skills[sk.id] || 0}</span></div>
-                          <div class="font-mono text-[9.5px] text-slate-400 mt-0.5">${calc.parts}</div>
-                        </div>
-                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-panel border border-hair text-amber-200">${fmtDM(calc.total)}</span>
-                      </div>
-                      <div class="text-[10.5px] text-emerald-300 mt-1.5">${sk.effect}</div>
-                      <div class="text-[10px] text-slate-400">${sk.chainLabel}</div>
-                    </div>
-                    <button type="button" data-roll-skill="${sk.id}" ${used || locked ? "disabled" : ""} class="w-full py-1.5 rounded border ${used ? "border-hair text-slate-500" : locked ? "border-crimson/40 text-red-300" : "border-cyan/60 bg-cyan/15 text-sky-100 hover:bg-cyan/25 font-bold"} font-mono text-[10.5px] transition-colors">
-                      ${used ? "Used This Smena" : locked ? "Requires SCOPE O9" : `Roll 2d6 ${fmtDM(calc.total)} (8+)`}
-                    </button>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-
-            <!-- Bank & End Smena Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hair">
-              <div class="font-mono text-xs text-slate-300">
-                Successes: <strong class="text-emerald-300">${sm.successCount}</strong> · SCOPE Discount: <strong class="text-cyan">${sm.scopeDiscount} MCr</strong>
-              </div>
-              <button type="button" id="btn-bank-smena" ${sm.successCount < 1 ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400 disabled:opacity-35 transition-colors">
-                Bank &amp; End Smena (${state.playMode === "generational" ? "6d6 NY" : state.playMode === "annual" ? "1 NY" : "0.25 NY"})
-              </button>
-            </div>
-
-            <!-- Live Smena Log -->
-            <div class="rounded-lg border border-hair bg-inset p-3 max-h-40 overflow-y-auto space-y-1 font-mono text-[11px]">
-              ${sm.events.length
-                ? sm.events.map((e) => `<div class="${e.type === "fail" ? "text-red-300" : e.type === "ok" ? "text-emerald-300" : "text-slate-300"}">${esc(e.text)}</div>`).join("")
-                : `<div class="text-slate-500 italic">Roll Norma, optionally query the SS, then press your luck on Colony Skills.</div>`}
+              <button type="button" id="btn-run-advisory" ${sm.advisoryDone ? "disabled" : ""} class="px-3 py-1.5 rounded-md border border-gold/50 bg-gold/15 text-amber-200 font-mono text-[10.5px] font-bold disabled:opacity-40">${sm.advisoryDone ? "Done" : "Query SS"}</button>
             </div>
           </div>
-        `;
 
+          ${sm.anyChainAvailable ? `
+            <div class="rounded-lg border border-emerald/50 bg-emerald/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-emerald-200">
+              <span><strong>Research Chain:</strong> +1 DM to:</span>
+              <select id="sel-any-chain" class="px-2 py-1 rounded border border-emerald/50 bg-void text-white">
+                <option value="">-- Choose Skill --</option>
+                ${SKILLS.filter((s) => !sm.usedSkills.includes(s.id)).map((s) => `<option value="${s.id}" ${sm.anyChainTarget === s.id ? "selected" : ""}>${s.name}</option>`).join("")}
+              </select>
+            </div>` : ""}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${SKILLS.map((sk) => {
+              const used = sm.usedSkills.includes(sk.id);
+              const locked = sk.id === "trade" && p.scope.O < 9;
+              const calc = computeSkillDM(p, sk.id);
+              const pct = prob2d6(calc.total, 8);
+              const pctCls = pct >= 70 ? "text-emerald-300" : pct >= 50 ? "text-amber-200" : "text-rose-300";
+              return `
+                <div class="rounded-lg border ${used ? "border-hair/60 bg-void/40 opacity-55" : locked ? "border-hair/60 bg-void/60 opacity-65" : "border-hair bg-void/80"} p-2.5 flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-xs text-white">${sk.name} <span class="font-mono text-[10px] text-cyan">Lv${p.skills[sk.id] || 0}</span></div>
+                        <div class="font-mono text-[9.5px] text-slate-400">${calc.parts}</div>
+                      </div>
+                      <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-panel border border-hair ${pctCls}">${pct}%</span>
+                    </div>
+                    <div class="text-[10px] text-emerald-300 mt-1">${sk.effect} · <span class="text-slate-400">${sk.chainLabel}</span></div>
+                  </div>
+                  <button type="button" data-roll-skill="${sk.id}" ${used || locked ? "disabled" : ""} class="w-full py-1.5 rounded border ${used ? "border-hair text-slate-500" : locked ? "border-rose-500/40 text-rose-300" : "border-cyan/50 bg-cyan/15 text-sky-100 hover:bg-cyan/25 font-bold"} font-mono text-[10.5px] transition-colors">
+                    ${used ? "Used This Smena" : locked ? "Requires SCOPE O9" : `Roll 2d6 ${fmtDM(calc.total)} (8+)`}
+                  </button>
+                </div>`;
+            }).join("")}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hair">
+            <div class="font-mono text-xs text-slate-300">Successes: <strong class="text-emerald-300">${sm.successCount}</strong> · SCOPE Discount: <strong class="text-cyan">${sm.scopeDiscount} MCr</strong></div>
+            <button type="button" id="btn-bank-smena" ${sm.successCount < 1 ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-gold text-void font-mono text-xs font-bold hover:bg-amber-300 disabled:opacity-35 transition-colors">
+              Bank &amp; End Smena (${state.playMode === "generational" ? "6d6 NY" : state.playMode === "annual" ? "1 NY" : "0.25 NY"})
+            </button>
+          </div>
+
+          <div class="rounded-lg border border-hair bg-void/80 p-3 max-h-36 overflow-y-auto space-y-1 font-mono text-[10.5px]">
+            ${sm.events.length ? sm.events.map((e) => `<div class="${e.type === "fail" ? "text-rose-300" : e.type === "ok" ? "text-emerald-300" : "text-slate-300"}">${esc(e.text)}</div>`).join("") : `<div class="text-slate-500 italic">Roll Norma, optionally query the SS, then press your luck on Colony Skills.</div>`}
+          </div>
+        `;
         document.getElementById("btn-run-norma").addEventListener("click", () => runNormaCheck(p));
         document.getElementById("btn-run-advisory").addEventListener("click", () => runAdvisoryCheck(p));
         document.getElementById("btn-bank-smena").addEventListener("click", () => finishSmena(p, false, ""));
         const anySel = document.getElementById("sel-any-chain");
         if (anySel) anySel.addEventListener("change", (e) => { p.smena.anyChainTarget = e.target.value; saveSimState(); renderSmenaTab(p); });
-        el.querySelectorAll("[data-roll-skill]").forEach((btn) => {
-          btn.addEventListener("click", () => rollColonySkill(p, btn.dataset.rollSkill));
-        });
+        el.querySelectorAll("[data-roll-skill]").forEach((btn) => btn.addEventListener("click", () => rollColonySkill(p, btn.dataset.rollSkill)));
       }
 
       function renderSheetTab(p) {
@@ -1309,149 +764,69 @@
         if (!p) return;
         const tier = getTierInfo(p);
         el.innerHTML = `
-          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
-              <div>
-                <h2 class="text-lg font-bold text-white">${esc(p.name)}</h2>
-                <div class="font-mono text-[11px] text-gold">${tier.label} · Skill Cap ${tier.cap}</div>
-              </div>
-              <div class="font-mono text-xs px-2.5 py-1 rounded border border-cyan/50 bg-cyan/10 text-sky-200">${arkString(p.ark)}</div>
-            </div>
-
-            <!-- Provenance Card -->
-            <div class="rounded-lg border border-hair bg-inset p-3 font-mono text-[10.5px] text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div><span class="text-slate-500 block text-[9px]">ORIGIN</span>${esc(p.provenance.originPolity)}</div>
-              <div><span class="text-slate-500 block text-[9px]">CHARTER</span>${esc(p.provenance.charter)}</div>
-              <div><span class="text-slate-500 block text-[9px]">FOUNDING</span>${p.provenance.foundingNY !== null ? fmtNY(p.provenance.foundingNY) : "—"}</div>
-              <div><span class="text-slate-500 block text-[9px]">ZAKREP</span>${p.provenance.zakrepNY !== null ? fmtNY(p.provenance.zakrepNY) : "Unvested"}</div>
-            </div>
-
-            <!-- Core Stats & Resources -->
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 font-mono text-center">
-              <div class="rounded border border-hair bg-inset p-2"><div class="text-[9px] text-slate-500">POP</div><div class="text-lg font-bold text-emerald-300">${p.pop}</div><div class="text-[9px] text-slate-400">${p.growthPips}/2 Pips</div></div>
-              ${["INF", "SEC", "STB", "ECN", "SCI"].map((k) => `
-                <div class="rounded border border-hair bg-inset p-2">
-                  <div class="text-[9px] text-slate-500">${k}</div>
-                  <div class="text-lg font-bold text-white">${p.stats[k]}</div>
-                  <div class="text-[9px] text-cyan">${fmtDM(statDM(p.stats[k]))}</div>
-                </div>
-              `).join("")}
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
-              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">CAPITAL</div><div class="font-bold text-amber-200">${p.resources.mcr} MCr</div></div>
-              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">HELIO-3 FUEL</div><div class="font-bold text-cyan">${p.resources.fuel}</div></div>
-              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">SPARK CELLS</div><div class="font-bold text-violet-300">${p.resources.sparks}</div></div>
-              <div class="rounded border border-hair bg-inset p-2.5"><div class="text-[9px] text-slate-500">LSM</div><div class="font-bold ${p.resources.lsm < 0 ? "text-red-300" : "text-emerald-300"}">${p.resources.lsm >= 0 ? "+" : ""}${p.resources.lsm}</div></div>
-            </div>
-
-            <!-- Interactive ARK Stamp -->
-            <div class="grid grid-cols-3 gap-2 font-mono text-xs">
-              ${["A", "R", "K"].map((ax) => `
-                <div class="rounded-lg border border-hair bg-inset p-2.5 space-y-1.5">
-                  <div class="flex justify-between"><span class="text-cyan font-bold">Axis ${ax}</span><span class="text-gold">${p.ark[ax]}</span></div>
-                  <div class="grid grid-cols-4 gap-1">
-                    ${[0, 1, 2, 3].map((v) => `<button type="button" data-set-ark="${ax}|${v}" class="py-1 rounded border ${p.ark[ax] === v ? "border-gold bg-gold/25 text-amber-200 font-bold" : "border-hair bg-panel text-slate-400"}">${v}</button>`).join("")}
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-
-            <!-- SCOPE Modular Tech Bay (TL 7–12) -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="font-mono text-xs font-bold uppercase text-cyan">// SCOPE Modular Tech Bay (TL 7–12)</h3>
-                <span class="font-mono text-[10px] text-emerald-300">Research Discount: ${p.smena.scopeDiscount} MCr</span>
-              </div>
-              <div class="space-y-2">
-                ${["S", "C", "O", "P", "E"].map((dom) => {
-                  const curTL = p.scope[dom];
-                  const nextTL = curTL + 1;
-                  const baseCost = SCOPE_COSTS[curTL] || 0;
-                  const finalCost = Math.max(1, baseCost - p.smena.scopeDiscount);
-                  const br = p.scopeBranches && p.scopeBranches[dom];
-                  const canBuy = curTL < 12 && p.resources.mcr >= finalCost;
-                  return `
-                    <div class="rounded-lg border border-hair bg-inset p-3 flex flex-wrap items-center justify-between gap-2">
-                      <div class="min-w-[200px] flex-1">
-                        <div class="font-mono text-xs font-bold text-white">${dom}${curTL}${br ? "-" + br : ""} — ${SCOPE_DESC[dom].name}</div>
-                        <div class="text-[11px] text-slate-400">${SCOPE_DESC[dom].levels[curTL]}</div>
-                      </div>
-                      ${curTL < 12 ? `
-                        <button type="button" data-upg-scope="${dom}" ${canBuy ? "" : "disabled"} class="px-3 py-1.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 font-mono text-[10.5px] font-bold disabled:opacity-35 hover:bg-emerald/25">
-                          Upgrade → ${dom}${nextTL} (${finalCost} MCr)
-                        </button>
-                      ` : `<span class="font-mono text-[10px] text-gold font-bold">MAX TL 12</span>`}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
+            <div><h2 class="text-lg font-bold text-white">${esc(p.name)}</h2><div class="font-mono text-[10.5px] text-gold">${tier.label} · Skill Cap ${tier.cap}</div></div>
+            <div class="font-mono text-xs px-2.5 py-1 rounded border border-cyan/50 bg-cyan/10 text-sky-200">${arkString(p.ark)}</div>
+          </div>
+          <div class="rounded-lg border border-hair bg-void/75 p-3 font-mono text-[10.5px] text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><span class="text-slate-500 block text-[9px]">ORIGIN</span>${esc(p.provenance.originPolity)}</div>
+            <div><span class="text-slate-500 block text-[9px]">CHARTER</span>${esc(p.provenance.charter)}</div>
+            <div><span class="text-slate-500 block text-[9px]">FOUNDING</span>${p.provenance.foundingNY !== null ? fmtNY(p.provenance.foundingNY) : "—"}</div>
+            <div><span class="text-slate-500 block text-[9px]">ZAKREP</span>${p.provenance.zakrepNY !== null ? fmtNY(p.provenance.zakrepNY) : "Unvested"}</div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 font-mono text-center">
+            <div class="rounded border border-hair bg-void/80 p-2"><div class="text-[9px] text-slate-500">POP</div><div class="text-lg font-bold text-emerald-300">${p.pop}</div><div class="text-[9px] text-slate-400">${p.growthPips}/2 Pips</div></div>
+            ${["INF", "SEC", "STB", "ECN", "SCI"].map((k) => `<div class="rounded border border-hair bg-void/80 p-2"><div class="text-[9px] text-slate-500">${k}</div><div class="text-lg font-bold text-white">${p.stats[k]}</div><div class="text-[9px] text-cyan">${fmtDM(statDM(p.stats[k]))}</div></div>`).join("")}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+            <div class="rounded border border-hair bg-void/80 p-2.5"><div class="text-[9px] text-slate-500">CAPITAL</div><div class="font-bold text-amber-200">${p.resources.mcr} MCr</div></div>
+            <div class="rounded border border-hair bg-void/80 p-2.5"><div class="text-[9px] text-slate-500">HELIO-3 FUEL</div><div class="font-bold text-cyan">${p.resources.fuel}</div></div>
+            <div class="rounded border border-hair bg-void/80 p-2.5"><div class="text-[9px] text-slate-500">SPARK CELLS</div><div class="font-bold text-violet-300">${p.resources.sparks}</div></div>
+            <div class="rounded border border-hair bg-void/80 p-2.5"><div class="text-[9px] text-slate-500">LSM</div><div class="font-bold ${p.resources.lsm < 0 ? "text-rose-300" : "text-emerald-300"}">${p.resources.lsm >= 0 ? "+" : ""}${p.resources.lsm}</div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+            ${["A", "R", "K"].map((ax) => `<div class="rounded-lg border border-hair bg-void/80 p-2.5 space-y-1.5"><div class="flex justify-between"><span class="text-cyan font-bold">Axis ${ax}</span><span class="text-gold">${p.ark[ax]}</span></div><div class="grid grid-cols-4 gap-1">${[0, 1, 2, 3].map((v) => `<button type="button" data-set-ark="${ax}|${v}" class="py-1 rounded border ${p.ark[ax] === v ? "border-gold bg-gold/25 text-amber-200 font-bold" : "border-hair bg-panel text-slate-400"}">${v}</button>`).join("")}</div></div>`).join("")}
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between"><h3 class="font-mono text-xs font-bold uppercase text-cyan">// SCOPE Tech Bay (TL 7–12)</h3><span class="font-mono text-[10px] text-emerald-300">Discount: ${p.smena.scopeDiscount} MCr</span></div>
+            <div class="space-y-1.5">
+              ${["S", "C", "O", "P", "E"].map((dom) => {
+                const curTL = p.scope[dom], baseCost = SCOPE_COSTS[curTL] || 0, finalCost = Math.max(1, baseCost - p.smena.scopeDiscount), br = p.scopeBranches?.[dom], canBuy = curTL < 12 && p.resources.mcr >= finalCost;
+                return `<div class="rounded-lg border border-hair bg-void/80 p-2.5 flex flex-wrap items-center justify-between gap-2"><div class="min-w-[200px] flex-1"><div class="font-mono text-xs font-bold text-white">${dom}${curTL}${br ? "-" + br : ""} — ${SCOPE_DESC[dom].name}</div><div class="text-[11px] text-slate-400">${SCOPE_DESC[dom].levels[curTL]}</div></div>${curTL < 12 ? `<button type="button" data-upg-scope="${dom}" ${canBuy ? "" : "disabled"} class="px-3 py-1.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-200 font-mono text-[10.5px] font-bold disabled:opacity-35 hover:bg-emerald/25">→ ${dom}${curTL + 1} (${finalCost} MCr)</button>` : `<span class="font-mono text-[10px] text-gold font-bold">MAX TL 12</span>`}</div>`;
+              }).join("")}
             </div>
           </div>
         `;
-
-        el.querySelectorAll("[data-set-ark]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const [ax, val] = btn.dataset.setArk.split("|");
-            p.ark[ax] = parseInt(val, 10);
-            saveSimState();
-            renderAll();
-          });
-        });
-
-        el.querySelectorAll("[data-upg-scope]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const dom = btn.dataset.upgScope;
-            const curTL = p.scope[dom];
-            const baseCost = SCOPE_COSTS[curTL] || 0;
-            const finalCost = Math.max(1, baseCost - p.smena.scopeDiscount);
-            if (p.resources.mcr < finalCost) return;
-
-            if (curTL + 1 === 11 && ["S", "C", "E"].includes(dom)) {
-              pendingArkUpgrade = { domain: dom, cost: finalCost };
-              openArkBranchModal(dom);
-              return;
-            }
-            applyScopeUpgrade(p, dom, finalCost, null);
-          });
-        });
+        el.querySelectorAll("[data-set-ark]").forEach((btn) => btn.addEventListener("click", () => { const [ax, val] = btn.dataset.setArk.split("|"); p.ark[ax] = parseInt(val, 10); saveSimState(); renderAll(); }));
+        el.querySelectorAll("[data-upg-scope]").forEach((btn) => btn.addEventListener("click", () => {
+          const dom = btn.dataset.upgScope, curTL = p.scope[dom], finalCost = Math.max(1, (SCOPE_COSTS[curTL] || 0) - p.smena.scopeDiscount);
+          if (p.resources.mcr < finalCost) return;
+          if (curTL + 1 === 11 && ["S", "C", "E"].includes(dom)) { pendingArkUpgrade = { domain: dom, cost: finalCost }; openArkBranchModal(dom); return; }
+          applyScopeUpgrade(p, dom, finalCost, null);
+        }));
       }
 
       function openArkBranchModal(dom) {
         const opts = SCOPE_DESC[dom].branches;
         document.getElementById("ark-branch-desc").textContent = `Upgrading ${SCOPE_DESC[dom].name} to TL 11 requires an A/R/K doctrinal tag.`;
-        document.getElementById("ark-branch-options").innerHTML = ["A", "R", "K"].map((ax) => `
-          <button type="button" data-pick-branch="${ax}" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-hair bg-inset hover:border-gold text-xs text-white font-mono">
-            <strong>${dom}11-${ax}</strong> — ${opts[ax]}
-          </button>
-        `).join("");
-        document.getElementById("ark-branch-options").querySelectorAll("[data-pick-branch]").forEach((b) => {
-          b.addEventListener("click", () => {
-            const p = getActivePolity();
-            if (p && pendingArkUpgrade) {
-              applyScopeUpgrade(p, pendingArkUpgrade.domain, pendingArkUpgrade.cost, b.dataset.pickBranch);
-            }
-            pendingArkUpgrade = null;
-            document.getElementById("ark-branch-modal").classList.add("hidden");
-          });
-        });
+        document.getElementById("ark-branch-options").innerHTML = ["A", "R", "K"].map((ax) => `<button type="button" data-pick-branch="${ax}" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-hair bg-void hover:border-gold text-xs text-white font-mono"><strong>${dom}11-${ax}</strong> — ${opts[ax]}</button>`).join("");
+        document.getElementById("ark-branch-options").querySelectorAll("[data-pick-branch]").forEach((b) => b.addEventListener("click", () => {
+          const p = getActivePolity();
+          if (p && pendingArkUpgrade) applyScopeUpgrade(p, pendingArkUpgrade.domain, pendingArkUpgrade.cost, b.dataset.pickBranch);
+          pendingArkUpgrade = null;
+          document.getElementById("ark-branch-modal").classList.add("hidden");
+        }));
         document.getElementById("ark-branch-modal").classList.remove("hidden");
       }
 
       function applyScopeUpgrade(p, dom, cost, branch) {
         p.resources.mcr = Math.max(0, p.resources.mcr - cost);
-        p.smena.scopeDiscount = 0;
-        p.scope[dom] += 1;
-        if (branch) {
-          p.scopeBranches[dom] = branch;
-          p.ark[branch] = Math.min(3, (p.ark[branch] || 0) + 1);
-        }
+        p.smena.scopeDiscount = 0; p.scope[dom] += 1;
+        if (branch) { p.scopeBranches[dom] = branch; p.ark[branch] = Math.min(3, (p.ark[branch] || 0) + 1); }
         recordResourceSnapshot(p, `SCOPE ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}`);
         emitTimelineEvent(p, "scope_milestone", `${p.name} reaches SCOPE ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}`, `Upgraded ${SCOPE_DESC[dom].name} to TL ${p.scope[dom]}.`, null);
-        checkQuzahBaseline(p);
-        saveSimState();
-        renderAll();
-        showToast(`Upgraded ${p.name} to ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}!`);
+        checkQuzahBaseline(p); saveSimState(); renderAll();
+        showToast(`Upgraded ${p.name} to ${dom}${p.scope[dom]}${branch ? "-" + branch : ""}`);
       }
 
       function renderOsvoyTab(p) {
@@ -1459,126 +834,59 @@
         if (!p) return;
         const parentSys = clusterSystems.find((s) => s.id === p.systemId) || clusterSystems[0];
         const targets = clusterSystems.filter((s) => s.id !== p.systemId);
-        const hasO11 = p.scope.O >= 11;
-        const hasPop5 = p.pop >= 5;
-
+        const hasO11 = p.scope.O >= 11, hasPop5 = p.pop >= 5;
         el.innerHTML = `
-          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
-            <div class="border-b border-hair pb-3">
-              <div class="font-mono text-[10px] font-bold uppercase text-emerald-300">// Osvoy Colony Launcher &amp; Provenance</div>
-              <h2 class="text-lg font-bold text-white mt-0.5">Launch Cairn Seed-Ship from ${esc(p.name)}</h2>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px]">
-              <div class="rounded border ${hasPop5 ? "border-emerald/50 bg-emerald/10 text-emerald-200" : "border-crimson/50 bg-crimson/10 text-red-200"} p-2">POP 5+: ${p.pop}</div>
-              <div class="rounded border ${hasO11 ? "border-emerald/50 bg-emerald/10 text-emerald-200" : "border-gold/50 bg-gold/10 text-amber-200"} p-2">${hasO11 ? "SCOPE O11 OK" : "Lease (+50% MCr)"}</div>
-              <div class="rounded border border-hair bg-inset p-2 text-amber-200">${p.resources.mcr} MCr</div>
-              <div class="rounded border border-hair bg-inset p-2 text-cyan">Fuel ${p.resources.fuel} · Sparks ${p.resources.sparks}</div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-              <div>
-                <label class="block text-[10px] uppercase text-slate-400 mb-1" for="osv-target">Target Star System</label>
-                <select id="osv-target" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white">
-                  ${targets.map((t) => `<option value="${esc(t.id)}" ${t.id === "GP-18A" ? "selected" : ""}>${esc(t.id)} — ${esc(t.name)} (${esc(t.spectral || "")})</option>`).join("")}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] uppercase text-slate-400 mb-1" for="osv-charter">Ustav Financing Charter</label>
-                <select id="osv-charter" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-inset text-white">
-                  ${CHARTERS.map((c) => `<option value="${c.id}">${c.name}</option>`).join("")}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="osv-name">New Colony Name</label>
-              <input id="osv-name" type="text" placeholder="e.g. Stanka Severny" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-sm text-white" />
-            </div>
-
-            <div id="osv-preview" class="rounded-lg border border-cyan/40 bg-cyan/10 p-3.5 text-xs text-sky-100 font-mono space-y-1"></div>
-
-            <button type="button" id="btn-launch-osvoy" class="w-full py-2.5 rounded-lg bg-emerald text-void font-mono text-xs font-bold hover:bg-emerald-400 transition-colors">
-              Launch Osvoy Expedition
-            </button>
+          <div class="border-b border-hair pb-3">
+            <div class="font-mono text-[10px] font-bold uppercase text-emerald-300">// Osvoy Colony Launcher</div>
+            <h2 class="text-lg font-bold text-white mt-0.5">Launch Cairn Seed-Ship from ${esc(p.name)}</h2>
           </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px]">
+            <div class="rounded border ${hasPop5 ? "border-emerald/50 bg-emerald/10 text-emerald-200" : "border-rose-500/50 bg-rose-500/10 text-rose-200"} p-2">POP 5+: ${p.pop}</div>
+            <div class="rounded border ${hasO11 ? "border-emerald/50 bg-emerald/10 text-emerald-200" : "border-gold/50 bg-gold/10 text-amber-200"} p-2">${hasO11 ? "SCOPE O11 OK" : "Lease (+50%)"}</div>
+            <div class="rounded border border-hair bg-void p-2 text-amber-200">${p.resources.mcr} MCr</div>
+            <div class="rounded border border-hair bg-void p-2 text-cyan">Fuel ${p.resources.fuel} · Sparks ${p.resources.sparks}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+            <div><label class="block text-[10px] uppercase text-slate-400 mb-1" for="osv-target">Target Star System</label><select id="osv-target" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-void text-white">${targets.map((t) => `<option value="${esc(t.id)}" ${t.id === "GP-18A" ? "selected" : ""}>${esc(t.id)} — ${esc(t.name)} (${esc(t.spectral || "")})</option>`).join("")}</select></div>
+            <div><label class="block text-[10px] uppercase text-slate-400 mb-1" for="osv-charter">Ustav Charter</label><select id="osv-charter" class="w-full px-2.5 py-2 rounded-lg border border-hair bg-void text-white">${CHARTERS.map((c) => `<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+          </div>
+          <div><label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="osv-name">New Colony Name</label><input id="osv-name" type="text" placeholder="e.g. Stanka Severny" class="w-full px-3 py-2 rounded-lg border border-hair bg-void text-sm text-white" /></div>
+          <div id="osv-preview" class="rounded-lg border border-cyan/40 bg-cyan/10 p-3 text-xs text-sky-100 font-mono space-y-1"></div>
+          <button type="button" id="btn-launch-osvoy" class="w-full py-2.5 rounded-lg bg-emerald text-void font-mono text-xs font-bold hover:bg-emerald-400 transition-colors">Launch Osvoy Expedition</button>
         `;
-
         function drawPreview() {
-          const tId = document.getElementById("osv-target").value;
-          const chId = document.getElementById("osv-charter").value;
-          const target = clusterSystems.find((x) => x.id === tId) || targets[0];
-          const ch = CHARTERS.find((x) => x.id === chId) || CHARTERS[0];
+          const tId = document.getElementById("osv-target").value, chId = document.getElementById("osv-charter").value;
+          const target = clusterSystems.find((x) => x.id === tId) || targets[0], ch = CHARTERS.find((x) => x.id === chId) || CHARTERS[0];
           const dist = dist3D(parentSys.coords || [0, 0, 0], target.coords || [0, 0, 0]);
-          const transitYrs = Math.ceil(dist / 0.5) + 1;
-          const foundingNY = Number((p.currentNY + transitYrs + 1).toFixed(2));
-          const leaseMult = hasO11 ? 1 : 1.5;
-          const costMCr = Math.ceil(ch.costMCr * leaseMult);
+          const transitYrs = Math.ceil(dist / 0.5) + 1, foundingNY = Number((p.currentNY + transitYrs + 1).toFixed(2));
+          const costMCr = Math.ceil(ch.costMCr * (hasO11 ? 1 : 1.5));
           const canLaunch = hasPop5 && p.resources.mcr >= costMCr && p.resources.fuel >= ch.costFuel && p.resources.sparks >= ch.sparksNeeded;
-
-          document.getElementById("osv-preview").innerHTML = `
-            <div><strong>Route:</strong> ${esc(parentSys.name)} → ${esc(target.name)} (${dist.toFixed(2)} ly · ${transitYrs} NY transit)</div>
-            <div><strong>Provenance:</strong> Launch ${fmtNY(p.currentNY)} + ${transitYrs} NY + 1 NY deploy = <strong>Founding ${fmtNY(foundingNY)}</strong></div>
-            <div><strong>Upfront Cost:</strong> ${costMCr} MCr · ${ch.costFuel} Fuel · ${ch.sparksNeeded} Spark Cell(s)</div>
-            <div class="text-[10.5px] text-slate-300 font-sans pt-1">${esc(ch.desc)}</div>
-          `;
-          const btn = document.getElementById("btn-launch-osvoy");
-          btn.disabled = !canLaunch;
-          btn.classList.toggle("opacity-40", !canLaunch);
+          document.getElementById("osv-preview").innerHTML = `<div><strong>Route:</strong> ${esc(parentSys.name)} → ${esc(target.name)} (${dist.toFixed(2)} ly · ${transitYrs} NY)</div><div><strong>Founding:</strong> ${fmtNY(p.currentNY)} + ${transitYrs} + 1 = <strong>${fmtNY(foundingNY)}</strong></div><div><strong>Cost:</strong> ${costMCr} MCr · ${ch.costFuel} Fuel · ${ch.sparksNeeded} Spark(s)</div><div class="text-[10.5px] text-slate-300 font-sans pt-1">${esc(ch.desc)}</div>`;
+          const btn = document.getElementById("btn-launch-osvoy"); btn.disabled = !canLaunch; btn.classList.toggle("opacity-40", !canLaunch);
         }
-
         document.getElementById("osv-target").addEventListener("change", drawPreview);
         document.getElementById("osv-charter").addEventListener("change", drawPreview);
         drawPreview();
-
         document.getElementById("btn-launch-osvoy").addEventListener("click", () => {
-          const tId = document.getElementById("osv-target").value;
-          const chId = document.getElementById("osv-charter").value;
-          const target = clusterSystems.find((x) => x.id === tId);
-          const ch = CHARTERS.find((x) => x.id === chId);
+          const tId = document.getElementById("osv-target").value, chId = document.getElementById("osv-charter").value;
+          const target = clusterSystems.find((x) => x.id === tId), ch = CHARTERS.find((x) => x.id === chId);
           if (!target || !ch) return;
-
-          const leaseMult = hasO11 ? 1 : 1.5;
-          const costMCr = Math.ceil(ch.costMCr * leaseMult);
+          const costMCr = Math.ceil(ch.costMCr * (hasO11 ? 1 : 1.5));
           if (!hasPop5 || p.resources.mcr < costMCr || p.resources.fuel < ch.costFuel || p.resources.sparks < ch.sparksNeeded) return;
-
           const dist = dist3D(parentSys.coords || [0, 0, 0], target.coords || [0, 0, 0]);
-          const transitYrs = Math.ceil(dist / 0.5) + 1;
-          const foundingNY = Number((p.currentNY + transitYrs + 1).toFixed(2));
-
-          p.resources.mcr -= costMCr;
-          p.resources.fuel -= ch.costFuel;
-          p.resources.sparks -= ch.sparksNeeded;
+          const transitYrs = Math.ceil(dist / 0.5) + 1, foundingNY = Number((p.currentNY + transitYrs + 1).toFixed(2));
+          p.resources.mcr -= costMCr; p.resources.fuel -= ch.costFuel; p.resources.sparks -= ch.sparksNeeded;
           if (ch.id === "exile") p.stats.STB = Math.min(12, p.stats.STB + 1);
           recordResourceSnapshot(p, `Osvoy → ${target.name}`);
-
           const colName = document.getElementById("osv-name").value.trim() || `Stanka ${target.name}`;
-          const newCol = buildPolityFromOrigin({
-            name: colName,
-            origin: "colony",
-            systemId: target.id,
-            systemName: target.name,
-            worldName: target.worldName || `${target.name} I`,
-            spheres: target.spheres || { LIT: 6, MAG: 5, ATM: 5, HYD: 5, BIO: 2 },
-            ark: Object.assign({}, p.ark),
-            faction: ch.id === "exile" ? "Dissident Pioneers" : p.faction,
-            currentNY: foundingNY,
-            provenance: { originPolity: p.name, charter: ch.name, launchNY: p.currentNY, foundingNY, zakrepNY: null }
-          });
-          if (ch.id === "directorate") {
-            newCol.resources.mcr += 2;
-            newCol.resourceHistory[0].mcr = newCol.resources.mcr;
-          }
+          const newCol = buildPolityFromOrigin({ name: colName, origin: "colony", systemId: target.id, systemName: target.name, worldName: target.worldName || `${target.name} I`, spheres: target.spheres || { LIT: 6, MAG: 5, ATM: 5, HYD: 5, BIO: 2 }, ark: { ...p.ark }, faction: ch.id === "exile" ? "Dissident Pioneers" : p.faction, currentNY: foundingNY, provenance: { originPolity: p.name, charter: ch.name, launchNY: p.currentNY, foundingNY, zakrepNY: null } });
+          if (ch.id === "directorate") { newCol.resources.mcr += 2; newCol.resourceHistory[0].mcr = newCol.resources.mcr; }
           if (ch.id === "syndicate") newCol.skills.trade = Math.max(newCol.skills.trade, 1);
           if (ch.id === "exile") newCol.stats.STB = Math.min(12, newCol.stats.STB + 1);
-
           state.polities.push(newCol);
-          emitTimelineEvent(p, "osvoy_launch", `Osvoy Launch: ${colName} → ${target.name}`, `${p.name} launched a Cairn Seed-Ship under ${ch.name} (${dist.toFixed(2)} ly, arriving ${fmtNY(foundingNY)}).`, p.systemId);
-          emitTimelineEvent(newCol, "osvoy_founding", `Founding of ${colName} (${target.name})`, `Arrived from ${p.name} after ${transitYrs} NY 0.5c crossing (+1 NY deploy).`, p.systemId);
-
-          saveSimState();
-          renderAll();
-          showToast(`Launched ${colName} — Founding at ${fmtNY(foundingNY)}!`);
+          emitTimelineEvent(p, "osvoy_launch", `Osvoy Launch: ${colName} → ${target.name}`, `${p.name} launched a Cairn Seed-Ship (${dist.toFixed(2)} ly).`, p.systemId);
+          emitTimelineEvent(newCol, "osvoy_founding", `Founding of ${colName} (${target.name})`, `Arrived from ${p.name}.`, p.systemId);
+          saveSimState(); renderAll(); showToast(`Launched ${colName} (${fmtNY(foundingNY)})`);
         });
       }
 
@@ -1587,247 +895,102 @@
         if (!p) return;
         ensureResourceHistory(p);
         const histRows = p.resourceHistory.slice().reverse();
-
         el.innerHTML = `
-          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
-              <div>
-                <div class="font-mono text-[10px] font-bold uppercase text-cyan">// Resource History Over Time</div>
-                <h2 class="text-lg font-bold text-white">${esc(p.name)} — Stockpile Curve</h2>
-              </div>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2">
+              <div><div class="font-mono text-[10px] font-bold uppercase text-cyan">// Resource History</div><h2 class="text-base font-bold text-white">${esc(p.name)} — Stockpile Curve</h2></div>
               <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
-                ${RESOURCE_SERIES.map((s) => `
-                  <button type="button" data-toggle-series="${s.key}" class="res-toggle ${visibleSeries[s.key] ? "" : "is-off"} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-hair bg-inset text-slate-200 hover:border-cyan/60 transition-all">
-                    <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>
-                    ${s.label}
-                  </button>
-                `).join("")}
+                ${RESOURCE_SERIES.map((s) => `<button type="button" data-toggle-series="${s.key}" class="res-toggle ${visibleSeries[s.key] ? "" : "is-off"} inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-hair bg-void text-slate-200 hover:border-cyan/60"><span class="w-1.5 h-1.5 rounded-full" style="background:${s.color}"></span>${s.label}</button>`).join("")}
               </div>
             </div>
-
-            <div class="rounded-lg border border-hair bg-inset p-3">
-              ${buildResourceChartSVG(p)}
-            </div>
-
-            <div class="overflow-x-auto rounded-lg border border-hair bg-inset max-h-48 overflow-y-auto">
+            <div class="rounded-lg border border-hair bg-void/80 p-3">${buildResourceChartSVG(p)}</div>
+            <div class="overflow-x-auto rounded-lg border border-hair bg-void/80 max-h-44 overflow-y-auto">
               <table class="w-full text-left border-collapse font-mono text-[10.5px]">
-                <thead>
-                  <tr class="bg-void/90 text-[9.5px] uppercase text-slate-400 border-b border-hair">
-                    <th class="p-2">NY</th>
-                    <th class="p-2">Milestone</th>
-                    <th class="p-2 text-amber-200">MCr</th>
-                    <th class="p-2 text-cyan">Fuel</th>
-                    <th class="p-2 text-violet-300">Sparks</th>
-                    <th class="p-2 text-emerald-300">LSM</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-hair/60 text-slate-200">
-                  ${histRows.map((h) => `
-                    <tr>
-                      <td class="p-2 text-gold">${fmtNY(h.ny)}</td>
-                      <td class="p-2 font-sans text-xs">${esc(h.label)}</td>
-                      <td class="p-2 text-amber-200">${h.mcr}</td>
-                      <td class="p-2 text-cyan">${h.fuel}</td>
-                      <td class="p-2 text-violet-300">${h.sparks}</td>
-                      <td class="p-2 ${h.lsm < 0 ? "text-red-300" : "text-emerald-300"}">${h.lsm >= 0 ? "+" : ""}${h.lsm}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
+                <thead><tr class="bg-panel text-[9px] uppercase text-slate-400 border-b border-hair"><th class="p-2">NY</th><th class="p-2">Milestone</th><th class="p-2 text-amber-200">MCr</th><th class="p-2 text-cyan">Fuel</th><th class="p-2 text-violet-300">Sparks</th><th class="p-2 text-emerald-300">LSM</th></tr></thead>
+                <tbody class="divide-y divide-hair/60">${histRows.map((h) => `<tr><td class="p-2 text-gold">${fmtNY(h.ny)}</td><td class="p-2 font-sans text-xs">${esc(h.label)}</td><td class="p-2 text-amber-200">${h.mcr}</td><td class="p-2 text-cyan">${h.fuel}</td><td class="p-2 text-violet-300">${h.sparks}</td><td class="p-2 ${h.lsm < 0 ? "text-rose-300" : "text-emerald-300"}">${h.lsm >= 0 ? "+" : ""}${h.lsm}</td></tr>`).join("")}</tbody>
               </table>
             </div>
           </div>
-
-          <div class="rounded-xl border border-hair bg-panel p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-3">
-              <div>
-                <h2 class="text-lg font-bold text-white">${esc(p.name)} — Smena Chronicle</h2>
-                <div class="font-mono text-[10.5px] text-slate-400">${p.log.length} completed Smena(s)</div>
-              </div>
-              <a href="timeline.html?polity=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-xs font-bold hover:bg-cyan/25">View in Master Timeline &nearr;</a>
+          <div class="pt-3 border-t border-hair space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h2 class="text-base font-bold text-white">${esc(p.name)} — Smena Chronicle</h2><div class="font-mono text-[10px] text-slate-400">${p.log.length} completed Smena(s)</div></div>
+              <a href="timeline.html?polity=${encodeURIComponent(p.name)}" class="px-2.5 py-1 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-mono text-[10.5px] font-bold hover:bg-cyan/25">Timeline &nearr;</a>
             </div>
-            <div class="space-y-2 max-h-[55vh] overflow-y-auto">
-              ${p.log.length
-                ? p.log.map((l) => `
-                  <div class="rounded-lg border ${l.failed ? "border-crimson/40 bg-crimson/10" : "border-hair bg-inset"} p-3 font-mono text-xs">
-                    <div class="flex justify-between mb-1">
-                      <strong class="${l.failed ? "text-red-300" : "text-gold"}">${fmtNY(l.ny)} — Smena ${l.smena}</strong>
-                      <span class="text-[10px] ${l.failed ? "text-red-300" : "text-emerald-300"}">${l.failed ? "MISHAP" : "BANKED"}</span>
-                    </div>
-                    <div class="text-slate-200 font-sans text-xs">${esc(l.summary)}</div>
-                  </div>
-                `).join("")
-                : `<div class="text-center font-mono text-xs text-slate-500 py-8">No completed Smeny yet for ${esc(p.name)}.</div>`}
+            <div class="space-y-1.5 max-h-[45vh] overflow-y-auto">
+              ${p.log.length ? p.log.map((l) => `<div class="rounded-lg border ${l.failed ? "border-rose-500/40 bg-rose-500/10" : "border-hair bg-void/80"} p-2.5 font-mono text-xs"><div class="flex justify-between mb-0.5"><strong class="${l.failed ? "text-rose-300" : "text-gold"}">${fmtNY(l.ny)} — Smena ${l.smena}</strong><span class="text-[9.5px] ${l.failed ? "text-rose-300" : "text-emerald-300"}">${l.failed ? "MISHAP" : "BANKED"}</span></div><div class="text-slate-200 font-sans text-xs">${esc(l.summary)}</div></div>`).join("") : `<div class="text-center font-mono text-xs text-slate-500 py-6">No completed Smeny yet for ${esc(p.name)}.</div>`}
             </div>
           </div>
         `;
-
-        el.querySelectorAll("[data-toggle-series]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const k = btn.dataset.toggleSeries;
-            visibleSeries[k] = !visibleSeries[k];
-            renderLogTab(p);
-          });
-        });
+        el.querySelectorAll("[data-toggle-series]").forEach((btn) => btn.addEventListener("click", () => { visibleSeries[btn.dataset.toggleSeries] = !visibleSeries[btn.dataset.toggleSeries]; renderLogTab(p); }));
       }
 
       function renderAll() {
-        updateStatusPill();
+        const cls = "px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200 text-[9px] font-mono";
+        const navPill = document.getElementById("col-source-pill"); if (navPill) { navPill.textContent = "SYNCED"; navPill.className = cls; }
+        const inPill = document.getElementById("inline-source-pill"); if (inPill) { inPill.textContent = "SYNCED"; inPill.className = cls; }
         const p = getActivePolity();
-        renderKPIs(p);
-        renderQueue();
-        renderSmenaTab(p);
-        renderSheetTab(p);
-        renderOsvoyTab(p);
-        renderLogTab(p);
+        renderKPIs(p); renderQueue(); renderSmenaTab(p); renderSheetTab(p); renderOsvoyTab(p); renderLogTab(p);
       }
 
-      // =======================================================================
-      // 7. EXPORTS & EVENT WIRING
-      // =======================================================================
       function downloadFile(name, text, mime) {
-        const blob = new Blob([text], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = name; a.click();
-        URL.revokeObjectURL(url);
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click();
       }
 
       function wireEvents() {
-        document.querySelectorAll(".ws-tab").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            activeTab = btn.dataset.tab;
-            document.querySelectorAll(".ws-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === activeTab));
-            document.querySelectorAll(".ws-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${activeTab}`));
-          });
-        });
-
-        document.getElementById("sel-play-mode").addEventListener("change", (e) => {
-          state.playMode = e.target.value;
-          saveSimState();
-          renderAll();
-        });
-
+        document.querySelectorAll(".ws-tab").forEach((btn) => btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".ws-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === activeTab));
+          document.querySelectorAll(".ws-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${activeTab}`));
+        }));
+        document.getElementById("sel-play-mode").addEventListener("change", (e) => { state.playMode = e.target.value; saveSimState(); renderAll(); });
         document.getElementById("btn-next-earliest").addEventListener("click", () => {
           if (!state.polities.length) return;
           const sorted = state.polities.slice().sort((a, b) => (a.currentNY || 0) - (b.currentNY || 0));
-          state.activePolityId = sorted[0].id;
-          saveSimState();
-          renderAll();
-          showToast(`Selected earliest polity: ${sorted[0].name} (${fmtNY(sorted[0].currentNY)})`);
+          state.activePolityId = sorted[0].id; saveSimState(); renderAll();
+          showToast(`Selected: ${sorted[0].name} (${fmtNY(sorted[0].currentNY)})`);
         });
+        document.getElementById("btn-autoplay-smena").addEventListener("click", () => { const p = getActivePolity(); if (p) autoPlayOneSmena(p); });
 
-        document.getElementById("btn-autoplay-smena").addEventListener("click", () => {
-          const p = getActivePolity();
-          if (p) autoPlayOneSmena(p);
-        });
-
-        // New Polity Modal
         const npModal = document.getElementById("new-polity-modal");
-        const btnNew = document.getElementById("btn-new-polity");
-        if (btnNew) btnNew.addEventListener("click", () => {
+        document.getElementById("btn-new-polity")?.addEventListener("click", () => {
           document.getElementById("np-system").innerHTML = clusterSystems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
           npModal.classList.remove("hidden");
         });
         document.getElementById("btn-close-new-polity").addEventListener("click", () => npModal.classList.add("hidden"));
         document.getElementById("btn-cancel-new-polity").addEventListener("click", () => npModal.classList.add("hidden"));
         document.getElementById("btn-create-new-polity").addEventListener("click", () => {
-          const name = document.getElementById("np-name").value.trim() || "New Polity";
-          const origin = document.getElementById("np-origin").value;
-          const sysId = document.getElementById("np-system").value;
-          const sys = clusterSystems.find((s) => s.id === sysId) || clusterSystems[0];
-          const ny = parseFloat(document.getElementById("np-ny").value) || 158;
-          const faction = document.getElementById("np-faction").value.trim() || "Independent";
-          const pol = buildPolityFromOrigin({
-            name, origin, systemId: sys.id, systemName: sys.name,
-            worldName: sys.worldName || sys.name, spheres: sys.spheres,
-            faction, currentNY: ny
-          });
-          state.polities.push(pol);
-          state.activePolityId = pol.id;
-          npModal.classList.add("hidden");
-          saveSimState();
-          renderAll();
-          showToast(`Created ${name}!`);
+          const name = document.getElementById("np-name").value.trim() || "New Polity", origin = document.getElementById("np-origin").value;
+          const sys = clusterSystems.find((s) => s.id === document.getElementById("np-system").value) || clusterSystems[0];
+          const pol = buildPolityFromOrigin({ name, origin, systemId: sys.id, systemName: sys.name, worldName: sys.worldName || sys.name, spheres: sys.spheres, faction: document.getElementById("np-faction").value.trim() || "Independent", currentNY: parseFloat(document.getElementById("np-ny").value) || 158 });
+          state.polities.push(pol); state.activePolityId = pol.id; npModal.classList.add("hidden"); saveSimState(); renderAll(); showToast(`Created ${name}`);
         });
 
-        // ARK Branch Modal Cancel
-        document.getElementById("btn-cancel-ark-branch").addEventListener("click", () => {
-          pendingArkUpgrade = null;
-          document.getElementById("ark-branch-modal").classList.add("hidden");
-        });
-
-        // Reset Sim Modal
+        document.getElementById("btn-cancel-ark-branch").addEventListener("click", () => { pendingArkUpgrade = null; document.getElementById("ark-branch-modal").classList.add("hidden"); });
         const rModal = document.getElementById("reset-modal");
         document.getElementById("btn-reset-sim").addEventListener("click", () => rModal.classList.remove("hidden"));
         document.getElementById("btn-cancel-reset").addEventListener("click", () => rModal.classList.add("hidden"));
-        document.getElementById("btn-confirm-reset").addEventListener("click", () => {
-          resetToCanonicalStart();
-          rModal.classList.add("hidden");
-          renderAll();
-          showToast("Simulation reset to canonical Shams 0 NY start.");
-        });
+        document.getElementById("btn-confirm-reset").addEventListener("click", () => { resetToCanonicalStart(); rModal.classList.add("hidden"); renderAll(); showToast("Reset to Shams 0 NY."); });
 
-        // Import / Export .tvg
-        const btnImp = document.getElementById("btn-import-save");
-        const fileImp = document.getElementById("file-import-save");
-        if (btnImp && fileImp) {
-          btnImp.addEventListener("click", () => fileImp.click());
-          fileImp.addEventListener("change", (e) => {
-            const f = e.target.files && e.target.files[0];
-            if (!f) return;
-            const r = new FileReader();
-            r.onload = () => {
-              try {
-                const parsed = JSON.parse(String(r.result));
-                if (!parsed || !Array.isArray(parsed.polities)) throw new Error("Invalid save");
-                state = parsed;
-                state.polities.forEach(ensureResourceHistory);
-                saveSimState();
-                renderAll();
-                showToast("Imported colony simulation save (.tvg)!");
-              } catch { showToast("Invalid .tvg / .json save file."); }
-            };
-            r.readAsText(f);
-            fileImp.value = "";
-          });
-        }
-
-        const btnExpSave = document.getElementById("btn-export-save");
-        if (btnExpSave) btnExpSave.addEventListener("click", () => {
-          downloadFile("colonies-save.tvg", JSON.stringify(state, null, 2), "text/plain;charset=utf-8");
-          showToast("Exported colonies-save.tvg");
-        });
-
-        const btnExpCanon = document.getElementById("btn-export-canon");
-        if (btnExpCanon) btnExpCanon.addEventListener("click", () => {
-          const patch = {
-            meta: { name: "Asterism Rhapsody — Colony Canon Snapshot", version: "1.0.0", quzahBaselineNY: state.quzahBaselineNY, exportedAt: new Date().toISOString() },
-            polities: state.polities.map((p) => ({
-              id: p.id, name: p.name, systemId: p.systemId, systemName: p.systemName,
-              pop: p.pop, scope: scopeString(p), ark: arkString(p.ark),
-              currentNY: p.currentNY, vested: p.vested, provenance: p.provenance,
-              resources: p.resources, resourceHistory: p.resourceHistory
-            }))
-          };
-          downloadFile("cluster-colonies-canon.tvg", JSON.stringify(patch, null, 2), "text/plain;charset=utf-8");
-          showToast("Exported cluster-colonies-canon.tvg");
-        });
-
-        const btnExpMd = document.getElementById("btn-export-md");
-        if (btnExpMd) btnExpMd.addEventListener("click", () => {
+        document.getElementById("btn-export-md")?.addEventListener("click", () => {
           const lines = ["# Asterism Rhapsody — Colony Simulation Chronicle", ""];
           state.polities.forEach((p) => {
-            lines.push(`## ${p.name} (${p.systemId} — ${p.systemName})`);
-            lines.push(`- **POP:** ${p.pop} | **SCOPE:** \`${scopeString(p)}\` | **ARK:** \`${arkString(p.ark)}\` | **NY:** ${fmtNY(p.currentNY)}`);
-            lines.push(`- **Provenance:** Origin ${p.provenance.originPolity} · ${p.provenance.charter} · Zakrep: ${p.provenance.zakrepNY !== null ? fmtNY(p.provenance.zakrepNY) : "Unvested"}`);
-            if (p.log.length) {
-              lines.push("", "| NY | Smena | Outcome | Summary |", "| ---: | :---: | :---: | :--- |");
-              p.log.forEach((l) => lines.push(`| ${fmtNY(l.ny)} | ${l.smena} | ${l.failed ? "MISHAP" : "BANKED"} | ${l.summary} |`));
-            }
-            lines.push("");
+            lines.push(`## ${p.name} (${p.systemId} — ${p.systemName})`, `- **POP:** ${p.pop} | **SCOPE:** \`${scopeString(p)}\` | **ARK:** \`${arkString(p.ark)}\` | **NY:** ${fmtNY(p.currentNY)}`, "");
+            if (p.log.length) { lines.push("| NY | Smena | Outcome | Summary |", "| ---: | :---: | :---: | :--- |"); p.log.forEach((l) => lines.push(`| ${fmtNY(l.ny)} | ${l.smena} | ${l.failed ? "MISHAP" : "BANKED"} | ${l.summary} |`)); lines.push(""); }
           });
           downloadFile("colonies-chronicle.md", lines.join("\n"), "text/markdown;charset=utf-8");
-          showToast("Exported colonies-chronicle.md for lore.html");
+        });
+
+        window.addEventListener("asterism:store-change", (e) => {
+          const { bundle, reason } = e.detail || {};
+          if ((reason === "load-file" || reason === "reset-canon") && bundle?.colonies?.polities) {
+            const list = Object.values(bundle.colonies.polities);
+            if (list.length) {
+              state.polities = list;
+              state.activePolityId = list[0].id || state.activePolityId;
+              state.polities.forEach(ensureResourceHistory);
+              renderAll();
+            }
+          }
         });
       }
 
@@ -1835,18 +998,12 @@
         if (!loadSimState()) resetToCanonicalStart();
         wireEvents();
         renderAll();
-
         try {
-          const clRes = await fetchTvgOrJson("./data/cluster-data");
-          if (clRes && clRes.data && Array.isArray(clRes.data.systems) && clRes.data.systems.length) {
-            clusterSystems = clRes.data.systems.map((s) => ({
-              id: s.id, name: s.name, coords: s.coords || [0, 0, 0], spectral: s.spectral || "",
-              role: s.role || "", spheres: s.spheres || { LIT: 6, MAG: 6, ATM: 5, HYD: 5, BIO: 2 },
-              worldName: s.worldName || s.name
-            }));
+          const clRes = await fetchTvgOrJson("./data/official-canon");
+          if (clRes?.data?.systems?.length) {
+            clusterSystems = clRes.data.systems.map((s) => ({ id: s.id, name: s.name, coords: s.coords || [0, 0, 0], spectral: s.spectral || "", role: s.role || "", spheres: s.spheres || { LIT: 6, MAG: 6, ATM: 5, HYD: 5, BIO: 2 }, worldName: s.worldName || s.name }));
           }
-        } catch { /* fallback already active */ }
-
+        } catch {}
         renderAll();
       }
 
