@@ -1150,6 +1150,32 @@
       return { sizeClass: getWorldSizeClass(lit), totalSlots, aquaticCount, landCount, list };
     }
 
+    function rerollPlanetCharacteristics(sys, zoneKey, bodyName) {
+      const eff = getEffectiveSystem(sys);
+      if (!eff || !eff.zones || !eff.zones[zoneKey]) return;
+      if (getExplorationState(sys) === 'populated' || state.polities[sys.id]) return;
+
+      const clone = structuredClone(state.generated[sys.id] || eff);
+      let target = null;
+      for (const b of (clone.zones[zoneKey] || [])) {
+        if (b.name === bodyName) target = b;
+        else if (b.moons) target = b.moons.find(m => m.name === bodyName) || target;
+      }
+      if (!target || !target.spheres) return;
+
+      const lit = clamp(roll2d6() - 1);
+      const mag = clamp(roll2d6() + (lit >= 7 ? 1 : -1) - 1);
+      const atm = clamp(roll2d6() + (mag <= 2 ? -3 : mag >= 7 ? 1 : 0) - 2);
+      const hyd = clamp(roll2d6() + (atm <= 1 ? -4 : atm >= 5 && atm <= 8 ? 1 : -1) - 2);
+      const bio = clamp(roll2d6() + (hyd <= 1 ? -5 : atm >= 4 && atm <= 8 ? 0 : -3) - 3);
+      target.spheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
+      target.biomeProfile = rollBiomesForWorld(target.spheres, zoneKey, sys.group);
+
+      state.generated[sys.id] = clone;
+      state.biomes[`${sys.id}::${zoneKey}::${bodyName}`] = target.biomeProfile;
+      saveUnifiedState();
+    }
+
     function getWorldBiomes(sys, zoneKey, body) {
       if (!body || !body.spheres) return null;
       const key = `${sys.id}::${zoneKey}::${body.name}`;
@@ -1689,6 +1715,15 @@
     function renderAstrometryTab(item, eff, body) {
       const tier = fowMode ? fowMode.tier : 2;
       const curSt = getExplorationState(item);
+      const pol = state.polities[item.id];
+      const isPopulated = curSt === 'populated' || !!pol;
+      const capitalWorldName = pol
+        ? (pol.capitalWorld || (eff.zones?.green?.[0]?.name) || (eff.zones?.red?.[0]?.name) || (eff.zones?.blue?.[0]?.name) || '')
+        : '';
+      const capBadge = (name) => (capitalWorldName && name === capitalWorldName)
+        ? ` <span class="ml-1 px-1.5 py-0.5 rounded border border-gold/60 bg-gold/15 text-gold font-mono text-[9px] font-bold uppercase align-middle">&#9733; Capital</span>`
+        : '';
+
       const tlSnap = timelineMode ? getTimelineSystemInfo(item, currentNY) : null;
       const preEntry = (preArrivalEnabled && !fowMode) ? preArrivalBySys.get(item.id) : null;
       const neighbors = neighborsMap.get(eff.id) || [];
@@ -1715,9 +1750,12 @@
         const tone = c => c === 'aquatic' ? 'border-sky-500/45 bg-sky-500/15 text-sky-200' : c === 'cryo' ? 'border-cyan/40 bg-cyan/10 text-cyan' : c === 'bio' ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200' : c === 'hazard' ? 'border-rose-500/45 bg-rose-500/12 text-rose-200' : c === 'ruins' ? 'border-violet-400/50 bg-violet-500/15 text-violet-200' : 'border-slate-600/80 bg-panel/80 text-slate-200';
         return `
           <div class="mt-2 pt-2 border-t border-hair/60 space-y-1.5">
-            <div class="flex items-center justify-between font-mono text-[9.5px]">
+            <div class="flex items-center justify-between font-mono text-[9.5px] gap-1">
               <span class="text-slate-300"><strong class="text-amber-200">${bp.sizeClass}</strong> &middot; ${bp.totalSlots} Biomes <span class="text-slate-400">(${bp.aquaticCount} Aq / ${bp.landCount} Land)</span></span>
-              ${!fowMode ? `<button data-rb-z="${zKey}" data-rb-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px]">Re-Roll Biomes</button>` : ''}
+              <div class="flex items-center gap-1 shrink-0">
+                ${!fowMode && !isPopulated ? `<button data-rw-z="${zKey}" data-rw-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-world-btn px-1.5 py-0.5 rounded border border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/25 text-amber-200 text-[9px]">Re-Roll World</button>` : ''}
+                ${!fowMode ? `<button data-rb-z="${zKey}" data-rb-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px]">Re-Roll Biomes</button>` : ''}
+              </div>
             </div>
             <div class="flex flex-wrap gap-1">${grouped.map(g => `<span title="${g.meta.desc.replace(/"/g, '&quot;')}" class="px-1.5 py-0.5 rounded border font-mono text-[9.5px] cursor-help ${tone(g.meta.cat)}">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}</span>`).join('')}</div>
           </div>`;
@@ -1730,10 +1768,10 @@
         zonesHtml = [['red','RED ZONE','border-rose-500/40 text-rose-300'],['green','GREEN ZONE','border-emerald-500/40 text-emerald-300'],['blue','BLUE ZONE','border-sky-500/40 text-sky-300'],['white','WHITE ZONE','border-slate-500/40 text-slate-300']].map(([zk, lbl, cls]) => {
           const arr = eff.zones[zk] || []; if (!arr.length) return '';
           return `<div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2"><div class="font-mono text-[10px] font-bold ${cls.split(' ')[1]}">${lbl}</div>${arr.map(b => `
-            <div><div class="font-semibold text-white">${b.name} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
+            <div><div class="font-semibold text-white">${b.name}${capBadge(b.name)} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
             ${tier >= 2 && b.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${b.notes}</p>` : ''}
             ${tier >= 2 ? renderSpheres(b.spheres) + renderBiomes(zk, b) : ''}
-            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 ? renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
+            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 ? renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
             </div>`).join('')}</div>`;
         }).join('');
       } else {
@@ -1748,7 +1786,7 @@
           <div class="space-y-1">${neighbors.map(({ sys: n, dist }) => `<button data-jump="${n.id}" class="jump-link-btn w-full flex justify-between px-2.5 py-1.5 rounded bg-void/80 border border-hair hover:border-cyan font-mono text-[10.5px]"><span><strong class="text-gold">${n.id}</strong> ${n.name}</span><span class="text-cyan">${dist.toFixed(2)} ly · ${transitTimes(dist).tabletopNY} NY</span></button>`).join('') || '<span class="text-amber-300 font-mono text-[11px]">No links &le; 5.00 ly.</span>'}</div>
         </div>
         <div class="space-y-2">
-          <div class="flex justify-between items-center font-mono text-[10px] uppercase tracking-wider text-slate-400"><span>Astrodynamic Zones &amp; Biomes</span>${!fowMode && !eff.canon && eff.zones ? '<button id="btn-reroll-sys" class="text-cyan hover:underline">Re-Roll System</button>' : ''}</div>
+          <div class="flex justify-between items-center font-mono text-[10px] uppercase tracking-wider text-slate-400"><span>Astrodynamic Zones &amp; Biomes</span>${!fowMode && !eff.canon && !isPopulated && eff.zones ? '<button id="btn-reroll-sys" class="text-cyan hover:underline">Re-Roll System</button>' : ''}</div>
           ${zonesHtml}
         </div>
         ${!fowMode ? `<div class="space-y-1"><span class="font-mono text-[10px] uppercase tracking-wider text-gold">Private GM Notes</span><textarea id="gm-notes" rows="2" class="w-full rounded-lg bg-void border border-hair p-2 text-xs text-slate-200 focus:outline-none focus:border-gold">${state.notes[eff.id] || ''}</textarea></div>` : ''}
@@ -1756,6 +1794,10 @@
 
       body.querySelectorAll('.jump-link-btn').forEach(b => b.addEventListener('click', () => focusById(b.dataset.jump)));
       body.querySelectorAll('.exp-state-btn').forEach(b => b.addEventListener('click', () => { state.states[item.id] = b.dataset.setState; saveUnifiedState(); updateStarVisual(item); openSystemWindow('SYSTEM', item); }));
+      body.querySelectorAll('.reroll-world-btn').forEach(b => b.addEventListener('click', () => {
+        rerollPlanetCharacteristics(item, b.dataset.rwZ, b.dataset.rwB);
+        openSystemWindow('SYSTEM', item);
+      }));
       body.querySelectorAll('.reroll-biome-btn').forEach(b => b.addEventListener('click', () => {
         const z = b.dataset.rbZ, bn = b.dataset.rbB;
         let target = null;
@@ -2566,7 +2608,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.5.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.6.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
