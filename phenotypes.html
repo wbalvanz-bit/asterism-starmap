@@ -1,34 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asterism Rhapsody // Phenotype &amp; Ecosystem Studio</title>
 
-  <!-- Fonts matching index.html, starmap.html, chargen.html, rules.html, ships.html, lore.html, session.html, colonies.html & timeline.html -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           },
           colors: {
-            void: '#070b12',
-            panel: '#0d1522',
-            inset: '#080e18',
-            hair: '#1e2f4a',
-            gold: '#f59e0b',
+            void: '#070a10',
+            panel: '#0e1420',
+            inset: '#090d16',
+            hair: '#1e293b',
+            gold: '#f5b041',
             cyan: '#38bdf8',
             emerald: '#10b981',
-            crimson: '#ef4444',
+            crimson: '#ef4444'
           }
         }
       }
@@ -36,121 +35,111 @@
   </script>
 
   <style>
-    body {
-      background-color: #070b12;
-      background-image:
-        radial-gradient(circle at 18% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 86% 12%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
-        linear-gradient(to right, rgba(30, 47, 74, 0.18) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 47, 74, 0.18) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #070a10;
+      color: #e2e8f0;
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070b12; }
-    ::-webkit-scrollbar-thumb { background: #1e2f4a; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #070a10; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #10b981; }
 
     .opt-card.is-active {
-      border-color: rgba(16, 185, 129, 0.75);
+      border-color: rgba(16, 185, 129, 0.78);
       background: rgba(16, 185, 129, 0.12);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
     }
     .opt-card-sec.is-active {
-      border-color: rgba(56, 189, 248, 0.75);
+      border-color: rgba(56, 189, 248, 0.78);
       background: rgba(56, 189, 248, 0.12);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
     }
     .opt-card-niche.is-active {
-      border-color: rgba(245, 158, 11, 0.75);
-      background: rgba(245, 158, 11, 0.12);
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 176, 65, 0.78);
+      background: rgba(245, 176, 65, 0.12);
+      box-shadow: 0 0 14px rgba(245, 176, 65, 0.14);
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-200 font-sans antialiased selection:bg-emerald/30 selection:text-white">
+<body class="min-h-screen bg-void text-slate-200 font-sans antialiased selection:bg-emerald/30 selection:text-white">
 
-  <!-- Shared Top Navigation Bar (nav.js) -->
+  <!-- Shared Top Navigation Bar (nav.js + asterism-store.js) -->
   <div id="asterism-nav" data-subtitle="XENOBIOLOGY // PHENOTYPES" data-status-id="pheno-source-pill">
-    <button type="button" id="btn-export-tvg" class="px-2.5 py-1.5 rounded-md border border-gold/60 bg-gold/15 hover:bg-gold/25 text-amber-200 font-mono text-[11px] font-semibold transition-colors">
-      Export .tvg
+    <button type="button" id="btn-export-md" class="px-2.5 py-1.5 rounded-md border border-hair bg-panel hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors whitespace-nowrap">
+      Export .md
     </button>
-    <button type="button" id="btn-import-tvg" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 font-mono text-[11px] transition-colors">
-      Import .tvg / .json
-    </button>
-    <input type="file" id="file-import-tvg" accept=".tvg,.json,application/json" class="hidden" />
   </div>
   <script src="nav.js"></script>
 
   <!-- Main Workspace -->
-  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 space-y-5">
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 space-y-4">
 
     <!-- WORLD SELECTOR & 5-'SPHERE ECOLOGICAL GATE -->
-    <section class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+    <section class="rounded-xl border border-hair bg-panel/95 p-4 shadow-2xl relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald via-cyan to-gold opacity-80"></div>
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="space-y-1 flex-1">
-          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-            <span class="text-emerald font-bold">// MODULE 09 — XENOBIOLOGY &amp; ECOSYSTEM STUDIO</span>
-            <span id="pheno-status-fallback" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">LOADING...</span>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
+            <span class="text-emerald font-bold">// XENOBIOLOGY &amp; ECOSYSTEM STUDIO</span>
+            <span id="pheno-status-fallback" class="px-1.5 py-0.5 rounded border border-hair bg-void text-slate-400 text-[9px]">SYNCING...</span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-white">Drop a World &rarr; Build Its Native Ecosystem</h1>
-          <p class="text-xs text-slate-400">Pulls landable worlds &amp; moons from <code>data/cluster-data.tvg</code> and your local Star Map campaign, gating biome complexity and body plans via the 5-'Sphere Cascade.</p>
+          <h1 class="text-lg sm:text-xl font-bold text-white">Drop a World &rarr; Build Its Indigenous Creatures</h1>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:w-[540px]">
-          <select id="sel-world" class="flex-1 px-3 py-2 rounded-lg border border-emerald/50 bg-inset font-mono text-xs text-white focus:border-emerald focus:outline-none"></select>
-          <button type="button" id="btn-roll-ecosystem" class="px-3.5 py-2 rounded-lg border border-gold/60 bg-gold text-void font-mono text-xs font-bold hover:bg-amber-400 transition-colors shrink-0">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[540px]">
+          <select id="sel-world" class="flex-1 px-3 py-2 rounded-lg border border-emerald/50 bg-void font-mono text-xs text-white focus:border-emerald focus:outline-none"></select>
+          <button type="button" id="btn-roll-ecosystem" class="px-3.5 py-2 rounded-lg bg-gold text-void font-mono text-xs font-bold hover:bg-amber-300 transition-colors shrink-0">
             Roll 4-Species Web
-          </button>
-          <button type="button" id="btn-export-md" class="px-3 py-2 rounded-lg border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-xs transition-colors shrink-0">
-            Export .md
           </button>
         </div>
       </div>
 
       <!-- 5-'Sphere Telemetry Strip -->
-      <div id="world-telemetry" class="mt-4 pt-4 border-t border-hair grid grid-cols-2 sm:grid-cols-6 gap-2.5 font-mono text-xs"></div>
-      <div id="bio-gate-banner" class="mt-3 rounded-lg border px-3.5 py-2 text-xs leading-relaxed"></div>
+      <div id="world-telemetry" class="mt-3.5 pt-3.5 border-t border-hair grid grid-cols-2 sm:grid-cols-6 gap-2 font-mono text-xs"></div>
+      <div id="bio-gate-banner" class="mt-2.5 rounded-lg border px-3 py-2 text-xs leading-relaxed"></div>
     </section>
 
     <!-- 2-COLUMN BUILDER & LIVE CEPHEUS STAT BLOCK -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT: NICHE + PRIMARY/SECONDARY BODY PLAN BUILDER (8 COLS) -->
       <section class="xl:col-span-8 space-y-4">
 
         <!-- Step 1: Ecological Niche -->
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
-            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.1em] text-gold">// 01. Ecological Niche (Role &amp; Behavior)</h2>
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-gold">// 01. Ecological Niche</h2>
             <span class="font-mono text-[10px] text-slate-400">Sets pack size, aggression &amp; colony hook</span>
           </div>
-          <div id="niche-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <div id="niche-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Step 2: Primary Body Plan (Bauplan) -->
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
-            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.1em] text-emerald">// 02. Primary Body Plan (Locomotion &amp; Frame)</h2>
-            <span id="medium-badge" class="font-mono text-[10px] px-2 py-0.5 rounded border border-emerald/40 bg-emerald/10 text-emerald-300">MEDIUM: SURFACE</span>
+        <!-- Step 2: Primary Body Plan -->
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald">// 02. Primary Body Plan</h2>
+            <span id="medium-badge" class="font-mono text-[9.5px] px-2 py-0.5 rounded border border-emerald/40 bg-emerald/10 text-emerald-300">MEDIUM: SURFACE</span>
           </div>
-          <div id="primary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <div id="primary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Step 3: Secondary Body Plan (Overlay) -->
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
-            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.1em] text-cyan">// 03. Secondary Body Plan (Sensory / Defense Overlay)</h2>
+        <!-- Step 3: Secondary Body Plan -->
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-cyan">// 03. Secondary Body Plan</h2>
             <span class="font-mono text-[10px] text-slate-400">Adds armor, attacks &amp; immunities</span>
           </div>
-          <div id="secondary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <div id="secondary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Step 4: Identity & Notes -->
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2.5">
-            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate-200">// 04. Species Designation &amp; Field Notes</h2>
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hair pb-2">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-200">// 04. Species Name &amp; Field Notes</h2>
             <button type="button" id="btn-randomize-one" class="font-mono text-[10px] px-2.5 py-1 rounded border border-cyan/50 bg-cyan/10 text-sky-200 hover:bg-cyan/20">
               Randomize Creature
             </button>
@@ -158,11 +147,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div class="sm:col-span-2">
               <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="inp-sp-name">Common / Survey Name</label>
-              <input id="inp-sp-name" type="text" placeholder="e.g. Silt-Back Grazer" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-white focus:border-emerald focus:outline-none" />
+              <div class="flex gap-1.5">
+                <input id="inp-sp-name" type="text" placeholder="e.g. Silt-Back Grazer" class="flex-1 px-3 py-2 rounded-lg border border-hair bg-void text-white focus:border-emerald focus:outline-none" />
+                <button type="button" id="btn-rand-name" class="px-2.5 py-2 rounded-lg border border-hair bg-void hover:border-gold text-amber-200 font-mono text-xs" title="Generate random name">&#8635;</button>
+              </div>
             </div>
             <div>
               <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="inp-sp-size">Size Class (Mass)</label>
-              <select id="inp-sp-size" class="w-full px-3 py-2 rounded-lg border border-hair bg-inset font-mono text-white focus:border-emerald focus:outline-none">
+              <select id="inp-sp-size" class="w-full px-3 py-2 rounded-lg border border-hair bg-void font-mono text-white focus:border-emerald focus:outline-none">
                 <option value="tiny">Tiny (&lt;10 kg)</option>
                 <option value="small">Small (10–50 kg)</option>
                 <option value="medium" selected>Medium (50–250 kg)</option>
@@ -173,43 +165,38 @@
           </div>
           <div>
             <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1" for="inp-sp-notes">Behavior, Diet &amp; Tabletop Hook</label>
-            <textarea id="inp-sp-notes" rows="2" placeholder="Optional encounter notes, vocalizations, or salvage value..." class="w-full px-3 py-2 rounded-lg border border-hair bg-inset text-xs text-white focus:border-emerald focus:outline-none"></textarea>
+            <textarea id="inp-sp-notes" rows="2" placeholder="Optional encounter notes, vocalizations, or salvage value..." class="w-full px-3 py-2 rounded-lg border border-hair bg-void text-xs text-white focus:border-emerald focus:outline-none"></textarea>
           </div>
         </div>
       </section>
 
       <!-- RIGHT STICKY CEPHEUS 2D6 CREATURE STAT BLOCK (4 COLS) -->
-      <aside class="xl:col-span-4 xl:sticky lg:top-20 space-y-4">
-        <div class="rounded-xl border border-emerald/50 bg-panel/95 p-4 sm:p-5 shadow-2xl space-y-4 relative overflow-hidden">
+      <aside class="xl:col-span-4 xl:sticky xl:top-16 space-y-4">
+        <div class="rounded-xl border border-emerald/50 bg-panel/95 p-4 shadow-2xl space-y-3.5 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald via-cyan to-transparent opacity-80"></div>
 
-          <div class="flex items-start justify-between gap-2 border-b border-hair pb-3">
+          <div class="flex items-start justify-between gap-2 border-b border-hair pb-2.5">
             <div>
               <div class="font-mono text-[9.5px] uppercase tracking-widest text-emerald-300">CEPHEUS 2D6 XENO-DOSSIER</div>
-              <h2 id="sb-name" class="text-xl font-bold text-white mt-0.5">Unnamed Phenotype</h2>
-              <div id="sb-sub" class="font-mono text-[10.5px] text-slate-400 mt-0.5">Grazer &middot; Tetrapod / Carapace</div>
+              <h2 id="sb-name" class="text-lg font-bold text-white mt-0.5">Unnamed Phenotype</h2>
+              <div id="sb-sub" class="font-mono text-[10px] text-slate-400 mt-0.5">Grazer &middot; Tetrapod / Carapace</div>
             </div>
             <span id="sb-world-badge" class="font-mono text-[9px] px-2 py-0.5 rounded border border-gold/40 bg-gold/10 text-amber-200 shrink-0">BIO 0</span>
           </div>
 
-          <!-- 4 Core Creature Characteristics (STR/DEX/END wound pool + INST) -->
-          <div id="sb-stats" class="grid grid-cols-4 gap-2 font-mono text-center"></div>
+          <div id="sb-stats" class="grid grid-cols-4 gap-1.5 font-mono text-center"></div>
+          <div id="sb-meta" class="grid grid-cols-2 gap-1.5 font-mono text-[10.5px]"></div>
 
-          <!-- Combat & Movement Row -->
-          <div id="sb-meta" class="grid grid-cols-2 gap-2 font-mono text-[11px]"></div>
-
-          <!-- Signature Attack & Skills -->
-          <div class="rounded-lg border border-hair bg-inset p-3 space-y-2 text-xs">
-            <div class="font-mono text-[10px] font-bold uppercase text-crimson">Signature Attack &amp; Tactics</div>
+          <div class="rounded-lg border border-hair bg-void/80 p-3 space-y-2 text-xs">
+            <div class="font-mono text-[9.5px] font-bold uppercase text-rose-300">Signature Attack &amp; Tactics</div>
             <div id="sb-attack" class="text-slate-200 leading-snug"></div>
-            <div id="sb-skills" class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]"></div>
+            <div id="sb-skills" class="flex flex-wrap gap-1 pt-1 font-mono text-[9.5px]"></div>
           </div>
 
-          <!-- Adaptations & Colony/Quarantine Hook -->
-          <div class="rounded-lg border border-hair bg-inset p-3 space-y-1.5 text-xs">
-            <div class="font-mono text-[10px] font-bold uppercase text-cyan">Environmental Traits &amp; Colony Hook</div>
-            <div id="sb-traits" class="text-slate-300 leading-relaxed"></div>
-            <div id="sb-hook" class="text-amber-200/90 text-[11px] pt-1 border-t border-hair/70"></div>
+          <div class="rounded-lg border border-hair bg-void/80 p-3 space-y-1.5 text-xs">
+            <div class="font-mono text-[9.5px] font-bold uppercase text-cyan">Environmental Traits &amp; Colony Hook</div>
+            <div id="sb-traits" class="text-slate-300 leading-relaxed text-[11px]"></div>
+            <div id="sb-hook" class="text-amber-200/90 text-[10.5px] pt-1 border-t border-hair/70"></div>
           </div>
 
           <button type="button" id="btn-save-species" class="w-full py-2.5 rounded-lg bg-emerald text-void font-mono text-xs font-bold hover:bg-emerald-400 transition-colors">
@@ -218,18 +205,17 @@
         </div>
 
         <!-- Saved World Ecosystem Roster -->
-        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-3">
+        <div class="rounded-xl border border-hair bg-panel/95 p-4 space-y-2.5 shadow-xl">
           <div class="flex items-center justify-between border-b border-hair pb-2">
-            <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-gold">// ECOSYSTEM ROSTER (<span id="eco-count">0</span>)</span>
-            <button type="button" id="btn-clear-eco" class="font-mono text-[9.5px] text-slate-500 hover:text-red-300">Clear World</button>
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">// WORLD ECOSYSTEM (<span id="eco-count">0</span>)</span>
+            <button type="button" id="btn-clear-eco" class="font-mono text-[9.5px] text-slate-500 hover:text-rose-300">Clear World</button>
           </div>
-          <div id="eco-list" class="max-h-72 overflow-y-auto space-y-2"></div>
+          <div id="eco-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
         </div>
       </aside>
     </div>
   </main>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-gold bg-panel/95 text-amber-200 font-mono text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
   <script>
@@ -240,20 +226,20 @@
       const CAMPAIGN_KEY = "asterism_rhapsody_campaign_v2";
 
       const FALLBACK_WORLDS = [
-        { id: "canon_first_spirefall", name: "First Spirefall", system: "Shams (GP-01)", zone: "green", spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 } },
-        { id: "canon_allat_ii", name: "Al-Lat II (Qasr)", system: "Al-Lat (GP-03)", zone: "green", spheres: { LIT: 6, MAG: 7, ATM: 6, HYD: 6, BIO: 7 } },
-        { id: "canon_ruda_ii", name: "Ruda II (Bahr)", system: "Ruda (GP-13)", zone: "green", spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 } },
-        { id: "canon_quzah_ii", name: "Quzah II (Haddad)", system: "Quzah (GP-18)", zone: "green", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 } },
-        { id: "canon_quzah_iiia", name: "Quzah III-a", system: "Quzah (GP-18)", zone: "blue", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 6, BIO: 1 } },
-        { id: "canon_manaf_aii", name: "Manaf A-II (Mina)", system: "Manaf (GP-17)", zone: "green", spheres: { LIT: 6, MAG: 7, ATM: 7, HYD: 6, BIO: 5 } },
-        { id: "canon_dushara_ii", name: "Dushara II (Khor)", system: "Dushara (GP-10)", zone: "green", spheres: { LIT: 7, MAG: 9, ATM: 8, HYD: 4, BIO: 4 } },
-        { id: "canon_alqaum_i", name: "Al-Qaum I (Matraq)", system: "Al-Qaum (GP-15)", zone: "green", spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 } },
-        { id: "canon_aluzza_ii", name: "Al-Uzza II (Hadd)", system: "Al-Uzza (GP-06)", zone: "green", spheres: { LIT: 8, MAG: 6, ATM: 5, HYD: 3, BIO: 2 } },
-        { id: "canon_manat_ii", name: "Manat II (Safa)", system: "Manat (GP-07)", zone: "green", spheres: { LIT: 7, MAG: 6, ATM: 4, HYD: 5, BIO: 3 } }
+        { id: "GP-01::green::First Spirefall", name: "First Spirefall", systemId: "GP-01", system: "Shams (GP-01)", zone: "green", spheres: { LIT: 7, MAG: 8, ATM: 7, HYD: 7, BIO: 8 } },
+        { id: "GP-03::green::Al-Lat II (Qasr)", name: "Al-Lat II (Qasr)", systemId: "GP-03", system: "Al-Lat (GP-03)", zone: "green", spheres: { LIT: 6, MAG: 7, ATM: 6, HYD: 6, BIO: 7 } },
+        { id: "GP-06::green::Al-Uzza II (Hadd)", name: "Al-Uzza II (Hadd)", systemId: "GP-06", system: "Al-Uzza (GP-06)", zone: "green", spheres: { LIT: 8, MAG: 6, ATM: 5, HYD: 3, BIO: 2 } },
+        { id: "GP-07::green::Manat II (Safa)", name: "Manat II (Safa)", systemId: "GP-07", system: "Manat (GP-07)", zone: "green", spheres: { LIT: 7, MAG: 6, ATM: 4, HYD: 5, BIO: 3 } },
+        { id: "GP-10::green::Dushara II (Khor)", name: "Dushara II (Khor)", systemId: "GP-10", system: "Dushara (GP-10)", zone: "green", spheres: { LIT: 7, MAG: 9, ATM: 8, HYD: 4, BIO: 4 } },
+        { id: "GP-13::green::Ruda II (Bahr)", name: "Ruda II (Bahr)", systemId: "GP-13", system: "Ruda (GP-13)", zone: "green", spheres: { LIT: 6, MAG: 8, ATM: 8, HYD: 10, BIO: 10 } },
+        { id: "GP-15::green::Al-Qaum I (Matraq)", name: "Al-Qaum I (Matraq)", systemId: "GP-15", system: "Al-Qaum (GP-15)", zone: "green", spheres: { LIT: 9, MAG: 9, ATM: 9, HYD: 3, BIO: 2 } },
+        { id: "GP-17::green::Manaf A-II (Mina)", name: "Manaf A-II (Mina)", systemId: "GP-17", system: "Manaf (GP-17)", zone: "green", spheres: { LIT: 6, MAG: 7, ATM: 7, HYD: 6, BIO: 5 } },
+        { id: "GP-18::green::Quzah II (Haddad)", name: "Quzah II (Haddad)", systemId: "GP-18", system: "Quzah (GP-18)", zone: "green", spheres: { LIT: 8, MAG: 5, ATM: 6, HYD: 2, BIO: 3 } },
+        { id: "GP-18::blue::Quzah III-a", name: "Quzah III-a", systemId: "GP-18", system: "Quzah (GP-18)", zone: "blue", spheres: { LIT: 4, MAG: 3, ATM: 1, HYD: 6, BIO: 1 } }
       ];
 
       const NICHES = [
-        { id: "grazer", name: "Grazer / Filter-Feeder", pack: "2d6 (Herd/Shoal)", behavior: "Flees on contact unless cornered; tramples at Close.", mods: { END: 1, DEX: 0, STR: 0, INST: 6 }, skills: ["Survival-1", "Athletics-1"], atk: "Crush / Shove (+0 DM, 1d6)", hook: "Edible/harvestable biomass (+1 LSM if domesticated) or blocks rover routes." },
+        { id: "grazer", name: "Grazer / Filter-Feeder", pack: "2d6 (Herd/Shoal)", behavior: "Flees on contact unless cornered; tramples at Close.", mods: { END: 1, DEX: 0, STR: 0, INST: 6 }, skills: ["Survival-1", "Athletics-1"], atk: "Crush / Shove (+0 DM, 1d6)", hook: "Harvestable biomass (+1 LSM if domesticated) or blocks rover routes." },
         { id: "detritivore", name: "Browser / Detritivore", pack: "1d3 (Solitary/Pair)", behavior: "Scavenges mineral crusts, algae mats & hull runoff.", mods: { END: 1, STR: 0, DEX: -1, INST: 5 }, skills: ["Survival-1", "Recon-0"], atk: "Gnaw / Acid Spit (+0 DM, 1d6)", hook: "Fouls external airlock seals & radiator fins if unmonitored." },
         { id: "ambush", name: "Ambush Predator", pack: "1 (Solitary)", behavior: "Stealth strike from trenches, ice vents, or canopy.", mods: { STR: 1, DEX: 1, END: 0, INST: 8 }, skills: ["Stealth-2", "Melee-1", "Recon-1"], atk: "Strike / Grapple (+1 DM, 2d6)", hook: "High hazard to lone EVA crews; Recon 8+ to spot before surprise." },
         { id: "pursuit", name: "Pursuit Hunter", pack: "1d6 (Pack)", behavior: "Coordinates flanking runs & wears down fleeing prey.", mods: { DEX: 1, END: 1, STR: 0, INST: 9 }, skills: ["Athletics-2", "Tactics-1", "Melee-1"], atk: "Bite / Tear (+1 DM, 1d6+2)", hook: "Tests colony perimeter fences & SEC patrols." },
@@ -264,19 +250,19 @@
       const PRIMARY_PLANS = [
         { id: "tetrapod", name: "Tetrapod / Unguligrade", medium: "Surface", move: "Medium (12m/rd)", armor: 1, mods: { STR: 1, END: 1 }, traits: "Stable terrestrial stride; handles 0.7–1.4G efficiently." },
         { id: "hexapod", name: "Bilateral Hexapod / Arthropod", medium: "Surface / Cavern", move: "Short (9m/rd)", armor: 3, mods: { DEX: 1, STR: 0 }, traits: "Low center of mass; climbs steep regolith & ignores Low-G tumble." },
-        { id: "fusiform", name: "Cetacean / Fusiform", medium: "Pelagic / Aquatic", move: "Medium (15m swim)", armor: 1, mods: { END: 2, DEX: 1 }, traits: "Streamlined swimmer; immune to crush pressure in deep sub-glacial oceans." },
+        { id: "fusiform", name: "Cetacean / Fusiform", medium: "Pelagic / Aquatic", move: "Medium (15m swim)", armor: 1, mods: { END: 2, DEX: 1 }, traits: "Streamlined swimmer; immune to crush pressure in deep oceans." },
         { id: "avian", name: "Avian / Gliding Membrane", medium: "Atmospheric / Aerial", move: "Long (24m glide)", armor: 0, mods: { DEX: 2, STR: -1 }, traits: "Uses thermal updrafts & dense air for soaring ambushes." },
-        { id: "vermiform", name: "Vermiform / Serpentine", medium: "Subsurface / Burrow", move: "Short (6m burrow)", armor: 1, mods: { END: 1, DEX: 1 }, traits: "Burrows through regolith/ice; immune to MAG 0–2 surface solar flares." },
+        { id: "vermiform", name: "Vermiform / Serpentine", medium: "Subsurface / Burrow", move: "Short (6m burrow)", armor: 1, mods: { END: 1, DEX: 1 }, traits: "Burrows through regolith/ice; immune to MAG 0–2 solar flares." },
         { id: "radial", name: "Radial / Cnidarian", medium: "Pelagic / Low-G Drift", move: "Close (4m drift)", armor: 0, mods: { END: 1, DEX: 0 }, traits: "Hydrostatic pulsing bell; minimal structural strain in micro-G." }
       ];
 
       const SECONDARY_PLANS = [
-        { id: "hydrostatic", name: "Hydrostatic / Tessellated Carapace", armorAdd: 2, atkBonus: "", trait: "Overlapping biomineral plates (mirrors Voidborn architecture); brief vacuum/low-pressure tolerance." },
-        { id: "chelae", name: "Articulated Limbs / Chelae", armorAdd: 1, atkBonus: " + Grapple (+1 DM)", trait: "Twin crushing pincers or manipulative tendrils; can pry jammed airlock seams." },
-        { id: "electro", name: "Acoustic / Electro-Sense", armorAdd: 0, atkBonus: "", trait: "Passive EM & sonar perception (+2 DM Recon in darkness/dust; immune to smoke/blinds)." },
-        { id: "photophore", name: "Photophore / Camouflage", armorAdd: 0, atkBonus: "", trait: "Bioluminescent lure & chromatophore skin (+2 DM Stealth in native biome)." },
-        { id: "spines", name: "Carapace / Venomous Spines", armorAdd: 2, atkBonus: " + Toxic Spines (END 8+)", trait: "Defensive spines; melee attackers take 1d3 dmg unless wearing Armor 4+." },
-        { id: "gassac", name: "Pneumatic / Gas-Sac", armorAdd: 0, atkBonus: "", trait: "Hydrogen/methane buoyancy bladders; can float in dense ATM 9–10 or rupture on fire." }
+        { id: "hydrostatic", name: "Hydrostatic / Tessellated Carapace", armorAdd: 2, atkBonus: "", trait: "Overlapping biomineral plates; brief vacuum/low-pressure tolerance." },
+        { id: "chelae", name: "Articulated Limbs / Chelae", armorAdd: 1, atkBonus: " + Grapple (+1 DM)", trait: "Twin crushing pincers or tendrils; can pry jammed airlock seams." },
+        { id: "electro", name: "Acoustic / Electro-Sense", armorAdd: 0, atkBonus: "", trait: "Passive EM & sonar perception (+2 DM Recon in darkness/dust)." },
+        { id: "photophore", name: "Photophore / Camouflage", armorAdd: 0, atkBonus: "", trait: "Bioluminescent lure & chromatophore skin (+2 DM Stealth)." },
+        { id: "spines", name: "Carapace / Venomous Spines", armorAdd: 2, atkBonus: " + Toxic Spines (END 8+)", trait: "Melee attackers take 1d3 dmg unless wearing Armor 4+." },
+        { id: "gassac", name: "Pneumatic / Gas-Sac", armorAdd: 0, atkBonus: "", trait: "Buoyancy bladders; floats in dense ATM 9–10, ruptures on fire." }
       ];
 
       const SIZE_TABLE = {
@@ -293,18 +279,9 @@
       let worlds = FALLBACK_WORLDS.slice();
       let selectedWorldId = worlds[0].id;
       let ecosystems = {}; // { [worldId]: [speciesObj, ...] }
-      let draft = {
-        nicheId: "grazer",
-        primaryId: "tetrapod",
-        secondaryId: "hydrostatic",
-        size: "medium",
-        name: "Silt-Back Grazer",
-        notes: ""
-      };
+      let draft = { nicheId: "grazer", primaryId: "tetrapod", secondaryId: "hydrostatic", size: "medium", name: "Silt-Back Grazer", notes: "" };
 
-      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       const statDM = (v) => v <= 0 ? -3 : v <= 2 ? -2 : v <= 5 ? -1 : v <= 8 ? 0 : v <= 11 ? 1 : 2;
       const fmtDM = (n) => (n >= 0 ? `+${n}` : `${n}`);
@@ -317,28 +294,34 @@
         el.classList.remove("opacity-0", "pointer-events-none");
         el.classList.add("opacity-100");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.add("opacity-0", "pointer-events-none");
-          el.classList.remove("opacity-100");
-        }, 2800);
+        toastTimer = setTimeout(() => { el.classList.add("opacity-0", "pointer-events-none"); el.classList.remove("opacity-100"); }, 2600);
       }
 
-      async function fetchTvgOrJson(basePath) {
-        for (const ext of [".tvg", ".json"]) {
-          try {
-            const res = await fetch(basePath + ext);
-            if (!res.ok) continue;
-            const text = await res.text();
-            if (!text || text.trim().startsWith("<!DOCTYPE")) continue;
-            return { data: JSON.parse(text), ext };
-          } catch { /* try next */ }
+      function flattenEcosystems() {
+        const flat = [];
+        Object.entries(ecosystems).forEach(([wid, list]) => {
+          (list || []).forEach((sp) => flat.push({ ...sp, worldId: wid }));
+        });
+        return flat;
+      }
+
+      function groupFlatEcosystems(list) {
+        const out = {};
+        (list || []).forEach((sp) => {
+          if (!sp || !sp.worldId) return;
+          if (!out[sp.worldId]) out[sp.worldId] = [];
+          out[sp.worldId].push(sp);
+        });
+        return out;
+      }
+
+      async function saveAll() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ecosystems)); } catch {}
+        if (window.AsterismStore) {
+          await window.AsterismStore.setSection("phenotypes", { custom: flattenEcosystems() }, "phenotypes-edit");
         }
-        return null;
       }
 
-      function saveLocal() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ecosystems)); } catch { /* ignore */ }
-      }
       function loadLocal() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -346,33 +329,30 @@
             const p = JSON.parse(raw);
             if (p && typeof p === "object") ecosystems = p;
           }
-        } catch { /* ignore */ }
+        } catch {}
       }
 
       function getWorld() {
         return worlds.find((w) => w.id === selectedWorldId) || worlds[0];
       }
 
-      function extractWorldsFromCluster(clJson) {
+      function extractWorldsFromSystems(sysList) {
         const out = [];
-        const addFromZones = (zones, sysLabel, prefix) => {
-          if (!zones) return;
+        (sysList || []).forEach((s) => {
+          if (!s || !s.zones) return;
           ["red", "green", "blue", "white"].forEach((zk) => {
-            (zones[zk] || []).forEach((b, idx) => {
+            (s.zones[zk] || []).forEach((b) => {
               if (b && b.landable && b.spheres) {
-                out.push({ id: `${prefix}_${zk}_${idx}`, name: b.name || `${sysLabel} ${zk.toUpperCase()}-${idx + 1}`, system: sysLabel, zone: zk, spheres: b.spheres });
+                out.push({ id: `${s.id}::${zk}::${b.name}`, name: b.name, systemId: s.id, system: `${s.name} (${s.id})`, zone: zk, spheres: b.spheres });
               }
-              (b && Array.isArray(b.moons) ? b.moons : []).forEach((m, mi) => {
+              (b?.moons || []).forEach((m) => {
                 if (m && m.spheres) {
-                  out.push({ id: `${prefix}_${zk}_${idx}_m${mi}`, name: m.name || `${b.name} Moon ${mi + 1}`, system: sysLabel, zone: zk, spheres: m.spheres });
+                  out.push({ id: `${s.id}::${zk}::${m.name}`, name: m.name, systemId: s.id, system: `${s.name} (${s.id})`, zone: zk, spheres: m.spheres });
                 }
               });
             });
           });
-        };
-        if (clJson && Array.isArray(clJson.systems)) {
-          clJson.systems.forEach((s) => addFromZones(s.zones, `${s.name} (${s.id})`, `cl_${s.id}`));
-        }
+        });
         return out;
       }
 
@@ -382,65 +362,57 @@
           const raw = localStorage.getItem(CAMPAIGN_KEY);
           if (!raw) return out;
           const p = JSON.parse(raw);
-          const buckets = [p.generated || {}, p.forkedCanon || {}];
-          buckets.forEach((b) => {
-            Object.entries(b).forEach(([sid, sd]) => {
-              if (sd && sd.zones) {
-                ["red", "green", "blue", "white"].forEach((zk) => {
-                  (sd.zones[zk] || []).forEach((body, idx) => {
-                    if (body && body.landable && body.spheres) {
-                      out.push({ id: `loc_${sid}_${zk}_${idx}`, name: `${body.name} [Local]`, system: sid, zone: zk, spheres: body.spheres });
-                    }
-                    (body && Array.isArray(body.moons) ? body.moons : []).forEach((m, mi) => {
-                      if (m && m.spheres) {
-                        out.push({ id: `loc_${sid}_${zk}_${idx}_m${mi}`, name: `${m.name} [Local]`, system: sid, zone: zk, spheres: m.spheres });
-                      }
-                    });
-                  });
+          Object.entries(p.generated || {}).forEach(([sid, sd]) => {
+            if (!sd?.zones) return;
+            ["red", "green", "blue", "white"].forEach((zk) => {
+              (sd.zones[zk] || []).forEach((b) => {
+                if (b && b.landable && b.spheres) {
+                  out.push({ id: `${sid}::${zk}::${b.name}`, name: `${b.name} [Local]`, systemId: sid, system: sid, zone: zk, spheres: b.spheres });
+                }
+                (b?.moons || []).forEach((m) => {
+                  if (m && m.spheres) {
+                    out.push({ id: `${sid}::${zk}::${m.name}`, name: `${m.name} [Local]`, systemId: sid, system: sid, zone: zk, spheres: m.spheres });
+                  }
                 });
-              }
+              });
             });
           });
-        } catch { /* ignore */ }
+        } catch {}
         return out;
       }
 
       function sphereSeverity(k, v) {
-        if (k === "LIT") return (v <= 2 || v >= 11) ? "border-crimson/60 bg-crimson/15 text-red-200" : (v >= 6 && v <= 8) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
-        if (k === "MAG") return v <= 2 ? "border-crimson/60 bg-crimson/15 text-red-200" : (v >= 6 && v <= 9) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
-        if (k === "ATM") return (v <= 3 || v >= 11) ? "border-crimson/60 bg-crimson/15 text-red-200" : (v >= 6 && v <= 8) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
-        if (k === "HYD") return v <= 1 ? "border-crimson/60 bg-crimson/15 text-red-200" : (v >= 4 && v <= 9) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
-        if (k === "BIO") return v >= 11 ? "border-crimson/60 bg-crimson/15 text-red-200" : (v <= 1 || (v >= 5 && v <= 7)) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
-        return "border-hair bg-inset text-slate-300";
+        if (k === "LIT") return (v <= 2 || v >= 11) ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : (v >= 6 && v <= 8) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
+        if (k === "MAG") return v <= 2 ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : (v >= 6 && v <= 9) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
+        if (k === "ATM") return (v <= 3 || v >= 11) ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : (v >= 6 && v <= 8) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
+        if (k === "HYD") return v <= 1 ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : (v >= 4 && v <= 9) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
+        if (k === "BIO") return v >= 11 ? "border-rose-500/60 bg-rose-500/15 text-rose-200" : (v <= 1 || (v >= 5 && v <= 7)) ? "border-emerald/50 bg-emerald/15 text-emerald-200" : "border-gold/60 bg-gold/15 text-amber-200";
+        return "border-hair bg-void text-slate-300";
       }
 
       function computeStatBlock() {
-        const w = getWorld();
-        const sp = w.spheres;
+        const w = getWorld(), sp = w.spheres;
         const niche = NICHES.find((n) => n.id === draft.nicheId) || NICHES[0];
         const pri = PRIMARY_PLANS.find((p) => p.id === draft.primaryId) || PRIMARY_PLANS[0];
         const sec = SECONDARY_PLANS.find((s) => s.id === draft.secondaryId) || SECONDARY_PLANS[0];
         const sz = SIZE_TABLE[draft.size] || SIZE_TABLE.medium;
 
-        const envStr = sp.LIT >= 9 ? 1 : sp.LIT <= 3 ? -1 : 0;
-        const envEnd = sp.MAG <= 2 ? 1 : 0;
-        const envArmor = sp.LIT >= 10 || sp.MAG <= 2 ? 1 : 0;
-
-        const STR = Math.max(1, sz.STR + (niche.mods.STR || 0) + (pri.mods.STR || 0) + envStr);
+        const STR = Math.max(1, sz.STR + (niche.mods.STR || 0) + (pri.mods.STR || 0) + (sp.LIT >= 9 ? 1 : sp.LIT <= 3 ? -1 : 0));
         const DEX = Math.max(1, sz.DEX + (niche.mods.DEX || 0) + (pri.mods.DEX || 0));
-        const END = Math.max(1, sz.END + (niche.mods.END || 0) + (pri.mods.END || 0) + envEnd);
-        const INST = niche.mods.INST;
-        const armor = Math.min(8, pri.armor + sec.armorAdd + envArmor);
+        const END = Math.max(1, sz.END + (niche.mods.END || 0) + (pri.mods.END || 0) + (sp.MAG <= 2 ? 1 : 0));
+        const armor = Math.min(8, pri.armor + sec.armorAdd + ((sp.LIT >= 10 || sp.MAG <= 2) ? 1 : 0));
 
         const envTraits = [];
         if (sp.MAG <= 2) envTraits.push("Rad-Hardened (immune to MAG 0–2 solar flare fatigue).");
-        if (sp.ATM <= 2) envTraits.push("Vacuum/Trace-Air adapted (operates without oxygen cycle for hours).");
-        if (sp.ATM >= 9) envTraits.push("High-Pressure tolerant (crushes baseline Earth-grade seals).");
-        if (sp.BIO >= 8) envTraits.push("Quarantine Vector (mandatory Life Sciences 8+ decon after contact).");
-        if (sp.HYD >= 9) envTraits.push("Pelagic Native (fully aquatic / amphibious adaptation).");
+        if (sp.ATM <= 2) envTraits.push("Vacuum/Trace-Air adapted.");
+        if (sp.ATM >= 9) envTraits.push("High-Pressure tolerant.");
+        if (sp.BIO >= 8) envTraits.push("Quarantine Vector (Life Sciences 8+ decon required).");
+        if (sp.HYD >= 9) envTraits.push("Pelagic Native (aquatic / amphibious).");
 
         return {
           worldId: w.id,
+          systemId: w.systemId,
+          zone: w.zone,
           worldName: w.name,
           system: w.system,
           bio: sp.BIO,
@@ -453,11 +425,10 @@
           primaryName: pri.name,
           secondaryId: sec.id,
           secondaryName: sec.name,
-          stats: { STR, DEX, END, INST },
+          stats: { STR, DEX, END, INST: niche.mods.INST },
           armor,
           move: pri.move,
           pack: niche.pack,
-          behavior: niche.behavior,
           attack: `${niche.atk}${sec.atkBonus}${sz.dmgMod !== 0 ? ` [${fmtDM(sz.dmgMod)} Size]` : ""}`,
           skills: niche.skills.slice(),
           traits: [pri.traits, sec.trait].concat(envTraits),
@@ -468,75 +439,53 @@
 
       function renderWorldHeader() {
         const sel = document.getElementById("sel-world");
-        sel.innerHTML = worlds.map((w) => {
-          const sp = w.spheres;
-          return `<option value="${esc(w.id)}">${esc(w.name)} — ${esc(w.system)} [BIO ${sp.BIO}]</option>`;
-        }).join("");
+        sel.innerHTML = worlds.map((w) => `<option value="${esc(w.id)}">${esc(w.name)} — ${esc(w.system)} [BIO ${w.spheres.BIO}]</option>`).join("");
         sel.value = selectedWorldId;
 
-        const w = getWorld();
-        const sp = w.spheres;
-        const tel = document.getElementById("world-telemetry");
-        tel.innerHTML = ["LIT", "MAG", "ATM", "HYD", "BIO"].map((k) => `
+        const w = getWorld(), sp = w.spheres;
+        document.getElementById("world-telemetry").innerHTML = ["LIT", "MAG", "ATM", "HYD", "BIO"].map((k) => `
           <div class="rounded-lg border px-2.5 py-2 text-center ${sphereSeverity(k, sp[k])}">
             <div class="text-[9px] opacity-80">${k}</div>
             <div class="text-base font-bold">${sp[k]}</div>
-          </div>
-        `).join("") + `
-          <div class="rounded-lg border border-hair bg-inset px-2.5 py-2 text-center">
-            <div class="text-[9px] text-slate-400">ZONE</div>
-            <div class="text-sm font-bold uppercase text-white mt-0.5">${esc(w.zone)}</div>
-          </div>
-        `;
+          </div>`).join("") + `<div class="rounded-lg border border-hair bg-void px-2.5 py-2 text-center"><div class="text-[9px] text-slate-400">ZONE</div><div class="text-sm font-bold uppercase text-white mt-0.5">${esc(w.zone)}</div></div>`;
 
         const banner = document.getElementById("bio-gate-banner");
         const medium = sp.HYD >= 9 ? "PELAGIC / AQUATIC" : sp.ATM <= 1 ? "VACUUM / SUBSURFACE" : sp.ATM >= 9 ? "DENSE ATMOSPHERIC" : "SURFACE / TERRESTRIAL";
         document.getElementById("medium-badge").textContent = `DEFAULT MEDIUM: ${medium}`;
 
         if (sp.BIO <= 1) {
-          banner.className = "mt-3 rounded-lg border border-hair bg-inset px-3.5 py-2 text-xs text-slate-300";
-          banner.innerHTML = `<strong class="text-amber-200">BIO ${sp.BIO} — STERILE / TRACE:</strong> No native megafauna expected. Use this studio for rare extremophile/sub-glacial vents or GM-forced anomalies.`;
+          banner.className = "mt-2.5 rounded-lg border border-hair bg-void px-3 py-2 text-xs text-slate-300";
+          banner.innerHTML = `<strong class="text-amber-200">BIO ${sp.BIO} — STERILE / TRACE:</strong> Rare extremophiles or GM-forced anomalies only.`;
         } else if (sp.BIO <= 4) {
-          banner.className = "mt-3 rounded-lg border border-gold/50 bg-gold/10 px-3.5 py-2 text-xs text-amber-100";
-          banner.innerHTML = `<strong class="text-gold">BIO ${sp.BIO} — EXTREMOPHILE / MICRO-FAUNA:</strong> Hardy decomposers, burrowers, and low-biomass food webs. Life Sciences 8+ decon recommended on airlock cycles.`;
+          banner.className = "mt-2.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-2 text-xs text-amber-100";
+          banner.innerHTML = `<strong class="text-gold">BIO ${sp.BIO} — EXTREMOPHILE / MICRO-FAUNA:</strong> Hardy decomposers &amp; burrowers; decon 8+ advised.`;
         } else if (sp.BIO <= 7) {
-          banner.className = "mt-3 rounded-lg border border-emerald/50 bg-emerald/10 px-3.5 py-2 text-xs text-emerald-100";
-          banner.innerHTML = `<strong class="text-emerald-300">BIO ${sp.BIO} — BALANCED ECOSYSTEM:</strong> Full trophic web active (grazers, ambush/pursuit predators, and territorial apex species).`;
+          banner.className = "mt-2.5 rounded-lg border border-emerald/50 bg-emerald/10 px-3 py-2 text-xs text-emerald-100";
+          banner.innerHTML = `<strong class="text-emerald-300">BIO ${sp.BIO} — BALANCED ECOSYSTEM:</strong> Full trophic web (grazers, predators, apex species).`;
         } else {
-          banner.className = "mt-3 rounded-lg border border-crimson/60 bg-crimson/15 px-3.5 py-2 text-xs text-red-100";
-          banner.innerHTML = `<strong class="text-red-300">BIO ${sp.BIO} — HIGH-DENSITY / QUARANTINE HAZARD:</strong> Aggressive native biome; toxic spores, symbionts, and apex predators. Mandatory Axis A quarantine &amp; sealed perimeters.`;
+          banner.className = "mt-2.5 rounded-lg border border-rose-500/60 bg-rose-500/15 px-3 py-2 text-xs text-rose-100";
+          banner.innerHTML = `<strong class="text-rose-300">BIO ${sp.BIO} — HIGH-DENSITY / QUARANTINE HAZARD:</strong> Aggressive native biome; mandatory Axis A quarantine.`;
         }
       }
 
       function renderBuilders() {
         document.getElementById("niche-grid").innerHTML = NICHES.map((n) => `
-          <button type="button" data-niche="${n.id}" class="opt-card-niche ${draft.nicheId === n.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-inset p-3 transition-all hover:border-gold/60 space-y-1">
+          <button type="button" data-niche="${n.id}" class="opt-card-niche ${draft.nicheId === n.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-void/80 p-2.5 transition-all hover:border-gold/60 space-y-1">
             <div class="font-bold text-xs text-white">${esc(n.name)}</div>
             <div class="font-mono text-[9.5px] text-amber-200">${esc(n.pack)}</div>
-            <div class="text-[11px] text-slate-400 leading-snug">${esc(n.behavior)}</div>
-          </button>
-        `).join("");
-
+            <div class="text-[10.5px] text-slate-400 leading-snug">${esc(n.behavior)}</div>
+          </button>`).join("");
         document.getElementById("primary-grid").innerHTML = PRIMARY_PLANS.map((p) => `
-          <button type="button" data-pri="${p.id}" class="opt-card ${draft.primaryId === p.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-inset p-3 transition-all hover:border-emerald/60 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-xs text-white">${esc(p.name)}</span>
-              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-panel border border-hair text-emerald-300">+${p.armor} Arm</span>
-            </div>
+          <button type="button" data-pri="${p.id}" class="opt-card ${draft.primaryId === p.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-void/80 p-2.5 transition-all hover:border-emerald/60 space-y-1">
+            <div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${esc(p.name)}</span><span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-panel border border-hair text-emerald-300">+${p.armor} Arm</span></div>
             <div class="font-mono text-[9.5px] text-cyan">${esc(p.medium)} &middot; ${esc(p.move)}</div>
-            <div class="text-[11px] text-slate-400 leading-snug">${esc(p.traits)}</div>
-          </button>
-        `).join("");
-
+            <div class="text-[10.5px] text-slate-400 leading-snug">${esc(p.traits)}</div>
+          </button>`).join("");
         document.getElementById("secondary-grid").innerHTML = SECONDARY_PLANS.map((s) => `
-          <button type="button" data-sec="${s.id}" class="opt-card-sec ${draft.secondaryId === s.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-inset p-3 transition-all hover:border-cyan/60 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-xs text-white">${esc(s.name)}</span>
-              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-panel border border-hair text-sky-200">+${s.armorAdd} Arm</span>
-            </div>
-            <div class="text-[11px] text-slate-400 leading-snug">${esc(s.trait)}</div>
-          </button>
-        `).join("");
+          <button type="button" data-sec="${s.id}" class="opt-card-sec ${draft.secondaryId === s.id ? "is-active" : ""} text-left rounded-lg border border-hair bg-void/80 p-2.5 transition-all hover:border-cyan/60 space-y-1">
+            <div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${esc(s.name)}</span><span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-panel border border-hair text-sky-200">+${s.armorAdd} Arm</span></div>
+            <div class="text-[10.5px] text-slate-400 leading-snug">${esc(s.trait)}</div>
+          </button>`).join("");
 
         document.querySelectorAll("[data-niche]").forEach((b) => b.addEventListener("click", () => { draft.nicheId = b.dataset.niche; renderBuilders(); renderStatBlock(); }));
         document.querySelectorAll("[data-pri]").forEach((b) => b.addEventListener("click", () => { draft.primaryId = b.dataset.pri; renderBuilders(); renderStatBlock(); }));
@@ -548,30 +497,19 @@
         document.getElementById("sb-name").textContent = sb.name;
         document.getElementById("sb-sub").textContent = `${sb.nicheName} · ${sb.primaryName} / ${sb.secondaryName}`;
         document.getElementById("sb-world-badge").textContent = `BIO ${sb.bio}`;
-
         document.getElementById("sb-stats").innerHTML = ["STR", "DEX", "END", "INST"].map((k) => {
-          const v = sb.stats[k];
-          const dm = statDM(v);
-          return `
-            <div class="rounded-lg border border-hair bg-inset py-2">
-              <div class="text-[9px] text-slate-400">${k}</div>
-              <div class="text-lg font-bold text-white leading-tight">${v}</div>
-              <div class="text-[10px] font-bold ${dm > 0 ? "text-emerald-300" : dm < 0 ? "text-red-300" : "text-slate-400"}">${fmtDM(dm)}</div>
-            </div>
-          `;
+          const v = sb.stats[k], dm = statDM(v);
+          return `<div class="rounded-lg border border-hair bg-void/80 py-2"><div class="text-[9px] text-slate-400">${k}</div><div class="text-lg font-bold text-white leading-tight">${v}</div><div class="text-[10px] font-bold ${dm > 0 ? "text-emerald-300" : dm < 0 ? "text-rose-300" : "text-slate-400"}">${fmtDM(dm)}</div></div>`;
         }).join("");
-
         document.getElementById("sb-meta").innerHTML = `
-          <div class="rounded-lg border border-hair bg-inset px-2.5 py-2"><div class="text-[9px] text-slate-500">ARMOR</div><div class="font-bold text-emerald-300">${sb.armor}</div></div>
-          <div class="rounded-lg border border-hair bg-inset px-2.5 py-2"><div class="text-[9px] text-slate-500">PACK / GROUP</div><div class="font-bold text-amber-200 truncate">${esc(sb.pack)}</div></div>
-          <div class="rounded-lg border border-hair bg-inset px-2.5 py-2"><div class="text-[9px] text-slate-500">MOVEMENT</div><div class="font-bold text-cyan truncate">${esc(sb.move)}</div></div>
-          <div class="rounded-lg border border-hair bg-inset px-2.5 py-2"><div class="text-[9px] text-slate-500">SIZE CLASS</div><div class="font-bold text-slate-200 truncate">${esc(sb.sizeLabel)}</div></div>
-        `;
-
+          <div class="rounded-lg border border-hair bg-void/80 px-2.5 py-1.5"><div class="text-[8.5px] text-slate-500">ARMOR</div><div class="font-bold text-emerald-300">${sb.armor}</div></div>
+          <div class="rounded-lg border border-hair bg-void/80 px-2.5 py-1.5"><div class="text-[8.5px] text-slate-500">PACK</div><div class="font-bold text-amber-200 truncate">${esc(sb.pack)}</div></div>
+          <div class="rounded-lg border border-hair bg-void/80 px-2.5 py-1.5"><div class="text-[8.5px] text-slate-500">MOVEMENT</div><div class="font-bold text-cyan truncate">${esc(sb.move)}</div></div>
+          <div class="rounded-lg border border-hair bg-void/80 px-2.5 py-1.5"><div class="text-[8.5px] text-slate-500">SIZE</div><div class="font-bold text-slate-200 truncate">${esc(sb.sizeLabel)}</div></div>`;
         document.getElementById("sb-attack").textContent = sb.attack;
-        document.getElementById("sb-skills").innerHTML = sb.skills.map((s) => `<span class="px-2 py-0.5 rounded bg-panel border border-hair text-slate-200">${esc(s)}</span>`).join("");
-        document.getElementById("sb-traits").innerHTML = sb.traits.map((t) => `<div class="mb-1 last:mb-0">&bull; ${esc(t)}</div>`).join("");
-        document.getElementById("sb-hook").innerHTML = `<strong>Colony / Table Hook:</strong> ${esc(sb.hook)}`;
+        document.getElementById("sb-skills").innerHTML = sb.skills.map((s) => `<span class="px-1.5 py-0.5 rounded bg-panel border border-hair text-slate-200">${esc(s)}</span>`).join("");
+        document.getElementById("sb-traits").innerHTML = sb.traits.map((t) => `<div class="mb-0.5">&bull; ${esc(t)}</div>`).join("");
+        document.getElementById("sb-hook").innerHTML = `<strong>Hook:</strong> ${esc(sb.hook)}`;
       }
 
       function renderRoster() {
@@ -579,25 +517,40 @@
         document.getElementById("eco-count").textContent = String(list.length);
         const wrap = document.getElementById("eco-list");
         if (!list.length) {
-          wrap.innerHTML = `<div class="text-center font-mono text-[11px] text-slate-500 py-4">No species logged on this world yet. Add one above or click <strong>Roll 4-Species Web</strong>.</div>`;
+          wrap.innerHTML = `<div class="text-center font-mono text-[11px] text-slate-500 py-4">No indigenous species logged on this world yet.</div>`;
           return;
         }
         wrap.innerHTML = list.map((sp, i) => `
-          <div class="rounded-lg border border-hair bg-inset p-2.5 space-y-1">
+          <div class="rounded-lg border border-hair bg-void/80 p-2.5 space-y-1">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-bold text-xs text-white">${esc(sp.name)}</div>
+              <div class="min-w-0">
+                <button type="button" data-rename-sp="${i}" class="font-bold text-xs text-white hover:text-gold text-left truncate block" title="Click to rename">${esc(sp.name)}</button>
                 <div class="font-mono text-[9.5px] text-slate-400">${esc(sp.nicheName)} &middot; Arm ${sp.armor} &middot; STR ${sp.stats.STR}/DEX ${sp.stats.DEX}/END ${sp.stats.END}</div>
               </div>
-              <button type="button" data-del-sp="${i}" class="text-slate-500 hover:text-red-300 font-mono text-xs px-1">&times;</button>
+              <button type="button" data-del-sp="${i}" class="text-slate-500 hover:text-rose-300 font-mono text-xs px-1">&times;</button>
             </div>
             <div class="font-mono text-[9.5px] text-cyan truncate">${esc(sp.attack)}</div>
-          </div>
-        `).join("");
+          </div>`).join("");
+
+        wrap.querySelectorAll("[data-rename-sp]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const idx = parseInt(btn.dataset.renameSp, 10);
+            const cur = list[idx];
+            if (!cur) return;
+            const next = prompt("Rename indigenous species:", cur.name);
+            if (next && next.trim()) {
+              cur.name = next.trim();
+              await saveAll();
+              renderRoster();
+              showToast(`Renamed to "${cur.name}"`);
+            }
+          });
+        });
+
         wrap.querySelectorAll("[data-del-sp]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             list.splice(parseInt(btn.dataset.delSp, 10), 1);
-            saveLocal();
+            await saveAll();
             renderRoster();
           });
         });
@@ -612,15 +565,13 @@
         draft.name = `${pick(NAME_PARTS_A)}-${pick(NAME_PARTS_B)}`;
         document.getElementById("inp-sp-name").value = draft.name;
         document.getElementById("inp-sp-size").value = draft.size;
-        renderBuilders();
-        renderStatBlock();
+        renderBuilders(); renderStatBlock();
       }
 
-      function rollEcosystemWeb() {
+      async function rollEcosystemWeb() {
         const w = getWorld();
-        const webNiches = ["grazer", "detritivore", "ambush", "apex"];
         ecosystems[w.id] = ecosystems[w.id] || [];
-        webNiches.forEach((nid) => {
+        ["grazer", "detritivore", "ambush", "apex"].forEach((nid) => {
           draft.nicheId = nid;
           draft.primaryId = w.spheres.HYD >= 9 ? pick(["fusiform", "radial", "hexapod"]) : pick(PRIMARY_PLANS).id;
           draft.secondaryId = pick(SECONDARY_PLANS).id;
@@ -630,120 +581,78 @@
         });
         document.getElementById("inp-sp-name").value = draft.name;
         document.getElementById("inp-sp-size").value = draft.size;
-        saveLocal();
-        renderBuilders();
-        renderStatBlock();
-        renderRoster();
-        showToast(`Generated 4-species trophic web for ${w.name}!`);
+        await saveAll();
+        renderBuilders(); renderStatBlock(); renderRoster();
+        showToast(`Generated 4-species web for ${w.name}`);
       }
 
       function wireEvents() {
-        document.getElementById("sel-world").addEventListener("change", (e) => {
-          selectedWorldId = e.target.value;
-          renderWorldHeader();
-          renderStatBlock();
-          renderRoster();
-        });
+        document.getElementById("sel-world").addEventListener("change", (e) => { selectedWorldId = e.target.value; renderWorldHeader(); renderStatBlock(); renderRoster(); });
         document.getElementById("inp-sp-name").addEventListener("input", (e) => { draft.name = e.target.value; renderStatBlock(); });
+        document.getElementById("btn-rand-name").addEventListener("click", () => { draft.name = `${pick(NAME_PARTS_A)}-${pick(NAME_PARTS_B)}`; document.getElementById("inp-sp-name").value = draft.name; renderStatBlock(); });
         document.getElementById("inp-sp-size").addEventListener("change", (e) => { draft.size = e.target.value; renderStatBlock(); });
         document.getElementById("inp-sp-notes").addEventListener("input", (e) => { draft.notes = e.target.value; });
         document.getElementById("btn-randomize-one").addEventListener("click", randomizeDraft);
         document.getElementById("btn-roll-ecosystem").addEventListener("click", rollEcosystemWeb);
 
-        document.getElementById("btn-save-species").addEventListener("click", () => {
+        document.getElementById("btn-save-species").addEventListener("click", async () => {
           const sb = computeStatBlock();
           sb.id = "sp_" + Math.random().toString(36).slice(2, 8);
           ecosystems[selectedWorldId] = ecosystems[selectedWorldId] || [];
           ecosystems[selectedWorldId].unshift(sb);
-          saveLocal();
+          await saveAll();
           renderRoster();
-          showToast(`Added "${sb.name}" to ${sb.worldName} ecosystem!`);
+          showToast(`Added "${sb.name}" to ${sb.worldName}`);
         });
 
-        document.getElementById("btn-clear-eco").addEventListener("click", () => {
+        document.getElementById("btn-clear-eco").addEventListener("click", async () => {
           delete ecosystems[selectedWorldId];
-          saveLocal();
+          await saveAll();
           renderRoster();
-          showToast("Cleared ecosystem roster for this world.");
-        });
-
-        document.getElementById("btn-export-tvg").addEventListener("click", () => {
-          const payload = { version: "1.0.0", exportedAt: new Date().toISOString(), ecosystems };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "phenotypes-data.tvg";
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast("Exported phenotypes-data.tvg!");
-        });
-
-        const fileImp = document.getElementById("file-import-tvg");
-        document.getElementById("btn-import-tvg").addEventListener("click", () => fileImp.click());
-        fileImp.addEventListener("change", (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            try {
-              const p = JSON.parse(String(r.result));
-              if (p && p.ecosystems && typeof p.ecosystems === "object") {
-                Object.assign(ecosystems, p.ecosystems);
-                saveLocal();
-                renderRoster();
-                showToast("Imported phenotypes data (.tvg/.json)!");
-              } else {
-                showToast("No ecosystems object found in that file.");
-              }
-            } catch { showToast("Invalid .tvg / .json file."); }
-          };
-          r.readAsText(f);
-          fileImp.value = "";
+          showToast("Cleared ecosystem roster.");
         });
 
         document.getElementById("btn-export-md").addEventListener("click", () => {
-          const w = getWorld();
-          const list = ecosystems[w.id] || [];
-          let md = `# Ecosystem Dossier: ${w.name} (${w.system})\n\n`;
-          md += `**5-'Spheres:** \`LIT ${w.spheres.LIT} · MAG ${w.spheres.MAG} · ATM ${w.spheres.ATM} · HYD ${w.spheres.HYD} · BIO ${w.spheres.BIO}\`\n\n`;
+          const w = getWorld(), list = ecosystems[w.id] || [];
+          let md = `# Ecosystem Dossier: ${w.name} (${w.system})\n\n**5-'Spheres:** \`LIT ${w.spheres.LIT} · MAG ${w.spheres.MAG} · ATM ${w.spheres.ATM} · HYD ${w.spheres.HYD} · BIO ${w.spheres.BIO}\`\n\n`;
           if (!list.length) md += `*No species logged yet.*\n`;
-          list.forEach((sp) => {
-            md += `## ${sp.name}\n- **Niche:** ${sp.nicheName} (${sp.pack})\n- **Body Plans:** ${sp.primaryName} + ${sp.secondaryName}\n- **Stats:** STR ${sp.stats.STR} / DEX ${sp.stats.DEX} / END ${sp.stats.END} / INST ${sp.stats.INST} · **Armor:** ${sp.armor}\n- **Attack:** ${sp.attack}\n- **Move:** ${sp.move}\n- **Hook:** ${sp.hook}\n\n`;
-          });
-          const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `${w.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_ecosystem.md`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast(`Exported Markdown ecosystem dossier for ${w.name}!`);
+          list.forEach((sp) => { md += `## ${sp.name}\n- **Niche:** ${sp.nicheName} (${sp.pack})\n- **Body Plans:** ${sp.primaryName} + ${sp.secondaryName}\n- **Stats:** STR ${sp.stats.STR} / DEX ${sp.stats.DEX} / END ${sp.stats.END} / INST ${sp.stats.INST} · **Armor:** ${sp.armor}\n- **Attack:** ${sp.attack}\n- **Hook:** ${sp.hook}\n\n`; });
+          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" })); a.download = `${w.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_ecosystem.md`; a.click();
+        });
+
+        window.addEventListener("asterism:store-change", (e) => {
+          const { bundle, reason } = e.detail || {};
+          if (reason === "load-file" || reason === "reset-canon") {
+            ecosystems = groupFlatEcosystems(bundle?.phenotypes?.custom || []);
+            renderRoster();
+          }
         });
       }
 
       async function boot() {
         loadLocal();
         document.getElementById("inp-sp-name").value = draft.name;
-        const localWorlds = scanLocalCampaignWorlds();
-        if (localWorlds.length) worlds = localWorlds.concat(worlds);
 
-        const clRes = await fetchTvgOrJson("./data/cluster-data");
+        const localWorlds = scanLocalCampaignWorlds();
         let badgeTxt = "EMBEDDED DATA";
-        let badgeCls = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
-        if (clRes && clRes.data) {
-          const liveWorlds = extractWorldsFromCluster(clRes.data);
-          if (liveWorlds.length) {
-            worlds = localWorlds.concat(liveWorlds);
-            selectedWorldId = worlds[0].id;
-            badgeTxt = `LIVE ${clRes.ext.toUpperCase()}`;
-            badgeCls = "font-mono text-[8.5px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300";
+        let badgeCls = "font-mono text-[9px] px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 text-amber-200";
+
+        if (!window.AsterismStore) {
+          await new Promise((res) => { const t = setInterval(() => { if (window.AsterismStore) { clearInterval(t); res(); } }, 50); setTimeout(() => { clearInterval(t); res(); }, 1000); });
+        }
+        if (window.AsterismStore) {
+          const bundle = await window.AsterismStore.init();
+          if (Array.isArray(bundle?.phenotypes?.custom) && bundle.phenotypes.custom.length) {
+            ecosystems = groupFlatEcosystems(bundle.phenotypes.custom);
+          }
+          if (Array.isArray(bundle?.systems) && bundle.systems.length) {
+            const liveWorlds = extractWorldsFromSystems(bundle.systems);
+            if (liveWorlds.length) { worlds = localWorlds.concat(liveWorlds); selectedWorldId = worlds[0].id; badgeTxt = "STORE SYNCED"; badgeCls = "font-mono text-[9px] px-1.5 py-0.5 rounded border border-emerald/50 bg-emerald/15 text-emerald-300"; }
           }
         }
-        const pill = document.getElementById("pheno-source-pill");
-        if (pill) { pill.textContent = badgeTxt; pill.className = badgeCls; }
-        const fbPill = document.getElementById("pheno-status-fallback");
-        if (fbPill) { fbPill.textContent = badgeTxt; fbPill.className = badgeCls; }
+
+        const pill = document.getElementById("pheno-source-pill"); if (pill) { pill.textContent = badgeTxt; pill.className = badgeCls; }
+        const fbPill = document.getElementById("pheno-status-fallback"); if (fbPill) { fbPill.textContent = badgeTxt; fbPill.className = badgeCls; }
 
         wireEvents();
         renderWorldHeader();
@@ -752,11 +661,8 @@
         renderRoster();
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", boot);
-      } else {
-        boot();
-      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+      else boot();
     })();
   </script>
 </body>
