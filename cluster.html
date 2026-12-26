@@ -1058,6 +1058,22 @@
     function clamp(v, lo = 0, hi = 12) { return Math.max(lo, Math.min(hi, v)); }
     function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
+    function getIndigenousFaunaHtml(sysId, zoneKey, bodyName) {
+      let list = [];
+      const wid = `${sysId}::${zoneKey}::${bodyName}`;
+      const bundle = window.AsterismStore?.getBundle?.();
+      if (Array.isArray(bundle?.phenotypes?.custom)) {
+        list = bundle.phenotypes.custom.filter(sp => sp.worldId === wid || (sp.systemId === sysId && sp.worldName === bodyName));
+      } else {
+        try {
+          const p = JSON.parse(localStorage.getItem('asterism_rhapsody_phenotypes_v1') || '{}');
+          list = p[wid] || [];
+        } catch {}
+      }
+      if (!list.length) return '';
+      return `<div class="mt-1.5 text-[10px] font-mono text-emerald-300"><span class="text-slate-400">Indigenous Fauna:</span> ${list.map(sp => `<span class="inline-block px-1.5 py-0.5 mr-1 rounded border border-emerald/40 bg-emerald/10">${escHtml(sp.name)}</span>`).join('')}</div>`;
+    }
+
     function spectralColor(spectral) {
       const s = (spectral || '').toUpperCase();
       if (s.includes('PSR')) return 0xc084fc;
@@ -1892,8 +1908,8 @@
           return `<div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2"><div class="font-mono text-[10px] font-bold ${cls.split(' ')[1]}">${lbl}</div>${arr.map(b => `
             <div><div class="font-semibold text-white">${b.name}${capBadge(b.name)} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
             ${tier >= 2 && b.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${b.notes}</p>` : ''}
-            ${tier >= 2 ? renderSpheres(b.spheres) + renderBiomes(zk, b) : ''}
-            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 && m.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${m.notes}</p>` : ''}${tier >= 2 ? renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
+            ${tier >= 2 ? getIndigenousFaunaHtml(eff.id, zk, b.name) + renderSpheres(b.spheres) + renderBiomes(zk, b) : ''}
+            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 && m.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${m.notes}</p>` : ''}${tier >= 2 ? getIndigenousFaunaHtml(eff.id, zk, m.name) + renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
             </div>`).join('')}</div>`;
         }).join('');
       } else {
@@ -2752,7 +2768,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.5',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.6',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
