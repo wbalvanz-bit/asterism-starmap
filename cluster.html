@@ -1150,6 +1150,59 @@
       return { sizeClass: getWorldSizeClass(lit), totalSlots, aquaticCount, landCount, list };
     }
 
+    function generateWorldDescription(spheres, zoneKey, biomeProfile, sysGroup) {
+      if (!spheres) return 'Survey telemetry pending.';
+      const lit = clamp(spheres.LIT ?? 4), mag = clamp(spheres.MAG ?? 0),
+            atm = clamp(spheres.ATM ?? 0), hyd = clamp(spheres.HYD ?? 0),
+            bio = clamp(spheres.BIO ?? 0);
+
+      const zoneFlavor = zoneKey === 'red' ? 'sun-baked inner-system'
+        : zoneKey === 'green' ? 'temperate habitable-zone'
+        : zoneKey === 'blue' ? 'frigid outer-system'
+        : 'deep-drift white-zone';
+
+      const sizeWord = lit <= 1 ? 'tiny dwarf world'
+        : lit <= 3 ? 'small rocky body'
+        : lit <= 7 ? 'terrestrial world'
+        : lit <= 10 ? 'dense heavy-G world'
+        : 'crushing super-terrestrial';
+
+      const atmWord = atm <= 0 ? 'in hard vacuum'
+        : atm <= 2 ? 'under a trace atmosphere'
+        : atm <= 4 ? 'under thin, unbreathable air'
+        : atm <= 6 ? 'with a marginal atmosphere'
+        : atm <= 8 ? 'with a breathable nitrogen-oxygen envelope'
+        : atm <= 10 ? 'under a dense, high-pressure shroud'
+        : 'beneath an exotic, corrosive sky';
+
+      const hydWord = hyd === 0 ? 'bone-dry'
+        : hyd <= 2 ? 'arid'
+        : hyd <= 5 ? 'partly oceanic'
+        : hyd <= 8 ? 'water-rich'
+        : 'pelagic';
+
+      const topBiomes = (biomeProfile && Array.isArray(biomeProfile.list) && biomeProfile.list.length)
+        ? groupBiomes(biomeProfile.list).sort((a, b) => b.count - a.count).slice(0, 2).map(g => g.name.toLowerCase())
+        : [];
+      const biomeClause = topBiomes.length ? ` Dominated by ${topBiomes.join(' and ')}.` : '';
+
+      const magNote = mag <= 2 ? ' Weak magnetosphere exposes the surface to stellar radiation.'
+        : mag >= 10 ? ' Extreme magnetic flux causes heavy sensor interference.'
+        : '';
+
+      const bioNote = bio <= 0 ? ''
+        : bio <= 2 ? ' Trace extremophiles detected.'
+        : bio <= 5 ? ' Hardy native flora and micro-fauna present.'
+        : bio <= 8 ? ' Thriving, dense native biosphere.'
+        : ' Aggressive, toxic biosphere—strict bio-quarantine advised.';
+
+      const ruinsNote = (sysGroup === 'FS' && biomeProfile?.list?.includes('Industrial Ruins / Slag Plains'))
+        ? ' Pre-0 NY ruins dot the slag plains.'
+        : '';
+
+      return `A ${hydWord}, ${zoneFlavor} ${sizeWord} ${atmWord}.${biomeClause}${magNote}${bioNote}${ruinsNote}`;
+    }
+
     function rerollPlanetCharacteristics(sys, zoneKey, bodyName) {
       const eff = getEffectiveSystem(sys);
       if (!eff || !eff.zones || !eff.zones[zoneKey]) return;
@@ -1170,6 +1223,7 @@
       const bio = clamp(roll2d6() + (hyd <= 1 ? -5 : atm >= 4 && atm <= 8 ? 0 : -3) - 3);
       target.spheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
       target.biomeProfile = rollBiomesForWorld(target.spheres, zoneKey, sys.group);
+      target.notes = generateWorldDescription(target.spheres, zoneKey, target.biomeProfile, sys.group);
 
       state.generated[sys.id] = clone;
       state.biomes[`${sys.id}::${zoneKey}::${bodyName}`] = target.biomeProfile;
@@ -1198,14 +1252,17 @@
       const bio = clamp(roll2d6() + (hyd <= 1 ? -5 : atm >= 4 && atm <= 8 ? 0 : -3) - 3);
       const isFS = sys.group === 'FS';
       const greenSpheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
+      const greenBiomes = rollBiomesForWorld(greenSpheres, 'green', sys.group);
+      const redSpheres = { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 };
+      const redBiomes = rollBiomesForWorld(redSpheres, 'red', sys.group);
       return {
         status: isFS ? 'UNCHARTED (Far Shroud)' : 'SURVEYED (Periphery)',
         arkStamp: isFS ? 'LOST COLONY SECTOR' : 'UNASSIGNED',
         triad: { relay: false, anchorage: false, traveler: false, sparkAccelerator: false },
         hook: isFS ? 'Silent pre-0 NY beacon echo detected in outer orbit.' : 'Unclaimed frontier system awaiting Cairn survey.',
         zones: {
-          red: roll2d6() >= 9 ? [{ name: `${sys.name} I`, type: 'Scorched Rock', landable: true, spheres: { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 }, notes: 'High-flux inner rock.' }] : [],
-          green: [{ name: `${sys.name} II`, type: 'Terrestrial', landable: true, spheres: greenSpheres, biomeProfile: rollBiomesForWorld(greenSpheres, 'green', sys.group), notes: bio >= 6 ? 'Active biosphere; quarantine advised.' : 'Frontier terrestrial world.' }],
+          red: roll2d6() >= 9 ? [{ name: `${sys.name} I`, type: 'Scorched Rock', landable: true, spheres: redSpheres, biomeProfile: redBiomes, notes: generateWorldDescription(redSpheres, 'red', redBiomes, sys.group) }] : [],
+          green: [{ name: `${sys.name} II`, type: 'Terrestrial', landable: true, spheres: greenSpheres, biomeProfile: greenBiomes, notes: generateWorldDescription(greenSpheres, 'green', greenBiomes, sys.group) }],
           blue: [{ name: `${sys.name} III`, type: 'Ice Giant (Ringed)', landable: false, notes: 'Fuel skimming & Vane Line anchor.' }],
           white: [{ name: `${sys.name} Fringe`, type: 'Comet Belt', landable: false, notes: 'Outer braking corridor.' }]
         }
@@ -1771,7 +1828,7 @@
             <div><div class="font-semibold text-white">${b.name}${capBadge(b.name)} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
             ${tier >= 2 && b.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${b.notes}</p>` : ''}
             ${tier >= 2 ? renderSpheres(b.spheres) + renderBiomes(zk, b) : ''}
-            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 ? renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
+            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 && m.notes ? `<p class="text-slate-400 text-[11px] mt-0.5">${m.notes}</p>` : ''}${tier >= 2 ? renderSpheres(m.spheres) + renderBiomes(zk, m) : ''}</div>`).join('')}
             </div>`).join('')}</div>`;
         }).join('');
       } else {
@@ -1802,7 +1859,16 @@
         const z = b.dataset.rbZ, bn = b.dataset.rbB;
         let target = null;
         for (const x of (eff.zones[z] || [])) { if (x.name === bn) target = x; else if (x.moons) target = x.moons.find(m => m.name === bn) || target; }
-        if (target && target.spheres) { state.biomes[`${eff.id}::${z}::${target.name}`] = rollBiomesForWorld(target.spheres, z, eff.group); saveUnifiedState(); openSystemWindow('SYSTEM', item); }
+        if (target && target.spheres) {
+          const newProfile = rollBiomesForWorld(target.spheres, z, eff.group);
+          state.biomes[`${eff.id}::${z}::${target.name}`] = newProfile;
+          if (!eff.canon && state.generated[item.id]) {
+            target.biomeProfile = newProfile;
+            target.notes = generateWorldDescription(target.spheres, z, newProfile, eff.group);
+          }
+          saveUnifiedState();
+          openSystemWindow('SYSTEM', item);
+        }
       }));
       const genBtn = document.getElementById('btn-gen-sys') || document.getElementById('btn-reroll-sys');
       if (genBtn) genBtn.addEventListener('click', () => { state.generated[item.id] = generateProceduralSystem(item); if (getExplorationState(item) === 'unexplored') state.states[item.id] = 'surveyed'; saveUnifiedState(); updateStarVisual(item); openSystemWindow('SYSTEM', item); });
@@ -2608,7 +2674,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.6.0',
+        tvgFormat: 'asterism-unified-cluster', version: '3.7.0',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
