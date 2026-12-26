@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -16,7 +16,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           },
           colors: {
@@ -32,6 +32,7 @@
   </script>
 
   <style>
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -39,12 +40,13 @@
       overflow: hidden;
       background: #070a10;
       color: #e2e8f0;
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     }
+    :root { --topbar-h: 56px; }
     #canvas-wrap {
       position: relative;
       width: 100%;
-      height: calc(100vh - 56px);
+      height: calc(100vh - var(--topbar-h));
       overflow: hidden;
     }
     #star-canvas {
@@ -64,7 +66,7 @@
       white-space: nowrap;
       padding: 2px 5px;
       border-radius: 4px;
-      background: rgba(7, 10, 16, 0.82);
+      background: rgba(7, 10, 16, 0.84);
       border: 1px solid rgba(148, 163, 184, 0.28);
       color: #e2e8f0;
       text-shadow: 0 1px 2px #000;
@@ -74,17 +76,40 @@
     .star-label.fs { border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
     .star-label.wp { border-color: rgba(56, 189, 248, 0.7); color: #bae6fd; font-weight: 700; }
     .star-label.djinn { border-color: rgba(248, 113, 113, 0.7); color: #fecaca; font-weight: 700; }
-    .star-label.is-neighbor { border-color: rgba(56, 189, 248, 0.85); color: #e0f2fe; background: rgba(14, 20, 32, 0.92); }
+    .star-label.is-neighbor { border-color: rgba(56, 189, 248, 0.85); color: #e0f2fe; background: rgba(14, 20, 32, 0.94); }
     .star-label.is-selected { border-color: rgba(245, 176, 65, 0.95); color: #ffffff; background: rgba(14, 20, 32, 0.96); font-weight: 700; z-index: 5; }
-    .pulse-dot { animation: pulseGlow 2.2s infinite; }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #070a10; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    #timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #38bdf8 50%, #f5b041 100%);
+      outline: none;
+    }
+    #timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f5b041;
+      border: 2px solid #070a10;
+      box-shadow: 0 0 10px rgba(245, 176, 65, 0.75);
+      cursor: pointer;
+    }
+    #timeline-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f5b041;
+      border: 2px solid #070a10;
+      box-shadow: 0 0 10px rgba(245, 176, 65, 0.75);
+      cursor: pointer;
+    }
   </style>
 
   <script type="importmap">
@@ -98,40 +123,19 @@
 </head>
 <body class="bg-void text-slate-200 select-none">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="h-14 border-b border-hair bg-panel/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-3 z-30 relative">
-    <div class="flex items-center gap-3 min-w-0">
-      <a href="index.html" class="flex items-center gap-2 shrink-0 group">
-        <span class="w-2.5 h-2.5 rounded-full bg-gold shadow-[0_0_10px_#f5b041]"></span>
-        <span class="font-mono text-xs sm:text-sm font-bold tracking-wider text-white group-hover:text-gold transition-colors">
-          ASTERISM RHAPSODY
-        </span>
-      </a>
-      <span class="hidden xl:inline text-slate-600 font-mono text-xs">//</span>
-      <span class="hidden xl:inline font-mono text-[11px] text-cyan truncate">DJINN CLUSTER 3D CARTOGRAPHY (113 SYSTEMS)</span>
-    </div>
-
-    <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px]" aria-label="Primary Navigation">
-      <a href="index.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Hub</a>
-      <a href="starmap.html" aria-current="page" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/15 text-sky-200 font-semibold">3D Star Map</a>
-      <a href="chargen.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Character Creator</a>
-      <a href="rules.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Field Manual</a>
-      <a href="ships.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Ships &amp; Transit</a>
-      <a href="lore.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Lore Archive</a>
-      <a href="session.html" class="px-2.5 py-1.5 rounded-md border border-transparent text-slate-400 hover:border-hair hover:bg-panel hover:text-white transition-colors">Session Tracker</a>
-    </nav>
-
-    <div class="flex items-center gap-1.5 font-mono text-[11px]">
-      <button id="btn-export" class="px-2.5 py-1.5 rounded-md border border-gold/50 bg-gold/10 hover:bg-gold/20 text-amber-200 transition-colors" title="Export Campaign (.tvg)">
-        Export .tvg
-      </button>
-      <button id="btn-import" class="px-2.5 py-1.5 rounded-md border border-cyan/50 bg-cyan/10 hover:bg-cyan/20 text-sky-200 transition-colors" title="Import Campaign (.json / .tvg)">
-        Import
-      </button>
-      <input type="file" id="file-import" accept=".json,.tvg" class="hidden" />
-      <a href="index.html" class="lg:hidden px-2 py-1.5 rounded-md border border-hair bg-void text-slate-300">Hub</a>
-    </div>
-  </header>
+  <!-- SHARED TOP NAVIGATION (nav.js + asterism-store.js) -->
+  <div id="asterism-nav" data-subtitle="DJINN CLUSTER 3D CARTOGRAPHY (113 SYSTEMS)"></div>
+  <script src="nav.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const topbar = document.getElementById('ar-topbar');
+      if (topbar) {
+        const syncH = () => document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight || 56}px`);
+        syncH();
+        if (window.ResizeObserver) new ResizeObserver(syncH).observe(topbar);
+      }
+    });
+  </script>
 
   <!-- MAIN 3D WORKSPACE -->
   <main id="canvas-wrap">
@@ -168,6 +172,10 @@
           <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
             <input id="toggle-links" type="checkbox" checked class="accent-sky-400" />
             <span>&le;5.0 ly Links</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+            <input id="toggle-diplomacy" type="checkbox" checked class="accent-amber-400" />
+            <span>Diplomacy</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
             <input id="toggle-waypoints" type="checkbox" checked class="accent-sky-400" />
@@ -217,10 +225,37 @@
     </aside>
 
     <!-- FOG-OF-WAR PLAYER BANNER (if loaded via #share=) -->
-    <div id="fow-banner" class="hidden absolute bottom-3 left-3 z-20 rounded-lg border border-amber-400/50 bg-amber-500/15 backdrop-blur-md px-3 py-2 font-mono text-xs text-amber-200 flex items-center gap-3">
+    <div id="fow-banner" class="hidden absolute bottom-28 left-3 z-20 rounded-lg border border-amber-400/50 bg-amber-500/15 backdrop-blur-md px-3 py-2 font-mono text-xs text-amber-200 flex items-center gap-3">
       <span id="fow-banner-text">PLAYER FOG-OF-WAR VIEW</span>
       <button id="btn-exit-fow" class="px-2 py-0.5 rounded bg-void/80 border border-amber-400/50 text-[10px] hover:bg-amber-400 hover:text-void">Return to GM</button>
     </div>
+
+    <!-- BOTTOM DOCKED READ-ONLY TIMELINE SCRUBBER -->
+    <section id="timeline-bar" class="absolute bottom-3 left-3 z-20 w-[680px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
+      <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-hair/70 font-mono text-[10px]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="tl-mode-badge" class="px-1.5 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold shrink-0">LIVE MAP</span>
+          <span id="tl-era-label" class="text-slate-400 truncate">Present-Day Cluster State</span>
+        </div>
+        <button id="tl-ticker-btn" class="hidden max-w-[52%] truncate text-right text-sky-200 hover:text-gold transition-colors" title="Click to focus system">—</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-tl-mode" class="px-2 py-1 rounded-md border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 font-mono text-[10px] font-bold shrink-0 transition-colors">Timeline</button>
+        <button id="btn-tl-play" class="w-7 h-7 rounded-md border border-hair bg-void/80 hover:border-gold text-gold font-mono text-xs flex items-center justify-center shrink-0 transition-colors" title="Play / Pause">&#9654;</button>
+        <button id="btn-tl-speed" class="px-1.5 py-1 rounded-md border border-hair bg-void/80 hover:border-cyan text-slate-300 font-mono text-[10px] shrink-0" title="Playback Speed">1x</button>
+        <div id="tl-ny-readout" class="w-20 text-center font-mono text-xs font-bold text-gold bg-void/90 border border-hair rounded-md py-1 shrink-0">LIVE</div>
+        <input id="timeline-slider" type="range" min="-27" max="220" step="1" value="158" class="flex-1 cursor-pointer" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1 mt-2 font-mono text-[9.5px]">
+        <button data-jump-ny="-27" class="tl-jump-btn px-1.5 py-0.5 rounded border border-hair bg-void/70 hover:border-cyan text-slate-300">-27 Arrival</button>
+        <button data-jump-ny="0" class="tl-jump-btn px-1.5 py-0.5 rounded border border-gold/50 bg-gold/10 hover:bg-gold/25 text-amber-200">0 NY Shams</button>
+        <button data-jump-ny="52" class="tl-jump-btn px-1.5 py-0.5 rounded border border-hair bg-void/70 hover:border-cyan text-slate-300">52 Mid-Reach</button>
+        <button data-jump-ny="158" class="tl-jump-btn px-1.5 py-0.5 rounded border border-hair bg-void/70 hover:border-cyan text-slate-300">158 Quzah</button>
+        <button id="btn-jump-live" class="px-1.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300">Live</button>
+      </div>
+    </section>
 
     <!-- RIGHT DRAWER: SYSTEM DOSSIER & 5-'SPHERE GAZETTEER -->
     <aside id="dossier-panel" class="hidden absolute top-3 right-3 bottom-3 z-20 w-96 max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
@@ -248,7 +283,7 @@
           </select>
           <button id="btn-copy-share" class="px-2 py-1 rounded border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200">Copy Link</button>
         </div>
-        <span id="save-toast" class="text-emerald-400 opacity-0 transition-opacity">Saved</span>
+        <span id="save-toast" class="text-emerald-400 opacity-0 transition-opacity">Synced</span>
       </div>
     </aside>
   </main>
@@ -258,10 +293,41 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
-    // 1. EMBEDDED 113-SYSTEM DATASET + DEEP-SPACE WAYPOINTS
+    // 1. EMBEDDED 113-SYSTEM DATASET + CANON TIMELINE + WAYPOINTS
     // =========================================================================
-    const STORAGE_KEY = 'asterism_rhapsody_campaign_v2';
     const JUMP_RANGE = 5.0;
+
+    const RELATIONS_SCALE = {
+      3:    { ru: 'Soyuz',     hex: 0x34d399 },
+      2:    { ru: 'Pakt',      hex: 0x38bdf8 },
+      1:    { ru: 'Dogovor',   hex: 0xf5b041 },
+      0:    { ru: 'Neytral',   hex: 0x64748b },
+      '-1': { ru: 'Sanktsiya', hex: 0xfb923c },
+      '-2': { ru: 'Kholod',    hex: 0xf43f5e },
+      '-3': { ru: 'Voyna',     hex: 0xef4444 }
+    };
+
+    const CANON_GP_TIMELINE = [
+      { id: 'GP-01', name: 'Shams', role: 'Spire 01', prev: null, arrivalNy: -27, surveyNy: -26, spirefallNy: -24, zakrepNy: 0 },
+      { id: 'GP-02', name: 'Hubal', role: 'Waystation', prev: 'GP-01', arrivalNy: -16, surveyNy: -15, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-03', name: 'Al-Lat', role: 'Spire 02', prev: 'GP-02', arrivalNy: -7, surveyNy: -6, spirefallNy: -4, zakrepNy: 17 },
+      { id: 'GP-04', name: 'Wadd', role: 'Waystation', prev: 'GP-03', arrivalNy: 4, surveyNy: 5, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-05', name: 'Athtar', role: 'Waystation', prev: 'GP-04', arrivalNy: 12, surveyNy: 13, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-06', name: 'Al-Uzza', role: 'Spire 03', prev: 'GP-05', arrivalNy: 20, surveyNy: 21, spirefallNy: 23, zakrepNy: 50 },
+      { id: 'GP-07', name: 'Manat', role: 'Spire 04', prev: 'GP-06', arrivalNy: 30, surveyNy: 31, spirefallNy: 33, zakrepNy: 52 },
+      { id: 'GP-08', name: "Isaf-Na'ila", role: 'Waystation', prev: 'GP-07', arrivalNy: 40, surveyNy: 41, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-09', name: 'Suwa', role: 'Waystation', prev: 'GP-08', arrivalNy: 48, surveyNy: 49, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-10', name: 'Dushara', role: 'Spire 05', prev: 'GP-09', arrivalNy: 56, surveyNy: 57, spirefallNy: 59, zakrepNy: 85 },
+      { id: 'GP-11', name: 'Almaqah', role: 'Waystation', prev: 'GP-10', arrivalNy: 66, surveyNy: 67, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-12', name: 'Yaghuth', role: 'Waystation', prev: 'GP-11', arrivalNy: 74, surveyNy: 75, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-13', name: 'Ruda', role: 'Spire 06', prev: 'GP-12', arrivalNy: 83, surveyNy: 84, spirefallNy: 86, zakrepNy: 115 },
+      { id: 'GP-14', name: "Ya'uq", role: 'Waystation', prev: 'GP-13', arrivalNy: 93, surveyNy: 94, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-15', name: 'Al-Qaum', role: 'Spire 07', prev: 'GP-14', arrivalNy: 101, surveyNy: 102, spirefallNy: 104, zakrepNy: 126 },
+      { id: 'GP-16', name: 'Nasr', role: 'Waystation', prev: 'GP-15', arrivalNy: 112, surveyNy: 113, spirefallNy: null, zakrepNy: null },
+      { id: 'GP-17', name: 'Manaf', role: 'Spire 08', prev: 'GP-16', arrivalNy: 121, surveyNy: 122, spirefallNy: 124, zakrepNy: 142 },
+      { id: 'GP-18', name: 'Quzah', role: 'Spire 09', prev: 'GP-17', arrivalNy: 132, surveyNy: 133, spirefallNy: 135, zakrepNy: 158 }
+    ];
+    const GP_TIMELINE_BY_ID = new Map(CANON_GP_TIMELINE.map(g => [g.id, g]));
 
     const SINGULARITY = {
       id: 'DJINN',
@@ -291,7 +357,7 @@
           status: 'SUBSTRATE ACOUSTIC WALL',
           bearing: '[-0.9773, +0.1511, -0.1480] (~8° +Y offset from Sol)',
           staging: 'FS-35 Anshar ([-24.8, +2.0, -4.3] ly) / FS-33 Geshtinanna',
-          notes: 'Newborn neutron star remnant of Alpha Orionis. Its relativistic magnetosphere acts as a deafening Substrate jammer drowning out Sol (1,600 ly) behind it—making Betelgeuse the practical -X astrometric beacon for all Djinn Cluster navigators. Caught crippled ARK-Alpha broadside at ~133 ly (~ -2,110 NY), triggering the germline triage that birthed the Nephilim.'
+          notes: 'Newborn neutron star remnant of Alpha Orionis. Its relativistic magnetosphere acts as a deafening Substrate jammer drowning out Sol (1,600 ly) behind it—making Betelgeuse the practical -X astrometric beacon for all Djinn Cluster navigators.'
         }
       },
       {
@@ -309,7 +375,7 @@
           status: 'EMISSION NEBULA & OB NURSERY',
           bearing: '[+0.9886, -0.0120, +0.1498] (Opposite Sol-Enki line)',
           staging: 'GP-10 Dushara (49.2 ly from Trapezium; M42 spans ~28.5° of sky)',
-          notes: 'Dominates an entire quadrant of the night sky from the Golden Path Rim (nearly 57 Full Moons wide from Dushara). Theta-1 Orionis C blazes at magnitude -2.0—brighter than Sirius—illuminating the 25-light-year Huygens cloud behind the Golden Path arc.'
+          notes: 'Dominates an entire quadrant of the night sky from the Golden Path Rim (nearly 57 Full Moons wide from Dushara). Theta-1 Orionis C blazes at magnitude -2.0—brighter than Sirius.'
         }
       }
     ];
@@ -423,7 +489,7 @@
       {id:"FS-21",name:"Nabu",coords:[-14.8,-5.4,-9.6],spectral:"G4 V",role:"Far Shroud (Bridged Enclave)",group:"FS",region:"Far Shroud: Beyond The Djinn",anchor:"The Djinn",canon:false},
       {id:"FS-22",name:"Apsu",coords:[-19.0,-6.6,-10.9],spectral:"M2 V",role:"Far Shroud (Deep Enclave)",group:"FS",region:"Far Shroud: Beyond The Djinn",anchor:"The Djinn",canon:false},
 
-      // --- NEW FAR SHROUD BRIDGE & BETELGEUSE CORRIDOR SYSTEMS (13 SYSTEMS: FS-23 – FS-35) ---
+      // --- FAR SHROUD BRIDGE & BETELGEUSE CORRIDOR SYSTEMS (13 SYSTEMS: FS-23 – FS-35) ---
       {id:"FS-23",name:"Shamash",coords:[-11.4,4.7,-2.3],spectral:"G5 V",role:"Far Shroud (Enlil–Ninurta Bridge)",group:"FS",region:"Far Shroud: Betelgeuse Corridor",anchor:"Enlil (FS-02)",canon:false},
       {id:"FS-24",name:"Sin",coords:[-9.9,6.5,-9.3],spectral:"K3 V",role:"Far Shroud (Inanna–Utu Crosslink)",group:"FS",region:"Far Shroud: Betelgeuse Corridor",anchor:"Inanna (FS-05)",canon:false},
       {id:"FS-25",name:"Namtar",coords:[-7.3,-2.5,-3.5],spectral:"M4 V",role:"Far Shroud (Anu–Ereshkigal Bridge)",group:"FS",region:"Far Shroud: Betelgeuse Corridor",anchor:"Anu (FS-01)",canon:false},
@@ -440,88 +506,119 @@
     ];
 
     // =========================================================================
-    // 2. STATE, CAMPAIGN PERSISTENCE & DATA LOADING
+    // 2. SHARED CAMPAIGN STATE (AsterismStore) + TIMELINE STATE
     // =========================================================================
     let systems = structuredClone(EMBEDDED_SYSTEMS);
-    let campaignData = loadCampaign();
+    let campaignData = { generated: {}, notes: {}, states: {}, biomes: {} };
+    let polities = {};
+    let relations = {};
+    let timelineEvents = [];
+
     let activeFilter = 'ALL';
     let selectedId = null;
     let selectedNeighborIds = new Set();
     let fowMode = null;
 
-    function loadCampaign() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (!parsed.generated) parsed.generated = {};
-          if (!parsed.notes) parsed.notes = {};
-          if (!parsed.states) parsed.states = {};
-          if (!parsed.biomes) parsed.biomes = {};
-          return parsed;
-        }
-      } catch (e) {}
-      return { version: 2, generated: {}, notes: {}, states: {}, biomes: {} };
+    let timelineMode = false;
+    let currentNY = 158;
+    let maxTimelineNY = 220;
+    let isPlaying = false;
+    let playSpeedIdx = 0;
+    const PLAY_SPEEDS = [1, 3, 10];
+    let lastPlayTick = 0;
+
+    async function syncFromStore() {
+      if (!window.AsterismStore) return;
+      const bundle = await window.AsterismStore.init();
+      campaignData = bundle.canonOverrides || { generated: {}, notes: {}, states: {}, biomes: {} };
+      polities = bundle.colonies?.polities || {};
+      relations = bundle.colonies?.relations || {};
+      timelineEvents = Array.isArray(bundle.timeline?.events) ? bundle.timeline.events : [];
+      const maxEvt = getAllEvents().reduce((m, e) => Math.max(m, e.ny), 158);
+      maxTimelineNY = Math.max(220, Math.ceil((maxEvt + 20) / 10) * 10);
+      syncTimelineBounds();
+    }
+
+    async function persistOverrides() {
+      if (window.AsterismStore) {
+        await window.AsterismStore.setSection('canonOverrides', campaignData, 'starmap-edit');
+      }
+      const toast = document.getElementById('save-toast');
+      if (toast) {
+        toast.style.opacity = '1';
+        setTimeout(() => (toast.style.opacity = '0'), 1400);
+      }
     }
 
     function getExplorationState(sys) {
       const override = campaignData.states && campaignData.states[sys.id];
-      if (override === 'populated' || override === 'surveyed' || override === 'unexplored') {
-        return override;
-      }
+      if (override === 'populated' || override === 'surveyed' || override === 'unexplored') return override;
+      if (polities[sys.id]) return (polities[sys.id].pop ?? 0) >= 4 ? 'populated' : 'surveyed';
       if (sys.canon) return 'populated';
       if (campaignData.generated && campaignData.generated[sys.id]) return 'surveyed';
       return 'unexplored';
     }
 
-    function setExplorationState(sys, state) {
+    function setExplorationState(sys, st) {
       if (!campaignData.states) campaignData.states = {};
-      campaignData.states[sys.id] = state;
-      saveCampaign();
+      campaignData.states[sys.id] = st;
+      persistOverrides();
       updateStarVisual(sys);
     }
 
-    function saveCampaign() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(campaignData));
-        const toast = document.getElementById('save-toast');
-        if (toast) {
-          toast.style.opacity = '1';
-          setTimeout(() => (toast.style.opacity = '0'), 1400);
-        }
-      } catch (e) {}
-    }
-
-    async function tryLoadExternalCluster() {
-      for (const path of ['./data/cluster-data.tvg', './data/cluster-data.json']) {
-        try {
-          const res = await fetch(path);
-          if (!res.ok) continue;
-          const json = await res.json();
-          if (Array.isArray(json.systems) && json.systems.length > 0) {
-            const byId = new Map(json.systems.map(s => [s.id, s]));
-            for (const emb of EMBEDDED_SYSTEMS) {
-              if (!byId.has(emb.id)) byId.set(emb.id, emb);
-            }
-            systems = Array.from(byId.values());
-            break;
-          }
-        } catch (e) {}
+    function buildCanonEvents() {
+      const evts = [
+        { id: 'lore-kuiper-catastrophe', ny: -3027, systemId: null, category: 'lore', title: 'The Kuiper Belt Catastrophe' },
+        { id: 'lore-betelgeuse-flash', ny: -2137, systemId: 'WP-BETELGEUSE', category: 'lore', title: 'The Betelgeuse Flash & Forge of the Nephilim' }
+      ];
+      for (const g of CANON_GP_TIMELINE) {
+        evts.push({ id: `gp-arr-${g.id}`, ny: g.arrivalNy, systemId: g.id, category: 'arrival', title: `ARK-Alpha Arrives at ${g.name}` });
+        if (g.spirefallNy !== null) evts.push({ id: `gp-sf-${g.id}`, ny: g.spirefallNy, systemId: g.id, category: 'arrival', title: `${g.role} Spirefall on ${g.name}` });
+        if (g.zakrepNy !== null) evts.push({ id: `gp-zk-${g.id}`, ny: g.zakrepNy, systemId: g.id, category: 'zakrep', title: `${g.name} First Harvest (Zakrep)` });
       }
+      return evts;
+    }
+
+    function getAllEvents() {
+      const byId = new Map();
+      for (const e of buildCanonEvents()) byId.set(e.id, e);
+      for (const e of timelineEvents) {
+        if (e && e.source !== 'pre-arrival-pack' && e.category !== 'pre_arrival') {
+          byId.set(e.id || `evt-${e.ny}-${e.title}`, e);
+        }
+      }
+      return Array.from(byId.values()).sort((a, b) => a.ny - b.ny);
+    }
+
+    function getTimelineSystemInfo(sys, ny) {
+      const gp = GP_TIMELINE_BY_ID.get(sys.id);
+      if (gp) {
+        if (ny < gp.arrivalNy) return { state: 'unexplored', label: `Unexplored (ARK-Alpha arrives ${gp.arrivalNy} NY)`, showHalo: false };
+        if (gp.zakrepNy !== null) {
+          if (ny < gp.zakrepNy) return { state: 'surveyed', label: `Spirefall / Pre-Zakrep (${gp.arrivalNy}–${gp.zakrepNy} NY)`, showHalo: false };
+          return { state: 'populated', label: `${gp.role} — Vested (Zakrep ${gp.zakrepNy} NY)`, showHalo: true };
+        }
+        return ny < gp.surveyNy ? { state: 'surveyed', label: `Waystation Survey (${gp.arrivalNy} NY)`, showHalo: false } : { state: 'populated', label: `Open Waystation (Since ${gp.surveyNy} NY)`, showHalo: false };
+      }
+      const pol = polities[sys.id];
+      if (pol) {
+        const fNy = pol.foundingNy ?? 160;
+        if (ny < fNy) return { state: 'unexplored', label: `Unexplored (${pol.name} founded ${fNy} NY)`, showHalo: false };
+        if (pol.zakrepNy !== null && pol.zakrepNy !== undefined && ny >= pol.zakrepNy) {
+          return { state: 'populated', label: `${pol.name} — Vested (Zakrep ${pol.zakrepNy} NY)`, showHalo: true };
+        }
+        return { state: 'surveyed', label: `${pol.name} — Posyolok (Founded ${fNy} NY)`, showHalo: false };
+      }
+      return { state: 'unexplored', label: `Unexplored as of ${ny} NY`, showHalo: false };
     }
 
     // =========================================================================
-    // 3. MATH, SPECTRAL COLORS & 5-'SPHERE GENERATOR
+    // 3. MATH, SPECTRAL COLORS, BIOME & DESCRIPTION ENGINE
     // =========================================================================
-    function dist3D(a, b) {
-      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    }
-
-    function transitTimes(ly) {
-      const tabletopNY = Math.ceil(ly / 0.5) + 1;
-      const shipYrs = ((ly / 0.5) * 0.866).toFixed(1);
-      return { tabletopNY, shipYrs };
-    }
+    function dist3D(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+    function transitTimes(ly) { return { tabletopNY: Math.ceil(ly / 0.5) + 1, shipYrs: ((ly / 0.5) * 0.866).toFixed(1) }; }
+    function clamp(v, lo = 0, hi = 12) { return Math.max(lo, Math.min(hi, v)); }
+    function roll2d6() { return Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2; }
 
     function spectralColor(spectral) {
       const s = (spectral || '').toUpperCase();
@@ -535,254 +632,108 @@
       return 0xf87171;
     }
 
-    function clamp(v, lo = 0, hi = 12) {
-      return Math.max(lo, Math.min(hi, v));
-    }
-
-    function roll2d6() {
-      return Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-    }
-
-    // =========================================================================
-    // 3B. 5-'SPHERE BIOME GENERATION ENGINE (LIT -> Size/Count, HYD -> Aquatic)
-    // =========================================================================
     const BIOME_CATALOG = {
-      // Aquatic (Green BIO 4+)
       'Vast Oceans': { cat: 'aquatic', desc: 'Expansive liquid seas with global currents; enables wilderness Deuterium skimming.' },
       'Deep Seas': { cat: 'aquatic', desc: 'Abyssal ocean basins with extreme pressures and deep thermal trenches.' },
-      'Archipelagos': { cat: 'aquatic', desc: 'Volcanic island chains and pelagic atolls suited for maritime rigs and coastal habs.' },
+      'Archipelagos': { cat: 'aquatic', desc: 'Volcanic island chains and pelagic atolls suited for maritime rigs.' },
       'Swamplands': { cat: 'aquatic', desc: 'Waterlogged lowlands choked with dense native flora and stagnant channels.' },
       'Murky Bogs': { cat: 'aquatic', desc: 'Peat-heavy marshes with poor footing, heavy mist, and biological hazards.' },
-      // Aquatic (Green BIO 0-3)
       'Sterile Seas': { cat: 'aquatic', desc: 'Lifeless open water or mineral seas swept by unimpeded storms.' },
       'Brine Flats': { cat: 'aquatic', desc: 'Shallow, hyper-saline inland seas and crusty evaporative basins.' },
       'Salt Basins': { cat: 'aquatic', desc: 'Crystallized salt flats alternating with seasonal hypersaline runoff.' },
       'Subsurface Aquifers': { cat: 'aquatic', desc: 'Deep karst reservoirs and canyon aquifers tapped by bore-mining rigs.' },
-      // Aquatic (Blue / White)
-      'Icy Wastes': { cat: 'cryo', desc: 'Frozen planetary crust and nitrogen-water snowfields with extreme thermal loss.' },
-      'Glacial Plains': { cat: 'cryo', desc: 'Active, shifting ice sheets fractured by tidal crevasses and cryo-ridges.' },
+      'Icy Wastes': { cat: 'cryo', desc: 'Frozen planetary crust and nitrogen-water snowfields.' },
+      'Glacial Plains': { cat: 'cryo', desc: 'Active, shifting ice sheets fractured by tidal crevasses.' },
       'Sub-Glacial Oceans': { cat: 'cryo', desc: 'Tidally heated liquid oceans sealed beneath kilometers of surface ice.' },
-      'Cryo-Slurry Seas': { cat: 'cryo', desc: 'Dense liquid ammonia, methane, or heavy brine slush corrosive to standard hulls.' },
-      // Aquatic (Red)
-      'Acid/Brine Basins': { cat: 'hazard', desc: 'Superheated chemical pools and corrosive mineral pans requiring sealed armor.' },
+      'Cryo-Slurry Seas': { cat: 'cryo', desc: 'Dense liquid ammonia, methane, or heavy brine slush corrosive to hulls.' },
+      'Acid/Brine Basins': { cat: 'hazard', desc: 'Superheated chemical pools and corrosive mineral pans.' },
       'Thermal Geyser Fields': { cat: 'hazard', desc: 'Pressurized geothermal vents blasting scalding vapor across baked basins.' },
-      // Land (Abiotic BIO 0-1)
       'Barren': { cat: 'land', desc: 'Lifeless expanse of cratered rock, regolith dust, or vacuum-baked stone.' },
-      'Rocky Plains': { cat: 'land', desc: 'Wind-scoured stony flats with wide temperature swings and sparse cover.' },
-      'Arid Deserts': { cat: 'land', desc: 'Vast dry dunes and dust-storm corridors requiring closed-loop water rations.' },
-      'Mountain Ranges': { cat: 'land', desc: 'Towering tectonic ridges and high-altitude crags rich in exposed ore veins.' },
-      'Tectonic Rift Zones': { cat: 'land', desc: 'Unstable fault valleys with frequent quakes and deep crustal fissures.' },
-      'Crystalline Formations': { cat: 'land', desc: 'Sharp mineral growths and silicate spires interfering with surface LIDAR.' },
-      'Subterranean Networks': { cat: 'land', desc: 'Extensive lava tubes and cave systems offering natural radiation shelter.' },
-      'Deep Caverns': { cat: 'land', desc: 'Pitch-black underground vaults insulated from surface storms and flares.' },
-      'Volcanic Peaks': { cat: 'hazard', desc: 'Active calderas and ash-choked slopes rich in geothermal power and heavy metals.' },
-      'Lava Plains': { cat: 'hazard', desc: 'Molten basalt floods and unstable crusts driven by extreme stellar tides.' },
-      'Magma Flares': { cat: 'hazard', desc: 'Hyper-tectonic vents and eruptive fissures demanding heavy thermal shielding.' },
-      // Land (Microbial / Scrub BIO 2-4)
-      'Fungal Forests': { cat: 'bio', desc: 'Dense stands of towering non-vascular spore stalks and subterranean mycelia.' },
-      'Geo-Spire Fields': { cat: 'bio', desc: 'Mineral chimneys encrusted with chemosynthetic mats and hardy extremophiles.' },
-      'Spore-Scrub Plains': { cat: 'bio', desc: 'Hardy lichen barrens and low fungal scrub; Decon 8+ advised on airlock cycle.' },
-      // Land (Diversified BIO 5-7)
-      'Temperate Forests': { cat: 'bio', desc: 'Balanced alien woodlands and canopy valleys supporting multi-tiered fauna.' },
-      'Lush Jungles': { cat: 'bio', desc: 'Hot, humid, overgrown canopies with dense biodiversity and active storms.' },
-      'Steppe Plains': { cat: 'bio', desc: 'Broad windswept grasslands and shrub plateaus ideal for frontier domes.' },
-      // Land (Prolific / Hazard BIO 8-12)
-      'Bio-Luminescent Jungles': { cat: 'hazard', desc: 'Glowing, hyper-dense native ecosystems with aggressive spores and megafauna.' },
-      'Witherwild Corrupted Zones': { cat: 'hazard', desc: 'Unchecked, warped bio-overgrowth; hostile flora and strict Axis A quarantine.' },
-      // Far Shroud Regional Overlay
-      'Industrial Ruins / Slag Plains': { cat: 'ruins', desc: 'Decayed Beta/Gamma Lost Colony foundries, toxic runoff, and buried salvage.' }
+      'Rocky Plains': { cat: 'land', desc: 'Wind-scoured stony flats with wide temperature swings.' },
+      'Arid Deserts': { cat: 'land', desc: 'Vast dry dunes and dust-storm corridors requiring closed-loop water.' },
+      'Mountain Ranges': { cat: 'land', desc: 'Towering tectonic ridges and crags rich in exposed ore veins.' },
+      'Tectonic Rift Zones': { cat: 'land', desc: 'Unstable fault valleys with frequent quakes and crustal fissures.' },
+      'Crystalline Formations': { cat: 'land', desc: 'Sharp mineral growths interfering with surface LIDAR.' },
+      'Subterranean Networks': { cat: 'land', desc: 'Extensive lava tubes and cave systems offering radiation shelter.' },
+      'Deep Caverns': { cat: 'land', desc: 'Pitch-black underground vaults insulated from surface storms.' },
+      'Volcanic Peaks': { cat: 'hazard', desc: 'Active calderas and ash-choked slopes rich in geothermal power.' },
+      'Lava Plains': { cat: 'hazard', desc: 'Molten basalt floods driven by extreme stellar tides.' },
+      'Magma Flares': { cat: 'hazard', desc: 'Hyper-tectonic vents demanding heavy thermal shielding.' },
+      'Fungal Forests': { cat: 'bio', desc: 'Dense stands of non-vascular spore stalks and mycelia.' },
+      'Geo-Spire Fields': { cat: 'bio', desc: 'Mineral chimneys encrusted with chemosynthetic extremophiles.' },
+      'Spore-Scrub Plains': { cat: 'bio', desc: 'Hardy lichen barrens; Decon 8+ advised on airlock cycle.' },
+      'Temperate Forests': { cat: 'bio', desc: 'Balanced alien woodlands supporting multi-tiered fauna.' },
+      'Lush Jungles': { cat: 'bio', desc: 'Hot, humid, overgrown canopies with dense biodiversity.' },
+      'Steppe Plains': { cat: 'bio', desc: 'Broad windswept grasslands ideal for frontier domes.' },
+      'Bio-Luminescent Jungles': { cat: 'hazard', desc: 'Glowing, hyper-dense ecosystems with aggressive spores.' },
+      'Witherwild Corrupted Zones': { cat: 'hazard', desc: 'Warped bio-overgrowth; hostile flora and Axis A quarantine.' },
+      'Industrial Ruins / Slag Plains': { cat: 'ruins', desc: 'Decayed Beta/Gamma Lost Colony foundries and buried salvage.' }
     };
 
-    function getWorldSizeClass(lit) {
-      if (lit <= 1) return 'Tiny';
-      if (lit <= 3) return 'Small';
-      if (lit <= 7) return 'Medium';
-      if (lit <= 10) return 'Large';
-      return 'Super';
-    }
-
-    function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
-
-    function makeSeededRng(seedStr) {
-      let a = hashString(seedStr) || 1;
-      return function () {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function getEcologicalMedium(spheres, zoneKey) {
-      if (!spheres) return 'Surface';
-      const { ATM, HYD, MAG } = spheres;
-      if (HYD >= 8) return (zoneKey === 'blue' || zoneKey === 'white') ? 'Sub-Glacial / Cryo' : 'Pelagic / Aquatic';
-      if (ATM <= 1 || MAG <= 2) return 'Subsurface / Cavern';
-      if (ATM >= 9) return 'Dense Atmospheric';
-      return 'Surface / Territorial';
-    }
-
-    function getHazardFlags(spheres) {
-      if (!spheres) return [];
-      const flags = [];
-      if (spheres.LIT >= 11) flags.push({ label: 'EXTREME-G', tone: 'red' });
-      else if (spheres.LIT >= 9) flags.push({ label: 'HIGH-G', tone: 'amber' });
-      else if (spheres.LIT <= 2) flags.push({ label: 'MICRO-G', tone: 'amber' });
-
-      if (spheres.MAG <= 2) flags.push({ label: 'RAD HAZARD', tone: 'red' });
-      else if (spheres.MAG >= 10) flags.push({ label: 'MAG BELTS', tone: 'amber' });
-
-      if (spheres.ATM <= 1) flags.push({ label: 'VACUUM SUIT', tone: 'red' });
-      else if (spheres.ATM <= 3) flags.push({ label: 'SEALED SUIT', tone: 'red' });
-      else if (spheres.ATM <= 5) flags.push({ label: 'FILTER MASK', tone: 'amber' });
-      else if (spheres.ATM >= 11) flags.push({ label: 'CORROSIVE ATM', tone: 'red' });
-      else if (spheres.ATM >= 9) flags.push({ label: 'DENSE ATM', tone: 'amber' });
-
-      if (spheres.HYD <= 1) flags.push({ label: 'BONE-DRY', tone: 'amber' });
-      if (spheres.BIO >= 11) flags.push({ label: 'APEX BIOME', tone: 'red' });
-      else if (spheres.BIO >= 8) flags.push({ label: 'QUARANTINE', tone: 'amber' });
-      else if (spheres.BIO >= 2 && spheres.BIO <= 4) flags.push({ label: 'DECON 8+', tone: 'amber' });
-      return flags;
-    }
+    function getWorldSizeClass(lit) { return lit <= 1 ? 'Tiny' : lit <= 3 ? 'Small' : lit <= 7 ? 'Medium' : lit <= 10 ? 'Large' : 'Super'; }
+    function hashString(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function makeSeededRng(seedStr) { let a = hashString(seedStr) || 1; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
     function getSphereBadgeClass(key, val) {
-      if (key === 'LIT') {
-        if (val <= 2 || val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
-        if (val <= 5 || val >= 9) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
-        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
-      }
-      if (key === 'MAG') {
-        if (val <= 2) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
-        if (val <= 5 || val >= 10) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
-        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
-      }
-      if (key === 'ATM') {
-        if (val <= 3 || val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
-        if (val <= 5 || val >= 9) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
-        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
-      }
-      if (key === 'HYD') {
-        if (val <= 1) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
-        if (val <= 3 || val >= 10) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
-        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
-      }
-      if (key === 'BIO') {
-        if (val >= 11) return 'border-rose-500/50 text-rose-300 bg-rose-500/10';
-        if (val >= 8 || (val >= 2 && val <= 4)) return 'border-amber-400/50 text-amber-200 bg-amber-500/10';
-        if (val <= 1) return 'border-slate-600 text-slate-300 bg-void';
-        return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
-      }
+      if (key === 'LIT') return (val <= 2 || val >= 11) ? 'border-rose-500/50 text-rose-300 bg-rose-500/10' : (val <= 5 || val >= 9) ? 'border-amber-400/50 text-amber-200 bg-amber-500/10' : 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      if (key === 'MAG') return (val <= 2) ? 'border-rose-500/50 text-rose-300 bg-rose-500/10' : (val <= 5 || val >= 10) ? 'border-amber-400/50 text-amber-200 bg-amber-500/10' : 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      if (key === 'ATM') return (val <= 3 || val >= 11) ? 'border-rose-500/50 text-rose-300 bg-rose-500/10' : (val <= 5 || val >= 9) ? 'border-amber-400/50 text-amber-200 bg-amber-500/10' : 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      if (key === 'HYD') return (val <= 1) ? 'border-rose-500/50 text-rose-300 bg-rose-500/10' : (val <= 3 || val >= 10) ? 'border-amber-400/50 text-amber-200 bg-amber-500/10' : 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+      if (key === 'BIO') return (val >= 11) ? 'border-rose-500/50 text-rose-300 bg-rose-500/10' : (val >= 8 || (val >= 2 && val <= 4)) ? 'border-amber-400/50 text-amber-200 bg-amber-500/10' : (val <= 1) ? 'border-slate-600 text-slate-300 bg-void' : 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
       return 'border-hair text-white bg-void';
     }
 
     function rollBiomesForWorld(spheres, zoneKey, sysGroup, rngFn) {
       const rng = rngFn || Math.random;
-      const lit = Math.max(0, Math.min(12, spheres.LIT ?? 4));
-      const hyd = Math.max(0, Math.min(12, spheres.HYD ?? 0));
-      const bio = Math.max(0, Math.min(12, spheres.BIO ?? 0));
-
+      const lit = clamp(spheres.LIT ?? 4), hyd = clamp(spheres.HYD ?? 0), bio = clamp(spheres.BIO ?? 0);
       const totalSlots = Math.max(1, lit);
-      const sizeClass = getWorldSizeClass(lit);
-
-      // Hydrosphere determines how many of the LIT biome slots are aquatic
-      let aquaticCount = 0;
-      if (hyd === 0) aquaticCount = 0;
-      else if (hyd >= 10) aquaticCount = totalSlots;
-      else aquaticCount = Math.min(totalSlots, Math.round((totalSlots * hyd) / 11));
+      const aquaticCount = hyd === 0 ? 0 : hyd >= 10 ? totalSlots : Math.min(totalSlots, Math.round((totalSlots * hyd) / 11));
       const landCount = Math.max(0, totalSlots - aquaticCount);
-
-      // Build Aquatic Pool
-      let aquaticPool = [];
-      if (zoneKey === 'red') {
-        aquaticPool = ['Acid/Brine Basins', 'Thermal Geyser Fields'];
-      } else if (zoneKey === 'blue' || zoneKey === 'white') {
-        aquaticPool = ['Icy Wastes', 'Glacial Plains', 'Sub-Glacial Oceans', 'Cryo-Slurry Seas'];
-      } else if (bio >= 4) {
-        aquaticPool = ['Vast Oceans', 'Deep Seas', 'Archipelagos', 'Swamplands', 'Murky Bogs'];
-      } else {
-        aquaticPool = ['Sterile Seas', 'Brine Flats', 'Salt Basins', 'Subsurface Aquifers'];
-      }
-
-      // Build Land Pool
-      let landPool = [
-        'Barren', 'Rocky Plains', 'Arid Deserts', 'Mountain Ranges',
-        'Tectonic Rift Zones', 'Crystalline Formations', 'Subterranean Networks',
-        'Deep Caverns', 'Volcanic Peaks'
-      ];
-      if (zoneKey === 'red') {
-        landPool.push('Lava Plains', 'Magma Flares', 'Lava Plains');
-      } else if (zoneKey === 'blue' || zoneKey === 'white') {
-        landPool = ['Icy Wastes', 'Glacial Plains', 'Barren', 'Rocky Plains', 'Mountain Ranges', 'Subterranean Networks', 'Crystalline Formations'];
-      }
-
-      if (bio >= 2) {
-        landPool.push('Fungal Forests', 'Geo-Spire Fields', 'Spore-Scrub Plains');
-      }
-      if (bio >= 5) {
-        landPool.push('Temperate Forests', 'Lush Jungles', 'Steppe Plains', 'Temperate Forests');
-      }
-      if (bio >= 8) {
-        landPool.push('Bio-Luminescent Jungles', 'Witherwild Corrupted Zones', 'Bio-Luminescent Jungles');
-      }
-
-      const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+      let aquaticPool = zoneKey === 'red' ? ['Acid/Brine Basins', 'Thermal Geyser Fields']
+        : (zoneKey === 'blue' || zoneKey === 'white') ? ['Icy Wastes', 'Glacial Plains', 'Sub-Glacial Oceans', 'Cryo-Slurry Seas']
+        : bio >= 4 ? ['Vast Oceans', 'Deep Seas', 'Archipelagos', 'Swamplands', 'Murky Bogs']
+        : ['Sterile Seas', 'Brine Flats', 'Salt Basins', 'Subsurface Aquifers'];
+      let landPool = (zoneKey === 'blue' || zoneKey === 'white')
+        ? ['Icy Wastes', 'Glacial Plains', 'Barren', 'Rocky Plains', 'Mountain Ranges', 'Subterranean Networks', 'Crystalline Formations']
+        : ['Barren', 'Rocky Plains', 'Arid Deserts', 'Mountain Ranges', 'Tectonic Rift Zones', 'Crystalline Formations', 'Subterranean Networks', 'Deep Caverns', 'Volcanic Peaks'];
+      if (zoneKey === 'red') landPool.push('Lava Plains', 'Magma Flares', 'Lava Plains');
+      if (bio >= 2) landPool.push('Fungal Forests', 'Geo-Spire Fields', 'Spore-Scrub Plains');
+      if (bio >= 5) landPool.push('Temperate Forests', 'Lush Jungles', 'Steppe Plains');
+      if (bio >= 8) landPool.push('Bio-Luminescent Jungles', 'Witherwild Corrupted Zones');
+      const pick = arr => arr[Math.floor(rng() * arr.length)];
       const list = [];
-
-      for (let i = 0; i < aquaticCount; i++) {
-        list.push(pick(aquaticPool));
-      }
-      for (let i = 0; i < landCount; i++) {
-        if (sysGroup === 'FS' && i === landCount - 1 && rng() < 0.22) {
-          list.push('Industrial Ruins / Slag Plains');
-        } else {
-          list.push(pick(landPool));
-        }
-      }
-
-      return {
-        sizeClass,
-        totalSlots,
-        aquaticCount,
-        landCount,
-        medium: getEcologicalMedium(spheres, zoneKey),
-        list
-      };
+      for (let i = 0; i < aquaticCount; i++) list.push(pick(aquaticPool));
+      for (let i = 0; i < landCount; i++) list.push((sysGroup === 'FS' && i === landCount - 1 && rng() < 0.22) ? 'Industrial Ruins / Slag Plains' : pick(landPool));
+      return { sizeClass: getWorldSizeClass(lit), totalSlots, aquaticCount, landCount, list };
     }
 
-    function getWorldBiomeKey(sysId, zoneKey, bodyName) {
-      return `${sysId}::${zoneKey}::${bodyName}`;
+    function generateWorldDescription(spheres, zoneKey, biomeProfile, sysGroup) {
+      if (!spheres) return 'Survey telemetry pending.';
+      const lit = clamp(spheres.LIT ?? 4), mag = clamp(spheres.MAG ?? 0), atm = clamp(spheres.ATM ?? 0), hyd = clamp(spheres.HYD ?? 0), bio = clamp(spheres.BIO ?? 0);
+      const zoneFlavor = zoneKey === 'red' ? 'sun-baked inner-system' : zoneKey === 'green' ? 'temperate habitable-zone' : zoneKey === 'blue' ? 'frigid outer-system' : 'deep-drift white-zone';
+      const sizeWord = lit <= 1 ? 'tiny dwarf world' : lit <= 3 ? 'small rocky body' : lit <= 7 ? 'terrestrial world' : lit <= 10 ? 'dense heavy-G world' : 'crushing super-terrestrial';
+      const atmWord = atm <= 0 ? 'in hard vacuum' : atm <= 2 ? 'under a trace atmosphere' : atm <= 4 ? 'under thin, unbreathable air' : atm <= 6 ? 'with a marginal atmosphere' : atm <= 8 ? 'with a breathable nitrogen-oxygen envelope' : atm <= 10 ? 'under a dense, high-pressure shroud' : 'beneath an exotic, corrosive sky';
+      const hydWord = hyd === 0 ? 'bone-dry' : hyd <= 2 ? 'arid' : hyd <= 5 ? 'partly oceanic' : hyd <= 8 ? 'water-rich' : 'pelagic';
+      const topBiomes = (biomeProfile?.list?.length) ? groupBiomes(biomeProfile.list).sort((a, b) => b.count - a.count).slice(0, 2).map(g => g.name.toLowerCase()) : [];
+      const biomeClause = topBiomes.length ? ` Dominated by ${topBiomes.join(' and ')}.` : '';
+      const magNote = mag <= 2 ? ' Weak magnetosphere exposes the surface to stellar radiation.' : mag >= 10 ? ' Extreme magnetic flux causes heavy sensor interference.' : '';
+      const bioNote = bio <= 0 ? '' : bio <= 2 ? ' Trace extremophiles detected.' : bio <= 5 ? ' Hardy native flora and micro-fauna present.' : bio <= 8 ? ' Thriving, dense native biosphere.' : ' Aggressive, toxic biosphere—strict bio-quarantine advised.';
+      const ruinsNote = (sysGroup === 'FS' && biomeProfile?.list?.includes('Industrial Ruins / Slag Plains')) ? ' Pre-0 NY ruins dot the slag plains.' : '';
+      return `A ${hydWord}, ${zoneFlavor} ${sizeWord} ${atmWord}.${biomeClause}${magNote}${bioNote}${ruinsNote}`;
     }
 
     function getWorldBiomes(sys, zoneKey, body) {
       if (!body || !body.spheres) return null;
-      const key = getWorldBiomeKey(sys.id, zoneKey, body.name);
-      if (campaignData.biomes && campaignData.biomes[key]) {
-        return campaignData.biomes[key];
-      }
-      if (body.biomeProfile && Array.isArray(body.biomeProfile.list)) {
-        return body.biomeProfile;
-      }
-      // Deterministic default derived from system + world name so canon worlds stay stable
-      const rng = makeSeededRng(`${sys.id}:${body.name}:${body.spheres.LIT}-${body.spheres.HYD}-${body.spheres.BIO}`);
-      return rollBiomesForWorld(body.spheres, zoneKey, sys.group, rng);
+      const key = `${sys.id}::${zoneKey}::${body.name}`;
+      if (campaignData.biomes && campaignData.biomes[key]) return campaignData.biomes[key];
+      if (body.biomeProfile && Array.isArray(body.biomeProfile.list)) return body.biomeProfile;
+      return rollBiomesForWorld(body.spheres, zoneKey, sys.group, makeSeededRng(`${sys.id}:${body.name}:${body.spheres.LIT}-${body.spheres.HYD}-${body.spheres.BIO}`));
     }
 
     function groupBiomes(list) {
-      const counts = new Map();
-      for (const name of list) counts.set(name, (counts.get(name) || 0) + 1);
-      return Array.from(counts.entries()).map(([name, count]) => ({
-        name,
-        count,
-        meta: BIOME_CATALOG[name] || { cat: 'land', desc: 'Planetary surface region.' }
-      }));
+      const m = new Map();
+      for (const n of list) m.set(n, (m.get(n) || 0) + 1);
+      return Array.from(m.entries()).map(([name, count]) => ({ name, count, meta: BIOME_CATALOG[name] || { cat: 'land', desc: 'Planetary surface region.' } }));
     }
 
     function generateProceduralSystem(sys) {
@@ -791,62 +742,22 @@
       const atm = clamp(roll2d6() + (mag <= 2 ? -3 : mag >= 7 ? 1 : 0) - 2);
       const hyd = clamp(roll2d6() + (atm <= 1 ? -4 : atm >= 5 && atm <= 8 ? 1 : -1) - 2);
       const bio = clamp(roll2d6() + (hyd <= 1 ? -5 : atm >= 4 && atm <= 8 ? 0 : -3) - 3);
-      const triadRoll = roll2d6();
       const isFS = sys.group === 'FS';
-      const status = isFS
-        ? (triadRoll >= 9 ? 'LOST COLONY RUINS (Radio Silent)' : 'UNCHARTED (Far Shroud)')
-        : (triadRoll >= 9 ? 'SURVEYED (Beacon Active)' : 'UNCHARTED (Periphery)');
-      const hooks = isFS
-        ? [
-            'Frozen Sol-English distress loop repeating every 15 minutes from a decayed Spire SS vault.',
-            'Orbital graveyard of pre-0 NY Beta/Gamma seed barges drifting outside the Vane Line.',
-            'Sub-surface geothermal shrine tended by descendants with zero technical literacy.',
-            'Intact Tritium Aging Vault buried beneath a shattered ice-giant ring.'
-          ]
-        : [
-            'Unclaimed metallic asteroid belt rich in actinides; Blackflag cold-drift pings detected.',
-            'Cairn-class Seed-Ship survey buoy requesting manual Rule One telemetry pickup.',
-            'Tidally heated ice-giant moon showing anomalous subsurface thermal vents.',
-            'Abrupt Vane Line customs dispute between rival Logistics Clan carriers.'
-          ];
-
+      const greenSpheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
+      const greenBiomes = rollBiomesForWorld(greenSpheres, 'green', sys.group);
+      const redSpheres = { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 };
+      const redBiomes = rollBiomesForWorld(redSpheres, 'red', sys.group);
       return {
-        status,
-        arkStamp: isFS ? 'LOST COLONY (Beta/Gamma Era)' : 'UNASSIGNED (Frontier)',
-        primaryFaction: isFS ? 'Unknown / Speaking Shrine Remnant' : 'ASC Survey / Independent',
-        triad: {
-          relay: !isFS && triadRoll >= 10,
-          anchorage: !isFS && triadRoll >= 8,
-          traveler: !isFS && triadRoll >= 11,
-          sparkAccelerator: false
-        },
-        hook: hooks[Math.floor(Math.random() * hooks.length)],
-        zones: (() => {
-          const redSpheres = { LIT: clamp(lit + 1), MAG: 1, ATM: 0, HYD: 0, BIO: 0 };
-          const greenSpheres = { LIT: lit, MAG: mag, ATM: atm, HYD: hyd, BIO: bio };
-          const redBodies = roll2d6() >= 8 ? [{
-            name: `${sys.name} I`,
-            type: 'Scorched Rock',
-            landable: true,
-            spheres: redSpheres,
-            biomeProfile: rollBiomesForWorld(redSpheres, 'red', sys.group),
-            notes: 'High-flux inner world.'
-          }] : [];
-          const greenBodies = [{
-            name: `${sys.name} II`,
-            type: 'Terrestrial',
-            landable: true,
-            spheres: greenSpheres,
-            biomeProfile: rollBiomesForWorld(greenSpheres, 'green', sys.group),
-            notes: bio >= 6 ? 'Active native biosphere; quarantine advised.' : atm >= 5 && atm <= 7 ? 'Marginal breathable air; filter masks recommended.' : 'Hostile surface; sealed hard-suit required.'
-          }];
-          return {
-            red: redBodies,
-            green: greenBodies,
-            blue: [{ name: `${sys.name} III`, type: roll2d6() >= 7 ? 'Gas Giant' : 'Ice Giant (Ringed)', landable: false, notes: 'Primary fuel skimming & Vane Line anchor.' }],
-            white: [{ name: `${sys.name} Fringe`, type: 'Comet Belt', landable: false, notes: 'Outer braking corridor.' }]
-          };
-        })()
+        status: isFS ? 'UNCHARTED (Far Shroud)' : 'SURVEYED (Periphery)',
+        arkStamp: isFS ? 'LOST COLONY SECTOR' : 'UNASSIGNED',
+        triad: { relay: false, anchorage: false, traveler: false, sparkAccelerator: false },
+        hook: isFS ? 'Silent pre-0 NY beacon echo detected in outer orbit.' : 'Unclaimed frontier system awaiting Cairn survey.',
+        zones: {
+          red: roll2d6() >= 8 ? [{ name: `${sys.name} I`, type: 'Scorched Rock', landable: true, spheres: redSpheres, biomeProfile: redBiomes, notes: generateWorldDescription(redSpheres, 'red', redBiomes, sys.group) }] : [],
+          green: [{ name: `${sys.name} II`, type: 'Terrestrial', landable: true, spheres: greenSpheres, biomeProfile: greenBiomes, notes: generateWorldDescription(greenSpheres, 'green', greenBiomes, sys.group) }],
+          blue: [{ name: `${sys.name} III`, type: 'Ice Giant (Ringed)', landable: false, notes: 'Fuel skimming & Vane Line anchor.' }],
+          white: [{ name: `${sys.name} Fringe`, type: 'Comet Belt', landable: false, notes: 'Outer braking corridor.' }]
+        }
       };
     }
 
@@ -860,7 +771,6 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x070a10);
-
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 600);
     camera.position.set(-4, 24, 38);
 
@@ -869,34 +779,30 @@
     controls.dampingFactor = 0.06;
     controls.minDistance = 4;
     controls.maxDistance = 140;
-
     let camAnim = null;
     controls.addEventListener('start', () => { camAnim = null; });
 
-    // Background starfield dust
     {
       const bgGeo = new THREE.BufferGeometry();
       const pts = [];
       for (let i = 0; i < 1400; i++) {
-        const r = 130 + Math.random() * 140;
-        const th = Math.random() * Math.PI * 2;
-        const ph = Math.acos(2 * Math.random() - 1);
+        const r = 130 + Math.random() * 140, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
         pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
       }
       bgGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       scene.add(new THREE.Points(bgGeo, new THREE.PointsMaterial({ color: 0x475569, size: 0.45, transparent: true, opacity: 0.55 })));
+      const grid = new THREE.GridHelper(60, 24, 0x1e293b, 0x0f172a);
+      grid.position.y = -11;
+      scene.add(grid);
     }
-
-    // Subtle reference grid at Y = -11
-    const gridHelper = new THREE.GridHelper(60, 24, 0x1e293b, 0x0f172a);
-    gridHelper.position.y = -11;
-    scene.add(gridHelper);
 
     const starGroup = new THREE.Group();
     const linkGroup = new THREE.Group();
+    const diplomacyGroup = new THREE.Group();
+    const timelineRouteGroup = new THREE.Group();
     const highlightLinkGroup = new THREE.Group();
     const waypointGroup = new THREE.Group();
-    scene.add(linkGroup, highlightLinkGroup, starGroup, waypointGroup);
+    scene.add(linkGroup, diplomacyGroup, timelineRouteGroup, highlightLinkGroup, starGroup, waypointGroup);
 
     const interactiveMeshes = [];
     const meshById = new Map();
@@ -906,118 +812,114 @@
     let betelPulseMesh = null;
 
     function createGlowTexture(innerHex, outerHex) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-      g.addColorStop(0, innerHex);
-      g.addColorStop(0.35, outerHex);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
+      g.addColorStop(0, innerHex); g.addColorStop(0.35, outerHex); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
     }
 
     function createRingTexture(withCenterDot) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, 128, 128);
-
-      // Subtle dark interior backing so background jump lines stay readable
-      ctx.beginPath();
-      ctx.arc(64, 64, 42, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(7, 10, 16, 0.72)';
-      ctx.fill();
-
-      // Crisp spectral-tinted outer ring
-      ctx.beginPath();
-      ctx.arc(64, 64, 42, 0, Math.PI * 2);
-      ctx.lineWidth = withCenterDot ? 10 : 11;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-      ctx.stroke();
-
-      // Optional center pip for Surveyed / Ruins state
-      if (withCenterDot) {
-        ctx.beginPath();
-        ctx.arc(64, 64, 15, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
-        ctx.fill();
-      }
+      ctx.beginPath(); ctx.arc(64, 64, 42, 0, Math.PI * 2); ctx.fillStyle = 'rgba(7, 10, 16, 0.72)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(64, 64, 42, 0, Math.PI * 2); ctx.lineWidth = withCenterDot ? 10 : 11; ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)'; ctx.stroke();
+      if (withCenterDot) { ctx.beginPath(); ctx.arc(64, 64, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.98)'; ctx.fill(); }
       return new THREE.CanvasTexture(c);
     }
 
     function updateStarVisual(sys) {
       const mesh = meshById.get(sys.id);
       if (!mesh || !mesh.userData.visuals) return;
-      const state = getExplorationState(sys);
+      const tlInfo = timelineMode ? getTimelineSystemInfo(sys, currentNY) : null;
+      const st = tlInfo ? tlInfo.state : getExplorationState(sys);
       const { glowSprite, ringSurveyedSprite, ringHollowSprite, spireHalo } = mesh.userData.visuals;
 
-      if (state === 'populated') {
-        mesh.material.transparent = false;
-        mesh.material.opacity = 1.0;
-        mesh.material.depthWrite = true;
-        mesh.material.needsUpdate = true;
-        glowSprite.visible = true;
-        ringSurveyedSprite.visible = false;
-        ringHollowSprite.visible = false;
-        if (spireHalo) spireHalo.visible = true;
-      } else if (state === 'surveyed') {
-        mesh.material.transparent = true;
-        mesh.material.opacity = 0.0;
-        mesh.material.depthWrite = false;
-        mesh.material.needsUpdate = true;
-        glowSprite.visible = false;
-        ringSurveyedSprite.visible = true;
-        ringHollowSprite.visible = false;
+      if (st === 'populated') {
+        mesh.material.transparent = false; mesh.material.opacity = 1.0; mesh.material.depthWrite = true;
+        glowSprite.visible = true; ringSurveyedSprite.visible = false; ringHollowSprite.visible = false;
+        if (spireHalo) spireHalo.visible = tlInfo ? tlInfo.showHalo : true;
+      } else if (st === 'surveyed') {
+        mesh.material.transparent = true; mesh.material.opacity = 0.0; mesh.material.depthWrite = false;
+        glowSprite.visible = false; ringSurveyedSprite.visible = true; ringHollowSprite.visible = false;
         if (spireHalo) spireHalo.visible = false;
       } else {
-        mesh.material.transparent = true;
-        mesh.material.opacity = 0.0;
-        mesh.material.depthWrite = false;
-        mesh.material.needsUpdate = true;
-        glowSprite.visible = false;
-        ringSurveyedSprite.visible = false;
-        ringHollowSprite.visible = true;
+        mesh.material.transparent = true; mesh.material.opacity = 0.0; mesh.material.depthWrite = false;
+        glowSprite.visible = false; ringSurveyedSprite.visible = false; ringHollowSprite.visible = true;
         if (spireHalo) spireHalo.visible = false;
+      }
+      mesh.material.needsUpdate = true;
+    }
+
+    function updateDiplomacyLines() {
+      diplomacyGroup.clear();
+      const showDip = document.getElementById('toggle-diplomacy')?.checked;
+      diplomacyGroup.visible = !!showDip;
+      if (!showDip) return;
+      const sysById = new Map(systems.map(s => [s.id, s]));
+
+      for (const [k, rating] of Object.entries(relations)) {
+        if (rating === 0) continue;
+        const [idA, idB] = k.split('::');
+        const a = sysById.get(idA), b = sysById.get(idB);
+        if (!a || !b) continue;
+        if (timelineMode) {
+          const polA = polities[idA], polB = polities[idB];
+          if (!polA || !polB) continue;
+          if ((polA.foundingNy ?? 0) > currentNY || (polB.foundingNy ?? 0) > currentNY) continue;
+          const stA = getTimelineSystemInfo(a, currentNY).state;
+          const stB = getTimelineSystemInfo(b, currentNY).state;
+          if (stA === 'unexplored' || stB === 'unexplored') continue;
+        }
+        const meta = RELATIONS_SCALE[String(rating)] || RELATIONS_SCALE[0];
+        const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a.coords), new THREE.Vector3(...b.coords)]);
+        const mat = rating < 0
+          ? new THREE.LineDashedMaterial({ color: meta.hex, dashSize: 0.7, gapSize: 0.4, transparent: true, opacity: 0.9 })
+          : new THREE.LineBasicMaterial({ color: meta.hex, transparent: true, opacity: rating >= 2 ? 0.9 : 0.65 });
+        const line = new THREE.Line(geo, mat);
+        if (rating < 0) line.computeLineDistances();
+        diplomacyGroup.add(line);
       }
     }
 
-    function buildScene() {
-      starGroup.clear();
-      linkGroup.clear();
-      highlightLinkGroup.clear();
-      waypointGroup.clear();
-      interactiveMeshes.length = 0;
-      meshById.clear();
-      labelsLayer.innerHTML = '';
-      labelElems.clear();
-      neighborsMap = new Map();
+    function updateTimelineRoutes() {
+      timelineRouteGroup.clear();
+      if (!timelineMode) return;
+      const sysById = new Map(systems.map(s => [s.id, s]));
+      const gpPts = [], osvoyPts = [];
+      for (const g of CANON_GP_TIMELINE) {
+        if (!g.prev || currentNY < g.arrivalNy) continue;
+        const a = sysById.get(g.prev), b = sysById.get(g.id);
+        if (a && b) gpPts.push(...a.coords, ...b.coords);
+      }
+      for (const pol of Object.values(polities)) {
+        if (!pol.originSystemId || currentNY < (pol.foundingNy ?? 160)) continue;
+        const a = sysById.get(pol.originSystemId), b = sysById.get(pol.systemId);
+        if (a && b) osvoyPts.push(...a.coords, ...b.coords);
+      }
+      const addSegs = (pts, col, op) => {
+        if (!pts.length) return;
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        timelineRouteGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op })));
+      };
+      addSegs(gpPts, 0xf5b041, 0.95);
+      addSegs(osvoyPts, 0x38bdf8, 0.92);
+    }
 
-      // 1. The Djinn Singularity
-      const bhMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.85, 28, 28),
-        new THREE.MeshBasicMaterial({ color: 0x000000 })
-      );
+    function buildScene() {
+      starGroup.clear(); linkGroup.clear(); highlightLinkGroup.clear(); waypointGroup.clear();
+      interactiveMeshes.length = 0; meshById.clear(); labelsLayer.innerHTML = ''; labelElems.clear(); neighborsMap = new Map();
+
+      const bhMesh = new THREE.Mesh(new THREE.SphereGeometry(0.85, 28, 28), new THREE.MeshBasicMaterial({ color: 0x000000 }));
       bhMesh.userData = { kind: 'DJINN', data: SINGULARITY };
-      const accRing = new THREE.Mesh(
-        new THREE.RingGeometry(1.05, 1.95, 48),
-        new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
-      );
-      accRing.rotation.x = Math.PI / 2.25;
-      bhMesh.add(accRing);
-      const bhGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: createGlowTexture('rgba(251,146,60,0.85)', 'rgba(239,68,68,0.22)'),
-        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      bhGlow.scale.set(5.5, 5.5, 1);
-      bhMesh.add(bhGlow);
-      starGroup.add(bhMesh);
-      interactiveMeshes.push(bhMesh);
-      meshById.set('DJINN', bhMesh);
+      const acc = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.95, 48), new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+      acc.rotation.x = Math.PI / 2.25; bhMesh.add(acc);
+      const bhGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: createGlowTexture('rgba(251,146,60,0.85)', 'rgba(239,68,68,0.22)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      bhGlow.scale.set(5.5, 5.5, 1); bhMesh.add(bhGlow);
+      starGroup.add(bhMesh); interactiveMeshes.push(bhMesh); meshById.set('DJINN', bhMesh);
       addLabel('DJINN', 'THE DJINN [0,0,0]', 'djinn', new THREE.Vector3(0, 0, 0), true);
 
-      // 2. All 113 Star Systems (3-State: Populated / Surveyed / Unexplored)
       const sphereGeo = new THREE.SphereGeometry(1, 16, 16);
       const glowTex = createGlowTexture('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.18)');
       const ringHollowTex = createRingTexture(false);
@@ -1033,151 +935,69 @@
         mesh.position.set(sys.coords[0], sys.coords[1], sys.coords[2]);
         mesh.scale.setScalar(radius);
 
-        const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex, color: col, transparent: true,
-          opacity: isSpire ? 0.85 : 0.58,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        glowSprite.scale.setScalar(isSpire ? 5.2 : 3.8);
-        mesh.add(glowSprite);
+        const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: isSpire ? 0.85 : 0.58, blending: THREE.AdditiveBlending, depthWrite: false }));
+        glowSprite.scale.setScalar(isSpire ? 5.2 : 3.8); mesh.add(glowSprite);
 
-        // Camera-facing Ring + Center Dot (Surveyed / Ruins)
-        const ringSurveyedSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: ringSurveyedTex, color: col, transparent: true,
-          opacity: 0.94, depthWrite: false
-        }));
-        ringSurveyedSprite.scale.setScalar(0.95 / radius);
-        mesh.add(ringSurveyedSprite);
+        const ringSurveyedSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSurveyedTex, color: col, transparent: true, opacity: 0.94, depthWrite: false }));
+        ringSurveyedSprite.scale.setScalar(0.95 / radius); mesh.add(ringSurveyedSprite);
 
-        // Camera-facing Hollow Ring (Unexplored / Uncharted)
-        const ringHollowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: ringHollowTex, color: col, transparent: true,
-          opacity: 0.78, depthWrite: false
-        }));
-        ringHollowSprite.scale.setScalar(0.86 / radius);
-        mesh.add(ringHollowSprite);
+        const ringHollowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringHollowTex, color: col, transparent: true, opacity: 0.78, depthWrite: false }));
+        ringHollowSprite.scale.setScalar(0.86 / radius); mesh.add(ringHollowSprite);
 
         let spireHalo = null;
         if (isSpire) {
-          spireHalo = new THREE.Mesh(
-            new THREE.RingGeometry(1.45, 1.85, 24),
-            new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-          );
-          spireHalo.rotation.x = Math.PI / 2;
-          mesh.add(spireHalo);
+          spireHalo = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.85, 24), new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+          spireHalo.rotation.x = Math.PI / 2; mesh.add(spireHalo);
         }
 
-        mesh.userData = {
-          kind: 'SYSTEM',
-          data: sys,
-          visuals: { glowSprite, ringSurveyedSprite, ringHollowSprite, spireHalo }
-        };
-
-        starGroup.add(mesh);
-        interactiveMeshes.push(mesh);
-        meshById.set(sys.id, mesh);
+        mesh.userData = { kind: 'SYSTEM', data: sys, visuals: { glowSprite, ringSurveyedSprite, ringHollowSprite, spireHalo } };
+        starGroup.add(mesh); interactiveMeshes.push(mesh); meshById.set(sys.id, mesh);
         updateStarVisual(sys);
 
         const isKey = isSpire || sys.id === 'IC-08' || sys.id === 'FS-01' || sys.id === 'FS-03' || sys.id === 'FS-04' || sys.id === 'FS-35' || sys.id === 'GP-18A';
-        const cls = sys.group === 'GP' ? 'gp' : sys.group === 'FS' ? 'fs' : '';
-        addLabel(sys.id, `${sys.id} ${sys.name}`, cls, mesh.position, isKey);
+        addLabel(sys.id, `${sys.id} ${sys.name}`, sys.group === 'GP' ? 'gp' : sys.group === 'FS' ? 'fs' : '', mesh.position, isKey);
       }
 
-      // 3. Jump Links (<= 5.00 ly)
       const gpPts = [], fsPts = [], otherPts = [];
       for (let i = 0; i < systems.length; i++) {
         for (let j = i + 1; j < systems.length; j++) {
-          const a = systems[i], b = systems[j];
-          const d = dist3D(a.coords, b.coords);
+          const a = systems[i], b = systems[j], d = dist3D(a.coords, b.coords);
           if (d <= JUMP_RANGE + 0.001) {
             neighborsMap.get(a.id).push({ sys: b, dist: d });
             neighborsMap.get(b.id).push({ sys: a, dist: d });
-            const target = (a.group === 'GP' && b.group === 'GP') ? gpPts
-              : (a.group === 'FS' || b.group === 'FS') ? fsPts : otherPts;
-            target.push(...a.coords, ...b.coords);
+            const arr = (a.group === 'GP' && b.group === 'GP') ? gpPts : (a.group === 'FS' || b.group === 'FS') ? fsPts : otherPts;
+            arr.push(...a.coords, ...b.coords);
           }
         }
       }
       for (const list of neighborsMap.values()) list.sort((x, y) => x.dist - y.dist);
+      const addLS = (pts, col, op) => { if (!pts.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); linkGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op }))); };
+      addLS(gpPts, 0xf5b041, 0.72); addLS(fsPts, 0xa78bfa, 0.45); addLS(otherPts, 0x38bdf8, 0.24);
 
-      const addLineSet = (pts, color, opacity) => {
-        if (!pts.length) return;
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        linkGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity })));
-      };
-      addLineSet(gpPts, 0xf5b041, 0.72);
-      addLineSet(fsPts, 0xa78bfa, 0.45);
-      addLineSet(otherPts, 0x38bdf8, 0.24);
-
-      // 4. Deep-Space Waypoints (Betelgeuse Remnant & Orion Nebula M42)
       for (const wp of WAYPOINTS) {
         const pos = new THREE.Vector3(...wp.visualCoords);
-        const holder = new THREE.Group();
-        holder.position.copy(pos);
-
+        const holder = new THREE.Group(); holder.position.copy(pos);
+        const core = new THREE.Mesh(new THREE.SphereGeometry(wp.type === 'NEUTRON_STAR' ? 0.65 : 0.8, 18, 18), new THREE.MeshBasicMaterial({ color: wp.type === 'NEUTRON_STAR' ? 0xe9d5ff : 0xbae6fd }));
+        core.userData = { kind: 'WAYPOINT', data: wp }; holder.add(core); interactiveMeshes.push(core); meshById.set(wp.id, core);
         if (wp.type === 'NEUTRON_STAR') {
-          const core = new THREE.Mesh(
-            new THREE.SphereGeometry(0.65, 20, 20),
-            new THREE.MeshBasicMaterial({ color: 0xe9d5ff })
-          );
-          core.userData = { kind: 'WAYPOINT', data: wp };
-          holder.add(core);
-          interactiveMeshes.push(core);
-          meshById.set(wp.id, core);
-
-          const jetMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.65 });
-          const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.42, 7.5, 12, 1, true), jetMat);
-          jet.rotation.z = Math.PI / 5;
-          holder.add(jet);
-
-          betelPulseMesh = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: createGlowTexture('rgba(233,213,255,0.95)', 'rgba(139,92,246,0.3)'),
-            transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-          }));
-          betelPulseMesh.scale.set(7.5, 7.5, 1);
-          holder.add(betelPulseMesh);
-
-          const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
-          const line = new THREE.Line(lineGeo, new THREE.LineDashedMaterial({ color: 0xa78bfa, dashSize: 1.2, gapSize: 0.9, transparent: true, opacity: 0.5 }));
-          line.computeLineDistances();
-          waypointGroup.add(line);
+          const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.42, 7.5, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.65 }));
+          jet.rotation.z = Math.PI / 5; holder.add(jet);
+          betelPulseMesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: createGlowTexture('rgba(233,213,255,0.95)', 'rgba(139,92,246,0.3)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+          betelPulseMesh.scale.set(7.5, 7.5, 1); holder.add(betelPulseMesh);
         } else {
-          const core = new THREE.Mesh(
-            new THREE.SphereGeometry(0.8, 16, 16),
-            new THREE.MeshBasicMaterial({ color: 0xbae6fd })
-          );
-          core.userData = { kind: 'WAYPOINT', data: wp };
-          holder.add(core);
-          interactiveMeshes.push(core);
-          meshById.set(wp.id, core);
-
-          const neb1 = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: createGlowTexture('rgba(56,189,248,0.65)', 'rgba(236,72,153,0.22)'),
-            transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-          }));
-          neb1.scale.set(22, 16, 1);
-          holder.add(neb1);
-
-          const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
-          const line = new THREE.Line(lineGeo, new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 1.4, gapSize: 1.0, transparent: true, opacity: 0.35 }));
-          line.computeLineDistances();
-          waypointGroup.add(line);
+          const neb = new THREE.Sprite(new THREE.SpriteMaterial({ map: createGlowTexture('rgba(56,189,248,0.65)', 'rgba(236,72,153,0.22)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+          neb.scale.set(22, 16, 1); holder.add(neb);
         }
-
-        waypointGroup.add(holder);
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]), new THREE.LineDashedMaterial({ color: wp.type === 'NEUTRON_STAR' ? 0xa78bfa : 0x38bdf8, dashSize: 1.3, gapSize: 0.9, transparent: true, opacity: 0.42 }));
+        line.computeLineDistances(); waypointGroup.add(line); waypointGroup.add(holder);
         addLabel(wp.id, `${wp.name.toUpperCase()} (${wp.trueDistanceLy} ly)`, 'wp', pos, true);
       }
 
-      // Selection Reticle
-      selectionRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.9, 1.15, 32),
-        new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
-      );
-      selectionRing.visible = false;
-      scene.add(selectionRing);
+      selectionRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0xf5b041, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }));
+      selectionRing.visible = false; scene.add(selectionRing);
 
       document.getElementById('hud-count').textContent = `${systems.length} Stars`;
+      updateDiplomacyLines();
       applyFilter();
     }
 
@@ -1190,26 +1010,16 @@
     }
 
     function updateNeighborHighlights(sys) {
-      highlightLinkGroup.clear();
-      selectedNeighborIds.clear();
+      highlightLinkGroup.clear(); selectedNeighborIds.clear();
       if (!sys) return;
-
-      const neighbors = neighborsMap.get(sys.id) || [];
       const pts = [];
-      for (const { sys: nb } of neighbors) {
+      for (const { sys: nb } of (neighborsMap.get(sys.id) || [])) {
         selectedNeighborIds.add(nb.id);
         pts.push(...sys.coords, ...nb.coords);
       }
-
       if (pts.length) {
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        highlightLinkGroup.add(
-          new THREE.LineSegments(
-            geo,
-            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.95 })
-          )
-        );
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        highlightLinkGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.95 })));
       }
     }
 
@@ -1218,7 +1028,7 @@
     // =========================================================================
     function getEffectiveData(sys) {
       if (sys.canon) return sys;
-      if (campaignData.generated[sys.id]) return { ...sys, ...campaignData.generated[sys.id] };
+      if (campaignData.generated && campaignData.generated[sys.id]) return { ...sys, ...campaignData.generated[sys.id] };
       return sys;
     }
 
@@ -1231,10 +1041,8 @@
 
       const mesh = meshById.get(item.id);
       if (mesh && selectionRing) {
-        const worldPos = new THREE.Vector3();
-        mesh.getWorldPosition(worldPos);
-        selectionRing.position.copy(worldPos);
-        selectionRing.visible = true;
+        const wp = new THREE.Vector3(); mesh.getWorldPosition(wp);
+        selectionRing.position.copy(wp); selectionRing.visible = true;
       }
 
       const dosId = document.getElementById('dos-id');
@@ -1244,300 +1052,151 @@
       const body = document.getElementById('dos-body');
       const footer = document.getElementById('dos-footer');
 
-      if (kind === 'WAYPOINT') {
-        dosId.textContent = 'WAYPOINT';
-        dosRegion.textContent = item.dossier.status;
+      if (kind !== 'SYSTEM') {
+        dosId.textContent = kind === 'WAYPOINT' ? 'WAYPOINT' : 'SINGULARITY';
+        dosRegion.textContent = kind === 'WAYPOINT' ? item.dossier.status : item.region;
         dosName.textContent = item.name;
-        dosSub.textContent = `${item.subtitle} · Range ${item.distanceRange}`;
+        dosSub.textContent = kind === 'WAYPOINT' ? `${item.subtitle} · Range ${item.distanceRange}` : `${item.spectral} · [0.0, 0.0, 0.0] ly`;
         footer.classList.add('hidden');
-        body.innerHTML = `
-          <div class="p-3 rounded-lg border border-cyan/30 bg-cyan/5 space-y-2">
-            <div><span class="font-mono text-[10px] text-slate-400 uppercase block">Unit Vector from The Djinn</span><span class="font-mono text-sky-200">${item.dossier.bearing}</span></div>
-            <div><span class="font-mono text-[10px] text-slate-400 uppercase block">Primary Cluster Staging</span><span class="text-slate-200">${item.dossier.staging}</span></div>
-          </div>
-          <p class="text-slate-300 leading-relaxed">${item.dossier.notes}</p>
-        `;
-        return;
-      }
-
-      if (kind === 'DJINN') {
-        dosId.textContent = 'SINGULARITY';
-        dosRegion.textContent = item.region;
-        dosName.textContent = item.name;
-        dosSub.textContent = `${item.spectral} · [0.0, 0.0, 0.0] ly`;
-        footer.classList.add('hidden');
-        body.innerHTML = `<p class="text-slate-300 leading-relaxed">${item.hook}</p>`;
+        body.innerHTML = kind === 'WAYPOINT'
+          ? `<div class="p-3 rounded-lg border border-cyan/30 bg-cyan/5 space-y-2"><div><span class="font-mono text-[10px] text-slate-400 uppercase block">Unit Vector</span><span class="font-mono text-sky-200">${item.dossier.bearing}</span></div><div><span class="font-mono text-[10px] text-slate-400 uppercase block">Staging</span><span class="text-slate-200">${item.dossier.staging}</span></div></div><p class="text-slate-300 leading-relaxed">${item.dossier.notes}</p>`
+          : `<p class="text-slate-300 leading-relaxed">${item.hook}</p>`;
         return;
       }
 
       footer.classList.remove('hidden');
       const eff = getEffectiveData(item);
       const tier = fowMode ? fowMode.tier : 2;
+      const curExpState = getExplorationState(item);
+      const pol = polities[item.id];
+      const isPopulated = curExpState === 'populated' || !!pol;
+      const capitalWorldName = pol ? (pol.capitalWorld || (eff.zones?.green?.[0]?.name) || (eff.zones?.red?.[0]?.name) || (eff.zones?.blue?.[0]?.name) || '') : '';
+      const capBadge = (name) => (capitalWorldName && name === capitalWorldName)
+        ? ` <span class="ml-1 px-1.5 py-0.5 rounded border border-gold/60 bg-gold/15 text-gold font-mono text-[9px] font-bold uppercase align-middle">&#9733; Capital</span>`
+        : '';
+
+      const tlSnap = timelineMode ? getTimelineSystemInfo(item, currentNY) : null;
+      const tlBanner = tlSnap ? `
+        <div class="p-2.5 rounded-lg border border-gold/50 bg-gold/10 text-amber-100 font-mono text-[10px] space-y-1">
+          <div class="flex justify-between font-bold"><span>TIMELINE · ${currentNY} NY</span><span class="uppercase">${tlSnap.state}</span></div>
+          <div class="font-sans text-[11px]">${tlSnap.label}</div>
+        </div>` : '';
+
       dosId.textContent = eff.id;
-      dosRegion.textContent = eff.region || eff.group;
+      dosRegion.textContent = pol ? pol.name : (eff.region || eff.group);
       dosName.textContent = eff.name;
       const c = eff.coords.map(n => (n >= 0 ? `+${n.toFixed(1)}` : n.toFixed(1))).join(', ');
       dosSub.textContent = `${eff.spectral} · [${c}] ly · ${eff.role}`;
 
       const neighbors = neighborsMap.get(eff.id) || [];
       const neighborHtml = neighbors.length
-        ? neighbors.map(({ sys: n, dist }) => {
-            const t = transitTimes(dist);
-            return `
-              <button data-jump="${n.id}" class="jump-link-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-void/80 border border-hair hover:border-cyan text-left transition-colors">
-                <span class="font-mono text-[11px] text-slate-200"><strong class="text-gold">${n.id}</strong> ${n.name}</span>
-                <span class="font-mono text-[10px] text-cyan">${dist.toFixed(2)} ly · ${t.tabletopNY} NY</span>
-              </button>`;
-          }).join('')
-        : '<p class="font-mono text-[11px] text-amber-300">No standard links within 5.00 ly (Long-Burn Crossing required).</p>';
+        ? neighbors.map(({ sys: n, dist }) => `
+            <button data-jump="${n.id}" class="jump-link-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-void/80 border border-hair hover:border-cyan text-left transition-colors">
+              <span class="font-mono text-[11px] text-slate-200"><strong class="text-gold">${n.id}</strong> ${n.name}</span>
+              <span class="font-mono text-[10px] text-cyan">${dist.toFixed(2)} ly · ${transitTimes(dist).tabletopNY} NY</span>
+            </button>`).join('')
+        : '<p class="font-mono text-[11px] text-amber-300">No standard links within 5.00 ly.</p>';
 
       let zonesHtml = '';
       if (tier === 0) {
-        zonesHtml = `<div class="p-3 rounded-lg border border-amber-400/30 bg-amber-500/5 font-mono text-[11px] text-amber-200">TIER 0 REMOTE ASTROMETRY: Spectral class and 3D coordinates only. Approach Heliopause for Tier 1 telemetry.</div>`;
+        zonesHtml = `<div class="p-3 rounded-lg border border-amber-400/30 bg-amber-500/5 font-mono text-[11px] text-amber-200">TIER 0 REMOTE ASTROMETRY: Spectral class and 3D coordinates only.</div>`;
       } else if (eff.zones) {
-        const renderSpheres = (sp) => sp ? `
-          <div class="grid grid-cols-5 gap-1 mt-1.5 font-mono text-[10px] text-center">
-            ${['LIT','MAG','ATM','HYD','BIO'].map(k => `<div class="rounded border py-0.5 ${getSphereBadgeClass(k, sp[k])}"><span class="opacity-70 block text-[9px]">${k}</span><strong>${sp[k]}</strong></div>`).join('')}
-          </div>` : '';
-
-        const renderWorldBiomes = (zoneKey, body) => {
-          if (!body || !body.spheres) return '';
-          const bp = getWorldBiomes(eff, zoneKey, body);
-          if (!bp) return '';
+        const renderSpheres = (sp) => sp ? `<div class="grid grid-cols-5 gap-1 mt-1.5 font-mono text-[10px] text-center">${['LIT','MAG','ATM','HYD','BIO'].map(k => `<div class="rounded border py-0.5 ${getSphereBadgeClass(k, sp[k])}"><span class="opacity-70 block text-[9px]">${k}</span><strong>${sp[k]}</strong></div>`).join('')}</div>` : '';
+        const renderWorldBiomes = (zoneKey, b) => {
+          if (!b || !b.spheres) return '';
+          const bp = getWorldBiomes(eff, zoneKey, b);
           const grouped = groupBiomes(bp.list);
-          const flags = getHazardFlags(body.spheres);
-          const chipTone = (cat) => {
-            if (cat === 'aquatic') return 'border-sky-500/45 bg-sky-500/15 text-sky-200';
-            if (cat === 'cryo') return 'border-cyan/40 bg-cyan/10 text-cyan';
-            if (cat === 'bio') return 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200';
-            if (cat === 'hazard') return 'border-rose-500/45 bg-rose-500/12 text-rose-200';
-            if (cat === 'ruins') return 'border-violet-400/50 bg-violet-500/15 text-violet-200';
-            return 'border-slate-600/80 bg-panel/80 text-slate-200';
-          };
-          const flagHtml = flags.length ? `
-            <div class="flex flex-wrap gap-1 mt-1.5 font-mono text-[9px]">
-              ${flags.map(fl => `<span class="px-1.5 py-0.5 rounded border ${fl.tone === 'red' ? 'border-rose-500/50 bg-rose-500/15 text-rose-200' : 'border-amber-400/50 bg-amber-500/15 text-amber-200'}">${fl.label}</span>`).join('')}
-            </div>` : '';
-
-          const safeBodyName = body.name.replace(/"/g, '&quot;');
+          const tone = cat => cat === 'aquatic' ? 'border-sky-500/45 bg-sky-500/15 text-sky-200' : cat === 'cryo' ? 'border-cyan/40 bg-cyan/10 text-cyan' : cat === 'bio' ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200' : cat === 'hazard' ? 'border-rose-500/45 bg-rose-500/12 text-rose-200' : cat === 'ruins' ? 'border-violet-400/50 bg-violet-500/15 text-violet-200' : 'border-slate-600/80 bg-panel/80 text-slate-200';
           return `
-            ${flagHtml}
             <div class="mt-2 pt-2 border-t border-hair/60 space-y-1.5">
               <div class="flex items-center justify-between gap-2 font-mono text-[9.5px]">
-                <span class="text-slate-300">
-                  <strong class="text-amber-200">${bp.sizeClass}</strong> &middot; ${bp.totalSlots} ${bp.totalSlots === 1 ? 'Biome' : 'Biomes'}
-                  <span class="text-slate-400">(${bp.aquaticCount} Aq / ${bp.landCount} Land)</span>
-                </span>
-                ${!fowMode ? `<button data-reroll-biome-zone="${zoneKey}" data-reroll-biome-body="${safeBodyName}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px] transition-colors">Re-Roll Biomes</button>` : ''}
+                <span class="text-slate-300"><strong class="text-amber-200">${bp.sizeClass}</strong> &middot; ${bp.totalSlots} Biomes <span class="text-slate-400">(${bp.aquaticCount} Aq / ${bp.landCount} Land)</span></span>
+                ${!fowMode && !isPopulated ? `<button data-rb-z="${zoneKey}" data-rb-b="${b.name.replace(/"/g, '&quot;')}" class="reroll-biome-btn px-1.5 py-0.5 rounded border border-cyan/40 bg-cyan/10 hover:bg-cyan/25 text-sky-200 text-[9px]">Re-Roll Biomes</button>` : ''}
               </div>
-              <div class="font-mono text-[9.5px] text-slate-400">Medium: <span class="text-slate-200">${bp.medium}</span></div>
-              <div class="flex flex-wrap gap-1">
-                ${grouped.map(g => `<span title="${g.meta.desc.replace(/"/g, '&quot;')}" class="px-1.5 py-0.5 rounded border font-mono text-[9.5px] cursor-help ${chipTone(g.meta.cat)}">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}</span>`).join('')}
-              </div>
-              <details class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer font-mono text-[9.5px] text-slate-400 hover:text-cyan select-none">Biome Notes (${grouped.length} unique)</summary>
-                <ul class="mt-1 space-y-1 pl-2 border-l border-hair/80">
-                  ${grouped.map(g => `<li><strong class="text-slate-200">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}:</strong> ${g.meta.desc}</li>`).join('')}
-                </ul>
-              </details>
+              <div class="flex flex-wrap gap-1">${grouped.map(g => `<span title="${g.meta.desc.replace(/"/g, '&quot;')}" class="px-1.5 py-0.5 rounded border font-mono text-[9.5px] cursor-help ${tone(g.meta.cat)}">${g.name}${g.count > 1 ? ` &times;${g.count}` : ''}</span>`).join('')}</div>
             </div>`;
         };
-
-        const zoneBlocks = [
-          ['red', 'RED ZONE (High-Flux)', 'border-rose-500/40 text-rose-300'],
-          ['green', 'GREEN ZONE (Terrestrial)', 'border-emerald-500/40 text-emerald-300'],
-          ['blue', 'BLUE ZONE (Giants & Triad)', 'border-sky-500/40 text-sky-300'],
-          ['white', 'WHITE ZONE (Outer Fringe)', 'border-slate-500/40 text-slate-300']
-        ];
-        zonesHtml = zoneBlocks.map(([key, label, cls]) => {
-          const arr = eff.zones[key] || [];
-          if (!arr.length) return '';
-          return `
-            <div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2.5">
-              <div class="font-mono text-[10px] font-bold ${cls.split(' ')[1]}">${label}</div>
-              ${arr.map(b => `
-                <div class="text-[11px]">
-                  <div class="font-semibold text-white">${b.name} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
-                  ${tier >= 2 && b.notes ? `<p class="text-slate-400 mt-0.5">${b.notes}</p>` : ''}
-                  ${tier >= 2 ? renderSpheres(b.spheres) : ''}
-                  ${tier >= 2 ? renderWorldBiomes(key, b) : ''}
-                  ${(b.moons || []).map(m => `
-                    <div class="mt-2 pl-2.5 border-l border-hair">
-                      <div class="text-slate-200 font-medium">${m.name} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>
-                      ${tier >= 2 && m.notes ? `<p class="text-slate-400 mt-0.5">${m.notes}</p>` : ''}
-                      ${tier >= 2 ? renderSpheres(m.spheres) : ''}
-                      ${tier >= 2 ? renderWorldBiomes(key, m) : ''}
-                    </div>`).join('')}
-                </div>`).join('')}
-            </div>`;
+        zonesHtml = [['red','RED ZONE','border-rose-500/40 text-rose-300'],['green','GREEN ZONE','border-emerald-500/40 text-emerald-300'],['blue','BLUE ZONE','border-sky-500/40 text-sky-300'],['white','WHITE ZONE','border-slate-500/40 text-slate-300']].map(([key, label, cls]) => {
+          const arr = eff.zones[key] || []; if (!arr.length) return '';
+          return `<div class="rounded-lg border ${cls.split(' ')[0]} bg-void/60 p-2.5 space-y-2.5"><div class="font-mono text-[10px] font-bold ${cls.split(' ')[1]}">${label}</div>${arr.map(b => `
+            <div class="text-[11px]"><div class="font-semibold text-white">${b.name}${capBadge(b.name)} <span class="font-mono text-[10px] text-slate-400">(${b.type})</span></div>
+            ${tier >= 2 && b.notes ? `<p class="text-slate-400 mt-0.5">${b.notes}</p>` : ''}
+            ${tier >= 2 ? renderSpheres(b.spheres) + renderWorldBiomes(key, b) : ''}
+            ${(b.moons || []).map(m => `<div class="mt-2 pl-2.5 border-l border-hair"><div class="text-slate-200 font-medium">${m.name}${capBadge(m.name)} <span class="font-mono text-[10px] text-slate-400">(${m.type})</span></div>${tier >= 2 && m.notes ? `<p class="text-slate-400 mt-0.5">${m.notes}</p>` : ''}${tier >= 2 ? renderSpheres(m.spheres) + renderWorldBiomes(key, m) : ''}</div>`).join('')}
+            </div>`).join('')}</div>`;
         }).join('');
       } else {
-        zonesHtml = `
-          <div class="p-3 rounded-lg border border-dashed border-hair bg-void/50 text-center space-y-2">
-            <p class="font-mono text-[11px] text-slate-400">Uncharted system — no 5-'Sphere survey logged yet.</p>
-            <button id="btn-gen-sys" class="px-3 py-1.5 rounded-md bg-cyan/20 border border-cyan/50 hover:bg-cyan/30 text-sky-200 font-mono text-[11px] font-bold">
-              Roll 5-'Sphere Cascade
-            </button>
-          </div>`;
+        zonesHtml = `<div class="p-3 rounded-lg border border-dashed border-hair bg-void/50 text-center space-y-2"><p class="font-mono text-[11px] text-slate-400">Uncharted system — no 5-'Sphere survey logged yet.</p><button id="btn-gen-sys" class="px-3 py-1.5 rounded-md bg-cyan/20 border border-cyan/50 hover:bg-cyan/30 text-sky-200 font-mono text-[11px] font-bold">Roll 5-'Sphere Cascade</button></div>`;
       }
 
-      const triad = eff.triad || {};
-      const triadHtml = tier >= 1 && eff.triad ? `
-        <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
-          <span class="px-2 py-0.5 rounded border ${triad.relay ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-hair text-slate-500'}">FTLc Relay: ${triad.relay ? 'ONLINE' : 'NONE'}</span>
-          <span class="px-2 py-0.5 rounded border ${triad.anchorage ? 'border-cyan/50 bg-cyan/10 text-sky-300' : 'border-hair text-slate-500'}">Anchorage: ${triad.anchorage ? 'YES' : 'NO'}</span>
-          <span class="px-2 py-0.5 rounded border ${triad.traveler ? 'border-gold/50 bg-gold/10 text-amber-200' : 'border-hair text-slate-500'}">Traveler Hub: ${triad.traveler ? 'YES' : 'NO'}</span>
-          ${triad.sparkAccelerator ? '<span class="px-2 py-0.5 rounded border border-rose-500/50 bg-rose-500/15 text-rose-200">Spark Accelerator</span>' : ''}
+      const expControlHtml = !fowMode ? `
+        <div class="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+          ${['unexplored', 'surveyed', 'populated'].map(st => `<button data-exp-state="${st}" class="exp-state-btn py-1.5 rounded border capitalize ${curExpState === st ? 'border-gold bg-gold/20 text-amber-100 font-bold' : 'border-hair bg-void/70 text-slate-400 hover:text-white'}">${st}</button>`).join('')}
         </div>` : '';
 
       const gmNotesHtml = !fowMode ? `
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-gold">Private GM Notes</span>
-            ${!eff.canon && eff.zones ? '<button id="btn-reroll-sys" class="font-mono text-[10px] text-cyan hover:underline">Re-Roll Survey</button>' : ''}
-          </div>
-          <textarea id="gm-notes" rows="3" placeholder="Add campaign secrets, faction moves, or Lost Colony clues..." class="w-full rounded-lg bg-void border border-hair p-2 text-xs text-slate-200 focus:outline-none focus:border-gold">${campaignData.notes[eff.id] || ''}</textarea>
+          <div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-wider text-gold">Campaign Notes</span>${!eff.canon && !isPopulated && eff.zones ? '<button id="btn-reroll-sys" class="font-mono text-[10px] text-cyan hover:underline">Re-Roll Survey</button>' : ''}</div>
+          <textarea id="gm-notes" rows="3" placeholder="Saved to your active .tvg campaign..." class="w-full rounded-lg bg-void border border-hair p-2 text-xs text-slate-200 focus:outline-none focus:border-gold">${campaignData.notes?.[eff.id] || ''}</textarea>
         </div>` : '';
 
-      const curExpState = getExplorationState(item);
-      const stateMeta = {
-        unexplored: { label: 'Unexplored', cls: 'border-slate-400/60 bg-slate-500/20 text-slate-100' },
-        surveyed:   { label: 'Surveyed',   cls: 'border-cyan/60 bg-cyan/20 text-sky-100' },
-        populated:  { label: 'Populated',  cls: 'border-gold/70 bg-gold/20 text-amber-100' }
-      };
-      const expControlHtml = !fowMode ? `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between font-mono text-[10px]">
-            <span class="uppercase tracking-wider text-slate-400">Map Marker State</span>
-            <span class="text-slate-500">Saved to .tvg</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 font-mono text-[10.5px]">
-            ${['unexplored', 'surveyed', 'populated'].map(st => {
-              const active = curExpState === st;
-              const icon = st === 'populated'
-                ? '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="currentColor"/></svg>'
-                : st === 'surveyed'
-                  ? '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg>'
-                  : '<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-              return `<button data-exp-state="${st}" class="exp-state-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border transition-colors ${active ? stateMeta[st].cls + ' font-bold' : 'border-hair bg-void/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'}">${icon}<span>${stateMeta[st].label}</span></button>`;
-            }).join('')}
-          </div>
-        </div>` : `
-        <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-void/70 border border-hair font-mono text-[10px]">
-          <span class="text-slate-400 uppercase">Chart Classification</span>
-          <span class="font-bold text-sky-200 uppercase">${stateMeta[curExpState].label}</span>
-        </div>`;
-
       body.innerHTML = `
+        ${tlBanner}
         ${expControlHtml}
-        ${tier >= 1 && eff.status ? `
-          <div class="grid grid-cols-2 gap-2 font-mono text-[10.5px]">
-            <div class="p-2 rounded bg-void/70 border border-hair"><span class="text-slate-500 block text-[9px]">STATUS</span><span class="text-white">${eff.status}</span></div>
-            <div class="p-2 rounded bg-void/70 border border-hair"><span class="text-slate-500 block text-[9px]">ARK STAMP</span><span class="text-amber-200">${eff.arkStamp || '—'}</span></div>
-          </div>` : ''}
-        ${triadHtml}
         ${tier >= 2 && eff.hook ? `<p class="text-slate-300 leading-relaxed bg-void/50 p-2.5 rounded-lg border border-hair/70">${eff.hook}</p>` : ''}
-        <div class="space-y-2">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Jump Links &le; 5.00 ly (${neighbors.length})</div>
-          <div class="space-y-1">${neighborHtml}</div>
-        </div>
-        <div class="space-y-2">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Astrodynamic Zones &amp; 5-'Spheres</div>
-          ${zonesHtml}
-        </div>
+        <div class="space-y-2"><div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Jump Links &le; 5.00 ly (${neighbors.length})</div><div class="space-y-1">${neighborHtml}</div></div>
+        <div class="space-y-2"><div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Astrodynamic Zones &amp; 5-'Spheres</div>${zonesHtml}</div>
         ${gmNotesHtml}
       `;
 
-      body.querySelectorAll('.jump-link-btn').forEach(btn => {
-        btn.addEventListener('click', () => focusById(btn.dataset.jump));
-      });
-
-      body.querySelectorAll('.exp-state-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setExplorationState(item, btn.dataset.expState);
+      body.querySelectorAll('.jump-link-btn').forEach(b => b.addEventListener('click', () => focusById(b.dataset.jump)));
+      body.querySelectorAll('.exp-state-btn').forEach(b => b.addEventListener('click', () => { setExplorationState(item, b.dataset.expState); openDossier('SYSTEM', item); }));
+      body.querySelectorAll('.reroll-biome-btn').forEach(b => b.addEventListener('click', () => {
+        if (isPopulated) return;
+        const z = b.dataset.rbZ, bn = b.dataset.rbB;
+        let target = null;
+        for (const x of (eff.zones[z] || [])) { if (x.name === bn) target = x; else if (x.moons) target = x.moons.find(m => m.name === bn) || target; }
+        if (target && target.spheres) {
+          if (!campaignData.biomes) campaignData.biomes = {};
+          const rolled = rollBiomesForWorld(target.spheres, z, eff.group);
+          campaignData.biomes[`${eff.id}::${z}::${target.name}`] = rolled;
+          if (!eff.canon && campaignData.generated[item.id]) {
+            target.biomeProfile = rolled;
+            target.notes = generateWorldDescription(target.spheres, z, rolled, eff.group);
+          }
+          persistOverrides();
           openDossier('SYSTEM', item);
-        });
-      });
-
-      body.querySelectorAll('.reroll-biome-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const zKey = btn.dataset.rerollBiomeZone;
-          const bName = btn.dataset.rerollBiomeBody;
-          const zoneArr = (eff.zones && eff.zones[zKey]) || [];
-          let targetBody = null;
-          for (const b of zoneArr) {
-            if (b.name === bName) { targetBody = b; break; }
-            if (b.moons) {
-              const foundMoon = b.moons.find(m => m.name === bName);
-              if (foundMoon) { targetBody = foundMoon; break; }
-            }
-          }
-          if (targetBody && targetBody.spheres) {
-            if (!campaignData.biomes) campaignData.biomes = {};
-            const wKey = getWorldBiomeKey(eff.id, zKey, targetBody.name);
-            const rolled = rollBiomesForWorld(targetBody.spheres, zKey, eff.group);
-            campaignData.biomes[wKey] = rolled;
-            targetBody.biomeProfile = rolled;
-            saveCampaign();
-            openDossier('SYSTEM', item);
-          }
-        });
-      });
-
+        }
+      }));
       const genBtn = document.getElementById('btn-gen-sys') || document.getElementById('btn-reroll-sys');
-      if (genBtn) {
-        genBtn.addEventListener('click', () => {
-          if (campaignData.biomes) {
-            for (const k of Object.keys(campaignData.biomes)) {
-              if (k.startsWith(`${item.id}::`)) delete campaignData.biomes[k];
-            }
-          }
-          campaignData.generated[eff.id] = generateProceduralSystem(item);
-          if (getExplorationState(item) === 'unexplored') {
-            if (!campaignData.states) campaignData.states = {};
-            campaignData.states[item.id] = 'surveyed';
-          }
-          saveCampaign();
-          updateStarVisual(item);
-          openDossier('SYSTEM', item);
-        });
-      }
-
+      if (genBtn) genBtn.addEventListener('click', () => {
+        if (!campaignData.generated) campaignData.generated = {};
+        campaignData.generated[item.id] = generateProceduralSystem(item);
+        if (getExplorationState(item) === 'unexplored') {
+          if (!campaignData.states) campaignData.states = {};
+          campaignData.states[item.id] = 'surveyed';
+        }
+        persistOverrides(); updateStarVisual(item); openDossier('SYSTEM', item);
+      });
       const notesEl = document.getElementById('gm-notes');
-      if (notesEl) {
-        notesEl.addEventListener('input', () => {
-          campaignData.notes[eff.id] = notesEl.value;
-          saveCampaign();
-        });
-      }
+      if (notesEl) notesEl.addEventListener('input', () => {
+        if (!campaignData.notes) campaignData.notes = {};
+        campaignData.notes[eff.id] = notesEl.value;
+        persistOverrides();
+      });
     }
 
-    // Zoom & frame the selected system together with all <= 5.00 ly neighbors
     function focusById(id) {
-      if (id === 'DJINN') {
-        animateCameraTo(new THREE.Vector3(0, 0, 0), 18);
-        openDossier('DJINN', SINGULARITY);
-        return;
-      }
+      if (id === 'DJINN') { animateCameraTo(new THREE.Vector3(0, 0, 0), 18); openDossier('DJINN', SINGULARITY); return; }
       const wp = WAYPOINTS.find(w => w.id === id);
-      if (wp) {
-        animateCameraTo(new THREE.Vector3(...wp.visualCoords), 24);
-        openDossier('WAYPOINT', wp);
-        return;
-      }
+      if (wp) { animateCameraTo(new THREE.Vector3(...wp.visualCoords), 24); openDossier('WAYPOINT', wp); return; }
       const sys = systems.find(s => s.id === id);
       if (sys) {
         const center = new THREE.Vector3(...sys.coords);
-        const neighbors = neighborsMap.get(sys.id) || [];
-        let maxNeighborDist = 3.6;
-        for (const { dist } of neighbors) {
-          if (dist > maxNeighborDist) maxNeighborDist = dist;
-        }
-        // Compute camera distance from vertical FOV so the star + all <= 5 ly neighbors sit cleanly inside the viewport
-        const fovRad = THREE.MathUtils.degToRad(camera.fov);
-        const fitDist = (maxNeighborDist * 1.35) / Math.tan(fovRad / 2);
-        const frameDist = Math.max(10.0, Math.min(16.5, fitDist));
-        animateCameraTo(center, frameDist);
+        let maxD = 3.6;
+        for (const { dist } of (neighborsMap.get(sys.id) || [])) if (dist > maxD) maxD = dist;
+        const fitDist = (maxD * 1.35) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+        animateCameraTo(center, Math.max(10.0, Math.min(16.5, fitDist)));
         openDossier('SYSTEM', sys);
       }
     }
@@ -1545,39 +1204,69 @@
     function animateCameraTo(targetVec, dist) {
       const dir = camera.position.clone().sub(controls.target).normalize();
       if (dir.lengthSq() < 0.01) dir.set(0, 0.45, 0.9).normalize();
-      camAnim = {
-        startTarget: controls.target.clone(),
-        endTarget: targetVec.clone(),
-        startPos: camera.position.clone(),
-        endPos: targetVec.clone().add(dir.multiplyScalar(dist)),
-        t: 0
-      };
+      camAnim = { startTarget: controls.target.clone(), endTarget: targetVec.clone(), startPos: camera.position.clone(), endPos: targetVec.clone().add(dir.multiplyScalar(dist)), t: 0 };
     }
 
-    // =========================================================================
-    // 6. FILTERS, SEARCH, RAYCASTING & SHARE LINKS
-    // =========================================================================
     function applyFilter() {
-      for (const sys of systems) {
-        const m = meshById.get(sys.id);
-        const vis = activeFilter === 'ALL' || sys.group === activeFilter;
-        if (m) m.visible = vis;
-      }
+      for (const sys of systems) { const m = meshById.get(sys.id); if (m) m.visible = (activeFilter === 'ALL' || sys.group === activeFilter); }
     }
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.classList.remove('border-cyan/60', 'bg-cyan/20', 'text-white', 'font-bold');
-          b.classList.add('border-hair', 'bg-void/70');
-        });
-        btn.classList.add('border-cyan/60', 'bg-cyan/20', 'text-white', 'font-bold');
-        applyFilter();
+    function syncTimelineBounds() {
+      const s = document.getElementById('timeline-slider'); if (!s) return;
+      s.min = '-27'; s.max = String(maxTimelineNY);
+      if (currentNY < -27) currentNY = -27;
+      if (currentNY > maxTimelineNY) currentNY = maxTimelineNY;
+      s.value = String(currentNY);
+    }
+
+    function applyTimelineFrame() {
+      for (const sys of systems) updateStarVisual(sys);
+      updateTimelineRoutes();
+      updateDiplomacyLines();
+      linkGroup.children.forEach(line => {
+        if (line.material) {
+          if (line.userData.baseOpacity === undefined) line.userData.baseOpacity = line.material.opacity;
+          line.material.opacity = timelineMode ? line.userData.baseOpacity * 0.25 : line.userData.baseOpacity;
+        }
       });
-    });
+
+      const badge = document.getElementById('tl-mode-badge');
+      const era = document.getElementById('tl-era-label');
+      const nyEl = document.getElementById('tl-ny-readout');
+      const ticker = document.getElementById('tl-ticker-btn');
+      const mBtn = document.getElementById('btn-tl-mode');
+
+      if (!timelineMode) {
+        badge.textContent = 'LIVE MAP';
+        badge.className = 'px-1.5 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold shrink-0';
+        mBtn.textContent = 'Timeline'; nyEl.textContent = 'LIVE'; era.textContent = 'Present-Day Cluster State';
+        ticker.classList.add('hidden');
+      } else {
+        badge.textContent = 'TIMELINE';
+        badge.className = 'px-1.5 py-0.5 rounded border border-gold/60 bg-gold/15 text-amber-200 font-bold shrink-0';
+        mBtn.textContent = 'Exit Timeline'; nyEl.textContent = `${currentNY} NY`;
+        document.getElementById('timeline-slider').value = String(currentNY);
+        era.textContent = currentNY < 0 ? 'Unseen Machine Era · ARK-Alpha' : currentNY <= 158 ? 'Golden Path Expansion Era' : 'Frontier Osvoy & Nation Era';
+        const past = getAllEvents().filter(e => e.ny <= currentNY);
+        const last = past[past.length - 1];
+        if (last) { ticker.textContent = `[${last.ny} NY] ${last.title}`; ticker.dataset.sysId = last.systemId || ''; ticker.classList.remove('hidden'); }
+        else ticker.classList.add('hidden');
+      }
+      if (selectedId) { const sys = systems.find(s => s.id === selectedId); if (sys) openDossier('SYSTEM', sys); }
+    }
+
+    // =========================================================================
+    // 6. EVENT WIRING
+    // =========================================================================
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('border-cyan/60','bg-cyan/20','text-white','font-bold'); b.classList.add('border-hair','bg-void/70'); });
+      btn.classList.add('border-cyan/60','bg-cyan/20','text-white','font-bold');
+      applyFilter();
+    }));
 
     document.getElementById('toggle-links').addEventListener('change', e => (linkGroup.visible = e.target.checked));
+    document.getElementById('toggle-diplomacy').addEventListener('change', () => updateDiplomacyLines());
     document.getElementById('toggle-waypoints').addEventListener('change', e => (waypointGroup.visible = e.target.checked));
     document.getElementById('btn-reset-cam').addEventListener('click', () => animateCameraTo(new THREE.Vector3(0, 0, 0), 44));
     document.getElementById('btn-focus-betel').addEventListener('click', () => focusById('WP-BETELGEUSE'));
@@ -1585,14 +1274,18 @@
     document.getElementById('btn-close-dossier').addEventListener('click', () => {
       document.getElementById('dossier-panel').classList.add('hidden');
       if (selectionRing) selectionRing.visible = false;
-      highlightLinkGroup.clear();
-      selectedNeighborIds.clear();
-      selectedId = null;
+      highlightLinkGroup.clear(); selectedNeighborIds.clear(); selectedId = null;
     });
 
-    // Search
-    const searchInput = document.getElementById('search-input');
-    const searchResults = document.getElementById('search-results');
+    document.getElementById('btn-tl-mode').addEventListener('click', () => { timelineMode = !timelineMode; if (!timelineMode) { isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; } applyTimelineFrame(); });
+    document.getElementById('btn-tl-play').addEventListener('click', () => { if (!timelineMode) { timelineMode = true; if (currentNY >= maxTimelineNY) currentNY = -27; } isPlaying = !isPlaying; document.getElementById('btn-tl-play').innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;'; lastPlayTick = performance.now(); applyTimelineFrame(); });
+    document.getElementById('btn-tl-speed').addEventListener('click', () => { playSpeedIdx = (playSpeedIdx + 1) % PLAY_SPEEDS.length; document.getElementById('btn-tl-speed').textContent = `${PLAY_SPEEDS[playSpeedIdx]}x`; });
+    document.getElementById('timeline-slider').addEventListener('input', e => { timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; currentNY = Number(e.target.value); applyTimelineFrame(); });
+    document.querySelectorAll('.tl-jump-btn').forEach(b => b.addEventListener('click', () => { timelineMode = true; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; currentNY = Number(b.dataset.jumpNy); applyTimelineFrame(); }));
+    document.getElementById('btn-jump-live').addEventListener('click', () => { timelineMode = false; isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; applyTimelineFrame(); });
+    document.getElementById('tl-ticker-btn').addEventListener('click', e => { if (e.currentTarget.dataset.sysId) focusById(e.currentTarget.dataset.sysId); });
+
+    const searchInput = document.getElementById('search-input'), searchResults = document.getElementById('search-results');
     searchInput.addEventListener('input', () => {
       const q = searchInput.value.trim().toLowerCase();
       if (!q) { searchResults.classList.add('hidden'); return; }
@@ -1600,28 +1293,12 @@
         ...WAYPOINTS.filter(w => w.name.toLowerCase().includes(q) || w.id.toLowerCase().includes(q)).map(w => ({ id: w.id, label: `★ ${w.name}`, sub: `${w.trueDistanceLy} ly` })),
         ...systems.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || (s.role || '').toLowerCase().includes(q)).slice(0, 14).map(s => ({ id: s.id, label: `${s.id} · ${s.name}`, sub: s.spectral }))
       ];
-      if (!matches.length) {
-        searchResults.innerHTML = '<div class="px-2.5 py-2 text-slate-500">No matching systems.</div>';
-      } else {
-        searchResults.innerHTML = matches.map(m => `
-          <button data-id="${m.id}" class="w-full px-2.5 py-1.5 flex items-center justify-between hover:bg-cyan/15 text-left">
-            <span class="text-slate-100">${m.label}</span>
-            <span class="text-slate-400 text-[10px]">${m.sub}</span>
-          </button>`).join('');
-        searchResults.querySelectorAll('button').forEach(b => {
-          b.addEventListener('click', () => {
-            focusById(b.dataset.id);
-            searchResults.classList.add('hidden');
-            searchInput.value = '';
-          });
-        });
-      }
+      searchResults.innerHTML = matches.length ? matches.map(m => `<button data-id="${m.id}" class="w-full px-2.5 py-1.5 flex items-center justify-between hover:bg-cyan/15 text-left"><span class="text-slate-100">${m.label}</span><span class="text-slate-400 text-[10px]">${m.sub}</span></button>`).join('') : '<div class="px-2.5 py-2 text-slate-500">No matching systems.</div>';
+      searchResults.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { focusById(b.dataset.id); searchResults.classList.add('hidden'); searchInput.value = ''; }));
       searchResults.classList.remove('hidden');
     });
 
-    // Raycast click -> Zoom & frame neighbors + open dossier
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
+    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
     canvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
     canvas.addEventListener('pointerup', e => {
@@ -1631,93 +1308,41 @@
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes.filter(m => m.visible), false);
-      if (hits.length) {
-        const { data } = hits[0].object.userData;
-        focusById(data.id);
-      }
+      if (hits.length) focusById(hits[0].object.userData.data.id);
     });
 
-    // Fog-of-War Share Link
     document.getElementById('btn-copy-share').addEventListener('click', async () => {
       if (!selectedId) return;
-      const tier = Number(document.getElementById('share-tier').value);
-      const payload = btoa(JSON.stringify({ id: selectedId, tier }));
-      const url = `${location.origin}${location.pathname}#share=${payload}`;
+      const url = `${location.origin}${location.pathname}#share=${btoa(JSON.stringify({ id: selectedId, tier: Number(document.getElementById('share-tier').value) }))}`;
       try { await navigator.clipboard.writeText(url); } catch (e) {}
-      const btn = document.getElementById('btn-copy-share');
-      btn.textContent = 'Copied!';
-      setTimeout(() => (btn.textContent = 'Copy Link'), 1400);
+      const btn = document.getElementById('btn-copy-share'); btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = 'Copy Link'), 1400);
     });
-
     document.getElementById('btn-exit-fow').addEventListener('click', () => {
-      fowMode = null;
-      history.replaceState(null, '', location.pathname);
-      document.getElementById('fow-banner').classList.add('hidden');
-      if (selectedId) {
-        const sys = systems.find(s => s.id === selectedId);
-        if (sys) openDossier('SYSTEM', sys);
-      }
+      fowMode = null; history.replaceState(null, '', location.pathname); document.getElementById('fow-banner').classList.add('hidden');
+      if (selectedId) { const s = systems.find(x => x.id === selectedId); if (s) openDossier('SYSTEM', s); }
     });
 
-    // Export / Import .tvg
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const enrichedSystems = systems.map(s => {
-        const clone = structuredClone(s);
-        if (clone.zones) {
-          for (const zKey of ['red', 'green', 'blue', 'white']) {
-            for (const b of (clone.zones[zKey] || [])) {
-              if (b.spheres) {
-                const bp = getWorldBiomes(clone, zKey, b);
-                b.biomeProfile = bp;
-                b.biomes = bp.list;
-              }
-              for (const m of (b.moons || [])) {
-                if (m.spheres) {
-                  const bp = getWorldBiomes(clone, zKey, m);
-                  m.biomeProfile = bp;
-                  m.biomes = bp.list;
-                }
-              }
-            }
-          }
-        }
-        return clone;
-      });
-      const bundle = {
-        meta: { name: 'Asterism Rhapsody — Djinn Cluster (113 Systems)', version: '2.4.0', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
-        systems: enrichedSystems,
-        campaign: campaignData
-      };
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'cluster-data.tvg';
-      a.click();
-    });
-
-    document.getElementById('btn-import').addEventListener('click', () => document.getElementById('file-import').click());
-    document.getElementById('file-import').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed.systems)) systems = parsed.systems;
-        if (parsed.campaign) { campaignData = { version: 2, generated: {}, notes: {}, states: {}, biomes: {}, ...parsed.campaign }; saveCampaign(); }
+    // React live when user clicks Load .tvg / Reset in shared nav bar
+    window.addEventListener('asterism:store-change', (e) => {
+      const { bundle, reason } = e.detail || {};
+      if (reason === 'load-file' || reason === 'reset-canon') {
+        campaignData = bundle.canonOverrides || { generated: {}, notes: {}, states: {}, biomes: {} };
+        polities = bundle.colonies?.polities || {};
+        relations = bundle.colonies?.relations || {};
+        timelineEvents = Array.isArray(bundle.timeline?.events) ? bundle.timeline.events : [];
         buildScene();
-      } catch (err) {
-        alert('Could not parse .tvg / .json file.');
+        applyTimelineFrame();
       }
     });
 
     // =========================================================================
-    // 7. RENDER LOOP & LABEL PROJECTION
+    // 7. RENDER LOOP & BOOT
     // =========================================================================
     function resize() {
       const wrap = document.getElementById('canvas-wrap');
-      const w = wrap.clientWidth, h = wrap.clientHeight;
-      camera.aspect = w / h;
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
     }
     window.addEventListener('resize', resize);
 
@@ -1727,20 +1352,14 @@
       const showAll = document.getElementById('toggle-all-labels').checked;
       const showWp = document.getElementById('toggle-waypoints').checked;
       const w = canvas.clientWidth, h = canvas.clientHeight;
-
       for (const item of labelElems.values()) {
         const isWp = item.id.startsWith('WP-');
-        const isSelected = item.id === selectedId;
-        const isNeighbor = selectedNeighborIds.has(item.id);
+        const isSel = item.id === selectedId, isNb = selectedNeighborIds.has(item.id);
         const mesh = meshById.get(item.id);
-        const visibleMesh = isWp ? showWp : (mesh ? mesh.visible : true);
-        const shouldShow = visibleMesh && (showAll || (showKey && item.isKey) || isSelected || isNeighbor);
-
-        item.el.classList.toggle('is-selected', isSelected);
-        item.el.classList.toggle('is-neighbor', !isSelected && isNeighbor);
-
-        if (!shouldShow) { item.el.style.display = 'none'; continue; }
-
+        const vis = isWp ? showWp : (mesh ? mesh.visible : true);
+        item.el.classList.toggle('is-selected', isSel);
+        item.el.classList.toggle('is-neighbor', !isSel && isNb);
+        if (!(vis && (showAll || (showKey && item.isKey) || isSel || isNb))) { item.el.style.display = 'none'; continue; }
         projVec.copy(item.pos).project(camera);
         if (projVec.z > 1) { item.el.style.display = 'none'; continue; }
         item.el.style.display = 'block';
@@ -1751,6 +1370,14 @@
 
     function animate(now) {
       requestAnimationFrame(animate);
+      if (isPlaying && timelineMode) {
+        if (now - lastPlayTick >= 550 / PLAY_SPEEDS[playSpeedIdx]) {
+          lastPlayTick = now;
+          currentNY = Math.min(maxTimelineNY, currentNY + (PLAY_SPEEDS[playSpeedIdx] >= 10 ? 5 : 1));
+          if (currentNY >= maxTimelineNY) { isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; }
+          applyTimelineFrame();
+        }
+      }
       if (camAnim) {
         camAnim.t = Math.min(1, camAnim.t + 0.055);
         const k = 1 - Math.pow(1 - camAnim.t, 3);
@@ -1759,20 +1386,24 @@
         if (camAnim.t >= 1) camAnim = null;
       }
       if (selectionRing && selectionRing.visible) selectionRing.lookAt(camera.position);
-      if (betelPulseMesh) {
-        const s = 7.2 + Math.sin(now * 0.004) * 1.4;
-        betelPulseMesh.scale.set(s, s, 1);
-      }
+      if (betelPulseMesh) { const s = 7.2 + Math.sin(now * 0.004) * 1.4; betelPulseMesh.scale.set(s, s, 1); }
       controls.update();
       renderer.render(scene, camera);
       updateLabels();
     }
 
-    // Boot
     (async () => {
       resize();
-      await tryLoadExternalCluster();
+      // Wait briefly for nav.js to load asterism-store.js if not yet ready
+      if (!window.AsterismStore) {
+        await new Promise(resolve => {
+          const t = setInterval(() => { if (window.AsterismStore) { clearInterval(t); resolve(); } }, 50);
+          setTimeout(() => { clearInterval(t); resolve(); }, 1500);
+        });
+      }
+      await syncFromStore();
       buildScene();
+      applyTimelineFrame();
 
       if (location.hash.startsWith('#share=')) {
         try {
@@ -1785,7 +1416,6 @@
           }
         } catch (e) {}
       }
-
       requestAnimationFrame(animate);
     })();
   </script>
