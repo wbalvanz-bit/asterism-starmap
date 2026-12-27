@@ -863,6 +863,18 @@
       return list.reduce((min, p) => (p.ny < min.ny ? p : min), list[0]);
     }
 
+    function getLatestNationYear(sysId) {
+      const pol = state.polities[sysId];
+      if (!pol) return null;
+      const evts = getAllEvents().filter(e =>
+        e.systemId === sysId &&
+        ['zakrep', 'smena', 'osvoy', 'treaty'].includes((e.category || '').toLowerCase())
+      );
+      const latestEvtNy = evts.length ? Math.max(...evts.map(e => Number(e.ny))) : -Infinity;
+      const candidates = [latestEvtNy, Number(pol.zakrepNy), Number(pol.ny)].filter(n => Number.isFinite(n));
+      return candidates.length ? Math.max(...candidates) : pol.ny;
+    }
+
     function updateNextTurnButton() {
       const btn = document.getElementById('btn-next-polity');
       if (!btn) return;
@@ -2420,8 +2432,8 @@
           </div>` : ''}
         <div class="space-y-1.5">
           ${evts.length ? evts.map(ev => `
-            <button data-jump-ny="${ev.ny}" class="sys-evt-btn w-full text-left px-2.5 py-2 rounded border ${!timelineMode || ev.ny <= currentNY ? 'border-hair bg-void/80 hover:border-gold text-slate-200' : 'border-hair/40 bg-void/40 text-slate-500'} transition-colors">
-              <div class="flex justify-between font-mono text-[10px]"><span class="${ev.ny < -27 ? 'text-violet-300' : 'text-gold'} font-bold">${ev.ny} NY</span><span class="uppercase text-[9px] text-slate-400">${ev.category}</span></div>
+            <button data-jump-ny="${ev.ny}" class="sys-evt-btn w-full text-left px-2.5 py-2 rounded border ${ev.category === 'zakrep' ? 'border-gold/70 bg-gold/10 hover:border-amber-300 text-amber-100' : (!timelineMode || ev.ny <= currentNY ? 'border-hair bg-void/80 hover:border-gold text-slate-200' : 'border-hair/40 bg-void/40 text-slate-500')} transition-colors">
+              <div class="flex justify-between font-mono text-[10px]"><span class="${ev.ny < -27 ? 'text-violet-300' : 'text-gold'} font-bold">${ev.ny} NY</span><span class="uppercase text-[9px] ${ev.category === 'zakrep' ? 'text-amber-200 font-bold' : 'text-slate-400'}">${ev.category}</span></div>
               <div class="text-[11px] font-medium mt-0.5">${ev.title}</div>
             </button>`).join('') : '<div class="font-mono text-[11px] text-slate-500">No historical milestones logged for this system yet.</div>'}
         </div>`;
@@ -2544,13 +2556,24 @@
       const box = document.getElementById('chronicle-list');
       box.innerHTML = list.map(ev => {
         const canDel = !fowMode && (ev.source === 'campaign' || ev.source === 'official-canon');
+        const isZakrep = ev.category === 'zakrep';
+        const rowCls = isZakrep
+          ? 'border-gold/70 bg-gold/10 hover:border-amber-300 shadow-[0_0_12px_rgba(245,176,65,0.14)]'
+          : 'border-hair bg-void/75 hover:border-cyan/60';
+        const badgeCls = isZakrep
+          ? 'border-gold bg-gold/25 text-amber-100 font-bold'
+          : 'border-hair bg-panel text-cyan';
+        const nyCls = isZakrep
+          ? 'text-gold'
+          : (ev.ny < -27 ? 'text-violet-300' : 'text-gold');
+
         return `
-          <div class="rounded-lg border border-hair bg-void/75 hover:border-cyan/60 flex items-center justify-between gap-2 px-3 py-2 transition-colors">
+          <div class="rounded-lg border ${rowCls} flex items-center justify-between gap-2 px-3 py-2 transition-colors">
             <button data-ny="${ev.ny}" data-sid="${ev.systemId || ''}" class="chron-row flex-1 text-left min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="${ev.ny < -27 ? 'text-violet-300' : 'text-gold'} font-bold">${ev.ny} NY</span>
-                <span class="text-white font-sans font-semibold">${ev.title}</span>
-                <span class="text-[9.5px] px-1.5 py-0.5 rounded border border-hair bg-panel text-cyan uppercase">${ev.category || 'event'}</span>
+                <span class="${nyCls} font-bold">${ev.ny} NY</span>
+                <span class="${isZakrep ? 'text-amber-100' : 'text-white'} font-sans font-semibold">${ev.title}</span>
+                <span class="text-[9.5px] px-1.5 py-0.5 rounded border uppercase ${badgeCls}">${ev.category || 'event'}</span>
                 ${ev.systemId ? `<span class="text-[9.5px] text-slate-400">${ev.systemId}</span>` : ''}
               </div>
               ${ev.summary ? `<div class="font-sans text-[11px] text-slate-400 mt-0.5 truncate">${ev.summary}</div>` : ''}
@@ -2585,11 +2608,11 @@
         const fitDist = (maxD * 1.35) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
         animateCameraTo(center, Math.max(10.0, Math.min(16.5, fitDist)));
 
-        // Auto-snap timeline to this populated nation's latest year (GM mode only)
-        const pol = state.polities[sys.id];
-        if (!fowMode && pol && typeof pol.ny === 'number') {
+        // Auto-snap timeline to this nation's latest recorded entry (First Harvest or latest Smena)
+        const targetNy = getLatestNationYear(sys.id);
+        if (!fowMode && targetNy !== null) {
           selectedId = sys.id;
-          jumpTimelineToNY(pol.ny);
+          jumpTimelineToNY(targetNy);
           return;
         }
 
@@ -2619,7 +2642,16 @@
 
     document.querySelectorAll('#win-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
       activeTab = b.dataset.tab;
-      if (selectedId) { const sys = systems.find(s => s.id === selectedId); if (sys) openSystemWindow('SYSTEM', sys); }
+      if (selectedId) {
+        const sys = systems.find(s => s.id === selectedId);
+        if (sys) {
+          if (activeTab === 'nation' && !fowMode && state.polities[sys.id]) {
+            const targetNy = getLatestNationYear(sys.id);
+            if (targetNy !== null) { jumpTimelineToNY(targetNy); return; }
+          }
+          openSystemWindow('SYSTEM', sys);
+        }
+      }
     }));
 
     document.getElementById('toggle-links').addEventListener('change', e => (linkGroup.visible = e.target.checked));
@@ -2777,7 +2809,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.7',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.8',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
