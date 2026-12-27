@@ -1088,7 +1088,16 @@
 
     function buildResourceChartSVG(pol) {
       ensurePolityResources(pol);
-      const pts = pol.resourceHistory.slice().sort((a, b) => a.ny - b.ny);
+      let pts = pol.resourceHistory.slice().sort((a, b) => a.ny - b.ny);
+
+      // Filter resource snapshots to the active timeline year when scrubbing
+      if (timelineMode) {
+        pts = pts.filter(pt => Number(pt.ny) <= currentNY);
+        if (!pts.length) {
+          return `<div class="h-32 flex items-center justify-center font-mono text-[10px] text-slate-500">No resource history recorded as of ${currentNY} NY.</div>`;
+        }
+      }
+
       const activeKeys = RESOURCE_SERIES.filter(s => visibleSeries[s.key]);
       if (!activeKeys.length) {
         return `<div class="h-32 flex items-center justify-center font-mono text-[10px] text-slate-500">Toggle a resource above to plot.</div>`;
@@ -2768,7 +2777,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.6',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.7',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
