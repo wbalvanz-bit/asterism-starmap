@@ -122,6 +122,13 @@
       opacity: 0.4;
       filter: grayscale(0.8);
     }
+    /* Hide number input spinners cleanly for compact timeline year box */
+    #tl-ny-input::-webkit-outer-spin-button,
+    #tl-ny-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #tl-ny-input { -moz-appearance: textfield; }
   </style>
 
   <script type="importmap">
@@ -270,7 +277,7 @@
     </div>
 
     <!-- BOTTOM DOCKED TIMELINE SCRUBBER BAR -->
-    <section id="timeline-bar" class="absolute bottom-3 left-3 z-20 w-[740px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
+    <section id="timeline-bar" class="absolute bottom-3 left-3 z-20 w-[760px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
       <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-hair/70 font-mono text-[10px]">
         <div class="flex items-center gap-2 min-w-0">
           <span id="tl-mode-badge" class="px-1.5 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold shrink-0">LIVE CAMPAIGN</span>
@@ -283,7 +290,13 @@
         <button id="btn-tl-mode" class="px-2 py-1 rounded-md border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200 font-mono text-[10px] font-bold shrink-0 transition-colors">Timeline</button>
         <button id="btn-tl-play" class="w-7 h-7 rounded-md border border-hair bg-void/80 hover:border-gold text-gold font-mono text-xs flex items-center justify-center shrink-0 transition-colors" title="Play / Pause">&#9654;</button>
         <button id="btn-tl-speed" class="px-1.5 py-1 rounded-md border border-hair bg-void/80 hover:border-cyan text-slate-300 font-mono text-[10px] shrink-0" title="Playback Speed">1x</button>
-        <div id="tl-ny-readout" class="w-20 text-center font-mono text-xs font-bold text-gold bg-void/90 border border-hair rounded-md py-1 shrink-0">LIVE</div>
+
+        <!-- Direct Year Selector / Input -->
+        <div class="flex items-center bg-void/90 border border-hair focus-within:border-gold rounded-md px-1.5 py-0.5 shrink-0" title="Enter any NY year and press Enter">
+          <input id="tl-ny-input" type="number" step="1" placeholder="LIVE" class="w-12 bg-transparent text-center font-mono text-xs font-bold text-gold focus:outline-none" aria-label="Jump to NY Year" />
+          <span class="font-mono text-[9.5px] text-slate-500 ml-0.5 select-none">NY</span>
+        </div>
+
         <input id="timeline-slider" type="range" min="-27" max="220" step="1" value="158" class="flex-1 cursor-pointer" />
       </div>
 
@@ -1985,16 +1998,23 @@
         return;
       }
       const pol = state.polities[item.id];
+      const gpCanon = GP_TIMELINE_BY_ID.get(item.id);
+      const isCanonSpire = !!(gpCanon && gpCanon.spirefallNy !== null);
+
       if (!pol) {
         const parents = Object.values(state.polities);
         body.innerHTML = `
           <div class="p-4 rounded-xl border border-dashed border-cyan/40 bg-void/60 space-y-3">
             <div class="font-mono text-xs font-bold text-gold">// NO ACTIVE POLITY IN ${item.name.toUpperCase()}</div>
-            <p class="text-slate-300 leading-relaxed">Establish a new frontier settlement (<strong>Posyolok / Stanka</strong>) directly in this system. You can found it independently or launch an <strong>Osvoy</strong> expedition from an existing Spire/Nation.</p>
+            <p class="text-slate-300 leading-relaxed">Establish a new frontier settlement (<strong>Posyolok / Stanka</strong>) or drop a <strong>Spirefall</strong> in this system.</p>
             <div class="space-y-2 font-mono text-[11px]">
-              <input id="new-pol-name" type="text" value="Stanka ${item.name}" class="w-full px-2.5 py-1.5 rounded bg-panel border border-hair text-white" placeholder="Colony / Nation Name" />
+              <input id="new-pol-name" type="text" value="${isCanonSpire ? `${item.name} Directorate` : `Stanka ${item.name}`}" class="w-full px-2.5 py-1.5 rounded bg-panel border border-hair text-white" placeholder="Colony / Nation Name" />
+              <select id="new-pol-origin-type" class="w-full px-2.5 py-1.5 rounded bg-panel border border-hair text-slate-200">
+                <option value="spirefall" ${isCanonSpire ? 'selected' : ''}>Spirefall Founding (ARK-Alpha Drop · POP 4)</option>
+                <option value="colony" ${!isCanonSpire ? 'selected' : ''}>Frontier Colony (Osvoy / Cairn · POP 2)</option>
+              </select>
               <select id="new-pol-parent" class="w-full px-2.5 py-1.5 rounded bg-panel border border-hair text-slate-200">
-                <option value="">Independent Founding (160 NY)</option>
+                <option value="">Independent Founding (${isCanonSpire ? `${gpCanon.spirefallNy} NY` : '160 NY'})</option>
                 ${parents.map(p => `<option value="${p.systemId}">Origin: ${p.name} (${p.systemId} · ${p.ny} NY)</option>`).join('')}
               </select>
               <select id="new-pol-axis" class="w-full px-2.5 py-1.5 rounded bg-panel border border-hair text-slate-200">
@@ -2007,32 +2027,40 @@
                 <option value="K2">Dominant Faction: K2 Solar Corona (Axis K)</option>
                 <option value="K3">Dominant Faction: K3 Substrate Cult (Axis K)</option>
               </select>
-              <button id="btn-found-polity" class="w-full py-2 rounded-lg bg-gold text-void font-bold hover:bg-amber-300 transition-colors">Found Colony (Posyolok)</button>
+              <button id="btn-found-polity" class="w-full py-2 rounded-lg bg-gold text-void font-bold hover:bg-amber-300 transition-colors">${isCanonSpire ? 'Trigger Spirefall &amp; Found Spire' : 'Found Colony (Posyolok)'}</button>
             </div>
           </div>`;
         document.getElementById('btn-found-polity').addEventListener('click', () => {
           const name = document.getElementById('new-pol-name').value.trim() || `Stanka ${item.name}`;
+          const originType = document.getElementById('new-pol-origin-type').value;
+          const isSpirefall = originType === 'spirefall';
           const parentId = document.getElementById('new-pol-parent').value;
           const domF = document.getElementById('new-pol-axis').value;
           const facs = { A1:0, A2:0, A3:0, R1:0, R2:0, R3:0, K1:0, K2:0, K3:0 };
           facs[domF] = 6; facs[domF === 'R1' ? 'K1' : 'R1'] = 3; facs[domF === 'A1' ? 'A2' : 'A1'] = 1;
-          let foundingNy = 160;
+          let foundingNy = isCanonSpire ? gpCanon.spirefallNy : 160;
           if (parentId && state.polities[parentId]) {
             const pSys = systems.find(s => s.id === parentId);
             const d = pSys ? dist3D(pSys.coords, item.coords) : 4.0;
             foundingNy = state.polities[parentId].ny + transitTimes(d).tabletopNY + 1;
             setRelation(parentId, item.id, 1);
           }
+          const zakrepNy = isSpirefall ? (isCanonSpire && gpCanon.zakrepNy !== null ? gpCanon.zakrepNy : foundingNy + 24) : null;
           const newPol = {
             systemId: item.id, name, originSystemId: parentId || null,
-            foundingNy, zakrepNy: null, ny: foundingNy,
-            pop: 2, stb: 7, mcr: 10, fuel: 4, sparks: 1, lsm: 1,
-            scope: { S:8, C:8, O:8, P:8, E:8 }, factions: facs
+            foundingNy, zakrepNy, ny: foundingNy,
+            pop: isSpirefall ? 4 : 2, stb: 7, mcr: isSpirefall ? 12 : 10, fuel: isSpirefall ? 2 : 4, sparks: isSpirefall ? 0 : 1, lsm: isSpirefall ? 3 : 1,
+            scope: isSpirefall ? { S:10, C:10, O:7, P:9, E:10 } : { S:8, C:8, O:8, P:8, E:8 }, factions: facs
           };
-          newPol.resourceHistory = [{ ny: foundingNy, label: 'Founding', mcr: 10, fuel: 4, sparks: 1, lsm: 1 }];
+          newPol.resourceHistory = [{ ny: foundingNy, label: isSpirefall ? 'Spirefall' : 'Founding', mcr: newPol.mcr, fuel: newPol.fuel, sparks: newPol.sparks, lsm: newPol.lsm }];
           state.polities[item.id] = newPol;
-          state.states[item.id] = 'surveyed';
-          addTimelineEvent({ ny: foundingNy, systemId: item.id, systemName: item.name, category: 'osvoy', title: `${name} Founded in ${item.name}`, originSystemId: parentId || null });
+          state.states[item.id] = isSpirefall ? 'populated' : 'surveyed';
+          addTimelineEvent({
+            ny: foundingNy, systemId: item.id, systemName: item.name,
+            category: isSpirefall ? 'arrival' : 'osvoy',
+            title: isSpirefall ? `Spirefall — ${name} Anchored in ${item.name}` : `${name} Founded in ${item.name}`,
+            originSystemId: parentId || null
+          });
           updateStarVisual(item);
           updateNextTurnButton();
           document.getElementById('hud-count').textContent = `${systems.length} Stars · ${Object.keys(state.polities).length} Nations`;
@@ -2050,6 +2078,7 @@
 
       const factionTotal = Object.values(pol.factions).reduce((a, b) => a + b, 0);
       const neighbors = neighborsMap.get(item.id) || [];
+      const spirefallNy = pol.foundingNy ?? (gpCanon?.spirefallNy ?? null);
 
       body.innerHTML = `
         <div class="rounded-lg border border-gold/40 bg-void/75 p-2.5 space-y-2">
@@ -2063,6 +2092,28 @@
               <div class="text-[9.5px] text-slate-400">POP ${pol.pop} (10<sup>${pol.pop}</sup>)</div>
             </div>
           </div>
+
+          <!-- Spirefall / Zakrep Lifecycle Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-hair/60 font-mono text-[9.5px]">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-panel border border-hair text-slate-300">
+                ${isCanonSpire ? 'Spirefall' : 'Founded'}: <strong class="text-white">${spirefallNy !== null ? `${spirefallNy} NY` : '—'}</strong>
+              </span>
+              <span class="px-1.5 py-0.5 rounded border ${pol.zakrepNy !== null && pol.zakrepNy !== undefined ? 'border-gold/60 bg-gold/10 text-amber-200' : 'border-hair bg-panel text-slate-400'}">
+                Zakrep: <strong>${pol.zakrepNy !== null && pol.zakrepNy !== undefined ? `${pol.zakrepNy} NY` : 'Pending (POP 4)'}</strong>
+              </span>
+            </div>
+            ${isCanonSpire ? `
+              <div class="flex items-center gap-1">
+                <button id="btn-jump-spirefall" class="px-1.5 py-0.5 rounded border border-cyan/50 bg-cyan/15 hover:bg-cyan/25 text-sky-200" title="Snap timeline to Spirefall year (${spirefallNy} NY)">
+                  Jump Spirefall
+                </button>
+                <button id="btn-log-spirefall" class="px-1.5 py-0.5 rounded border border-gold/50 bg-gold/15 hover:bg-gold/25 text-amber-200" title="Log a Spirefall event at this system's current NY or canon year">
+                  Log Spirefall
+                </button>
+              </div>` : ''}
+          </div>
+
           <div class="grid grid-cols-5 gap-1 font-mono text-[10px] text-center">
             <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">STB</span><strong class="text-emerald-300">${pol.stb}</strong></div>
             <div class="rounded bg-panel border border-hair py-1"><span class="text-slate-500 block text-[8px]">MCr</span><strong class="text-amber-200">${pol.mcr}</strong></div>
@@ -2160,6 +2211,25 @@
 
       document.getElementById('btn-sync-ny')?.addEventListener('click', () => {
         jumpTimelineToNY(pol.ny);
+      });
+
+      document.getElementById('btn-jump-spirefall')?.addEventListener('click', () => {
+        if (spirefallNy !== null) jumpTimelineToNY(spirefallNy);
+      });
+
+      document.getElementById('btn-log-spirefall')?.addEventListener('click', () => {
+        const targetYear = spirefallNy !== null ? spirefallNy : pol.ny;
+        addTimelineEvent({
+          ny: targetYear,
+          systemId: item.id,
+          systemName: item.name,
+          category: 'arrival',
+          title: `${gpCanon?.role || 'Spire'} Spirefall on ${item.name} (${pol.name})`,
+          summary: `Canon Spirefall drop logged for ${pol.name} at ${targetYear} NY.`,
+          originSystemId: gpCanon?.prev || null
+        });
+        recordResourceSnapshot(pol, `Spirefall (${targetYear} NY)`);
+        jumpTimelineToNY(targetYear);
       });
 
       document.getElementById('sel-smena-clock')?.addEventListener('change', e => {
@@ -2509,20 +2579,23 @@
 
       const badge = document.getElementById('tl-mode-badge');
       const era = document.getElementById('tl-era-label');
-      const nyEl = document.getElementById('tl-ny-readout');
+      const nyInput = document.getElementById('tl-ny-input');
       const ticker = document.getElementById('tl-ticker-btn');
       const mBtn = document.getElementById('btn-tl-mode');
 
       if (!timelineMode) {
         badge.textContent = 'LIVE CAMPAIGN';
         badge.className = 'px-1.5 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold shrink-0';
-        mBtn.textContent = 'Timeline'; nyEl.textContent = 'LIVE'; era.textContent = 'Present-Day Cluster State';
+        mBtn.textContent = 'Timeline';
+        if (nyInput && document.activeElement !== nyInput) nyInput.value = '';
+        era.textContent = 'Present-Day Cluster State';
         ticker.classList.add('hidden');
       } else {
         const isPre = currentNY < -27;
         badge.textContent = isPre ? 'PRE-ARRIVAL' : 'TIMELINE';
         badge.className = isPre ? 'px-1.5 py-0.5 rounded border border-violet-400/60 bg-violet-500/20 text-violet-200 font-bold shrink-0' : 'px-1.5 py-0.5 rounded border border-gold/60 bg-gold/15 text-amber-200 font-bold shrink-0';
-        mBtn.textContent = 'Exit Timeline'; nyEl.textContent = `${currentNY} NY`;
+        mBtn.textContent = 'Exit Timeline';
+        if (nyInput && document.activeElement !== nyInput) nyInput.value = String(currentNY);
         document.getElementById('timeline-slider').value = String(currentNY);
         era.textContent = isPre ? 'Pre-Arrival Era · Shadow Arks (ARK-Beta & ARK-Gamma)' : currentNY < 0 ? 'Unseen Machine Era · ARK-Alpha' : currentNY <= 158 ? 'Golden Path Expansion Era' : 'Frontier Osvoy & Nation Era';
         const past = getAllEvents().filter(e => e.ny <= currentNY);
@@ -2760,6 +2833,25 @@
       if (hits.length) focusById(hits[0].object.userData.data.id);
     });
 
+    // Direct Year Input Wiring
+    const nyInputEl = document.getElementById('tl-ny-input');
+    const applyTypedYear = () => {
+      if (!nyInputEl) return;
+      const val = nyInputEl.value.trim();
+      if (val === '') {
+        timelineMode = false; isPlaying = false;
+        document.getElementById('btn-tl-play').innerHTML = '&#9654;';
+        applyTimelineFrame();
+        return;
+      }
+      const yr = parseInt(val, 10);
+      if (!Number.isNaN(yr)) jumpTimelineToNY(yr);
+    };
+    nyInputEl?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); applyTypedYear(); nyInputEl.blur(); }
+    });
+    nyInputEl?.addEventListener('change', applyTypedYear);
+
     document.getElementById('btn-tl-mode').addEventListener('click', () => { timelineMode = !timelineMode; if (!timelineMode) { isPlaying = false; document.getElementById('btn-tl-play').innerHTML = '&#9654;'; } applyTimelineFrame(); });
     document.getElementById('btn-tl-play').addEventListener('click', () => { if (!timelineMode) { timelineMode = true; if (currentNY >= maxTimelineNY) currentNY = Number(document.getElementById('timeline-slider').min); } isPlaying = !isPlaying; document.getElementById('btn-tl-play').innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;'; lastPlayTick = performance.now(); applyTimelineFrame(); });
     document.getElementById('btn-tl-speed').addEventListener('click', () => { playSpeedIdx = (playSpeedIdx + 1) % PLAY_SPEEDS.length; document.getElementById('btn-tl-speed').textContent = `${PLAY_SPEEDS[playSpeedIdx]}x`; });
@@ -2809,7 +2901,7 @@
 
     document.getElementById('btn-export')?.addEventListener('click', () => {
       const bundle = {
-        tvgFormat: 'asterism-unified-cluster', version: '3.9.8',
+        tvgFormat: 'asterism-unified-cluster', version: '3.9.9',
         meta: { name: 'Asterism Rhapsody — Unified Djinn Cluster Campaign', jumpRangeLy: JUMP_RANGE, waypoints: WAYPOINTS },
         systems, state
       };
