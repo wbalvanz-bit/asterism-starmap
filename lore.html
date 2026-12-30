@@ -144,6 +144,42 @@
     }
     .md-prose tr:last-child td { border-bottom: none; }
 
+    /* Inline Glossary Terms (<dfn>) + Floating Tooltip */
+    #art-body dfn.lore-term {
+      font-style: italic;
+      color: #bae6fd;
+      border-bottom: 1px dotted rgba(56, 189, 248, 0.75);
+      cursor: help;
+      border-radius: 2px;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    #art-body dfn.lore-term:hover,
+    #art-body dfn.lore-term:focus {
+      color: #fde68a;
+      border-bottom-color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.1);
+      outline: none;
+    }
+
+    #lore-tooltip {
+      position: fixed;
+      z-index: 60;
+      max-width: 295px;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.65);
+      background: rgba(8, 14, 24, 0.97);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #lore-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .entry-btn.is-active {
       background: rgba(56, 189, 248, 0.15);
       border-color: rgba(56, 189, 248, 0.6);
@@ -208,7 +244,7 @@
       <div class="pt-3 border-t border-hair space-y-2">
         <div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">Modular Packs &amp; GitHub Authoring</div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Loads <code class="font-mono text-amber-200">manifest.tvg</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.tvg</code> files from <code class="font-mono text-amber-200">data/lore/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback). Use <strong>Import .md / .tvg</strong> to load optional GM or expansion packs locally in your browser.
+          Loads <code class="font-mono text-amber-200">manifest.tvg</code> and any <code class="font-mono text-cyan">.md</code> or <code class="font-mono text-emerald-300">.tvg</code> files from <code class="font-mono text-amber-200">data/lore/</code> (with silent <code class="font-mono text-slate-300">.json</code> fallback). Hover or tap <span class="italic text-sky-200 border-b border-dotted border-cyan/75">dotted italicized terms</span> for inline glossary definitions.
         </p>
         <button type="button" id="btn-download-current" class="w-full px-3 py-1.5 rounded-md border border-hair bg-inset hover:border-cyan text-slate-300 hover:text-white font-mono text-[10.5px] transition-colors">
           Download Current Module
@@ -332,10 +368,11 @@
       // =======================================================================
       // 1. PLAYER-FACING CANON LORE ARCHIVE (FREE CONTENT ONLY — ZERO GM SPOILERS)
       //    Entries 01–10: Unified Codex including Sons of Thomas, The Seamless,
-      //    and The Mythans & Exorcist Branch.
+      //    and The Mythans & Exorcist Branch + Inline <dfn> Glossary Tooltips.
       //    Optional GM/expansion packs can be imported locally via Import .md / .tvg.
       // =======================================================================
       const LOCAL_LORE_KEY = "asterism_rhapsody_lore_v1";
+      const LOCAL_GLOSSARY_KEY = "asterism_rhapsody_lore_glossary_v1";
 
       const isDataFormat = (fmt) => {
         const f = String(fmt || "").toLowerCase();
@@ -343,6 +380,203 @@
       };
 
       const toTvgFilename = (file, id) => String(file || `${id}.tvg`).replace(/\.json$/i, ".tvg");
+
+      // =======================================================================
+      // 1B. PLAYER-SAFE INLINE GLOSSARY (BACKED BY PLAYER'S MASTER GLOSSARY)
+      //     Automatically upgrades matching <em> terms in Markdown prose to
+      //     semantic <dfn class="lore-term"> with hover/focus/tap popovers.
+      // =======================================================================
+      const INLINE_GLOSSARY = {
+        // --- Syncretic Tech Liturgy ---
+        "tabernacle":   { tag: "Liturgy · Hardware", def: "Portable quantum-link terminal kept physically latched under Rule One." },
+        "reliquary":    { tag: "Liturgy · Hardware", def: "Shipboard or Spire Simulated Sentience (SS) mainframe core." },
+        "rosary":       { tag: "Liturgy · Protocol", def: "Manual diagnostic checklist or maintenance slate (also called a tasbih)." },
+        "tasbih":       { tag: "Liturgy · Protocol", def: "Shared liturgical term for a manual diagnostic checklist or maintenance slate." },
+        "recitation":   { tag: "Liturgy · Protocol", def: "Formal query procedure for polling an SS advisory terminal before manual verification." },
+        "litany":       { tag: "Liturgy · Protocol", def: "Ritualized console query or checklist spoken during shipboard diagnostics." },
+        "optic fast":   { tag: "Liturgy · Protocol", def: "Pre-burn sensory dampening routine—eyes off displays, hands on analog haptics." },
+        "ablution":     { tag: "Liturgy · Protocol", def: "Shared liturgical term for pre-jump sensory dampening and console preparation." },
+        "hijab":        { tag: "Liturgy · Rule One", def: "The physical air-gap veil separating thinking software from physical actuators." },
+        "veil":         { tag: "Liturgy · Rule One", def: "Deck synonym for the hijab—the physical Rule One air-gap." },
+        "waswas":       { tag: "Liturgy · Hazard",   def: "Uncanny static, whispers, or hallucinated bleed-through from the Substrate." },
+        "qarin":        { tag: "Liturgy · Hazard",   def: "A suspected haunted or compromised SS core wearing a machine's voice." },
+
+        // --- Scandinavian Shipboard Hardware (NO/SV) ---
+        "rygg":         { tag: "Hardware · NO/SV", def: "Central structural spine of a spacecraft or cannibalized Cairn Anchorage." },
+        "skrog":        { tag: "Hardware · NO/SV", def: "External pressure hull and whipple armor plating." },
+        "skott":        { tag: "Hardware · NO/SV", def: "Internal pressure bulkhead dividing ship compartments." },
+        "ovn":          { tag: "Hardware · NO/SV", def: "Fusion reactor core furnace." },
+        "dyse":         { tag: "Hardware · NO/SV", def: "Magnetic thrust nozzle for fusion exhaust." },
+        "felle":        { tag: "Hardware · NO/SV", def: "Electromagnetic Penning trap holding antimatter spark fuel." },
+        "ving":         { tag: "Hardware · NO/SV", def: "Deployable thermal radiator fin (retracted in dense dust or combat)." },
+        "ror":          { tag: "Hardware · NO/SV", def: "Coolant and life-support circulation piping." },
+        "sluss":        { tag: "Hardware · NO/SV", def: "Pressure airlock chamber." },
+        "kist":         { tag: "Hardware · NO/SV", def: "Deep-sleep medical stasis pod." },
+        "bom":          { tag: "Hardware · NO/SV", def: "External sensor mast or passive optical boom." },
+        "koy":          { tag: "Hardware · NO/SV", def: "Crew bunk or acceleration berth." },
+
+        // --- Korean Ship Operations (KO) ---
+        "gansun":       { tag: "Ship Ops · KO", def: "Main power and structural bus load running along the ship's spine." },
+        "temjil":       { tag: "Ship Ops · KO", def: "Hull sealing, welding, and emergency vacuum-patch work." },
+        "chujin":       { tag: "Ship Ops · KO", def: "Active fusion thrust or burn vector." },
+        "bulkot":       { tag: "Ship Ops · KO", def: "Antimatter Spark Cell—antiprotons in a Penning trap used to catalyze 0.5c burns." },
+        "bangyol":      { tag: "Ship Ops · KO", def: "Active thermal heat rejection through the radiator wings." },
+        "sunhwan":      { tag: "Ship Ops · KO", def: "Life-support air, water, and coolant circulation loop." },
+        "gamap":        { tag: "Ship Ops · KO", def: "Depressurization or airlock cycling." },
+        "hwamul":       { tag: "Ship Ops · KO", def: "Sleeping passengers or cargo carried in deep-sleep stasis pods." },
+        "dongmyun":     { tag: "Ship Ops · KO", def: "Deep-sleep medical torpor used during multi-year sub-light crossings." },
+        "tamji":        { tag: "Ship Ops · KO", def: "Passive optical and thermal sensor sweep." },
+        "kyungbo":      { tag: "Ship Ops · KO", def: "Hardwired analog safety klaxon that bypasses the SS under Rule One." },
+        "dangjik":      { tag: "Ship Ops · KO", def: "Active waking watch shift aboard a sub-light vessel." },
+        "bunsa":        { tag: "Ship Ops · KO", def: "RCS attitude-thruster puff or course-trim burst." },
+        "busok":        { tag: "Ship Ops · KO", def: "Spare parts, fittings, and salvage hardware." },
+        "muls":         { tag: "Deck Slang · KO", def: "Clipped spacer slang for hwamul (sleeping Spireborn passengers)." },
+        "neng-mul":     { tag: "Deck Slang · KO", def: "Pejorative for 'cold-cargo'—frozen Spireborn elites riding in stasis." },
+
+        // --- Russian Colonization & Diplomacy (RU) ---
+        "zakrep":       { tag: "Colony · RU", def: "Vesting milestone: First Harvest for a Spire, or POP 4 (10,000+) for a frontier colony." },
+        "osvoy":        { tag: "Colony · RU", def: "Frontier expansion charter launched from a vested Spire into a new system." },
+        "ustav":        { tag: "Colony · RU", def: "Tier 3 vested polity charter (10,000–99,999 people)." },
+        "stanka":       { tag: "Colony · RU", def: "Tier 1 initial frontier camp or survey outpost (< 1,000 people)." },
+        "posyolok":     { tag: "Colony · RU", def: "Tier 2 unvested frontier settlement (1,000–9,999 people)." },
+        "oblast":       { tag: "Colony · RU", def: "Tier 4 mature regional polity (100,000–999,999 people)." },
+        "norma":        { tag: "Colony · RU", def: "Scheduled production quota or upkeep baseline." },
+        "sovet":        { tag: "Colony · RU", def: "Governing council or Directorate assembly." },
+        "smena":        { tag: "Colony · RU", def: "One generational turn or shift in a colony's development." },
+        "soyuz":        { tag: "Diplomacy · RU", def: "+3 Allied tier—full mutual defense and ideological alignment." },
+        "pakt":         { tag: "Diplomacy · RU", def: "+2 Pact tier—formal trade and security agreement." },
+        "dogovor":      { tag: "Diplomacy · RU", def: "+1 Treaty tier—cordial diplomatic and commercial relations." },
+        "neytral":      { tag: "Diplomacy · RU", def: "0 Neutral diplomatic standing." },
+        "sanktsiya":    { tag: "Diplomacy · RU", def: "-1 Sanctioned tier—tariffs, inspections, and trade friction." },
+        "kholod":       { tag: "Diplomacy · RU", def: "-2 Cold War tier—embargoes and proxy friction." },
+        "voyna":        { tag: "Diplomacy · RU", def: "-3 Open War tier—active hostilities and convoy interdiction." },
+
+        // --- Cosmology, Ships & Economy ---
+        "cairn":        { tag: "ASC · Vessel", def: "4,000-dTon one-way pioneer Seed-Ship designed to disassemble its spine into an Anchorage." },
+        "ark-alpha":    { tag: "Cosmology", def: "Humanity's founding 12-Spire arkship; braked around The Djinn at 0.6c and arrived in -27 NY." },
+        "blackflag":    { tag: "Maritime Law", def: "Corsair or smuggler spoofing a civilian transponder to slip past Vane Line customs." },
+        "blackflagging":{ tag: "Maritime Law", def: "Spoofing a civilian transponder to evade Vane Line customs (distinct from Jolly Rogering)." },
+        "jolly rogering":{ tag: "Maritime Law", def: "Operating an unregistered reactor without a Radiative VIN in the White Zone (shoot-on-sight)." },
+        "white zone":   { tag: "Astrodynamics", def: "Outer Kuiper/Oort fringe of a star system—dark, cold, and favored by smugglers." },
+        "blue zone":    { tag: "Astrodynamics", def: "Gas and ice giant belt hosting the FTLc Relay, Anchorage, and Traveler Hub." },
+        "green zone":   { tag: "Astrodynamics", def: "Temperate terrestrial band where Spire Worlds and frontier colonies sit." },
+        "red zone":     { tag: "Astrodynamics", def: "High-flux inner solar orbit housing solar collectors and Antimatter Spark Accelerators." },
+        "vane line":    { tag: "Maritime Law", def: "Legal customs boundary (2.0 ls around inhabited worlds, 0.5 ls around Blue Zone hubs)." },
+        "rule one":     { tag: "Law · Axiom", def: "'Machines can think, but they cannot act.' Strict physical air-gap between SS and actuators." },
+        "frozen sol english": { tag: "Culture · Lang", def: "Archaic, unchanged Old Earth English preserved in flight checklists, Rosettas, and liturgy." },
+        "sol-born":     { tag: "The Seamless", def: "Gold that physically traveled from Old Sol aboard ARK-Alpha (Rosettas, foils, contact pins)." },
+        "wild gold":    { tag: "The Seamless", def: "Local gold mined in the Djinn Cluster—considered profane by The Seamless until cold-welded to Sol-Born foil." },
+        "manifest":     { tag: "Shipping · Ops", def: "Passengers or cargo registered for multi-year sub-light stasis transit." },
+        "gravity keep": { tag: "Myth · Rumor", def: "Legendary future or lost-era gravitational tech far beyond the Pre-Lost Colonies ceiling." },
+
+        // --- Lineages & Factions ---
+        "somnambulist": { tag: "Profession", def: "Watch-crew spacer who rotates through waking shifts across 6–10 year sub-light crossings." },
+        "nephilim":     { tag: "Lineage · NPC", def: "Zero-G-locked descendants of ARK-Alpha's original watch-crew; fatally shattered above 0.01G." },
+        "seraphim":     { tag: "Lineage · Spire", def: "Caretaker caste engineered to survive 8G Spirefall and tend the 20–50 year genetic Harvest." },
+        "voidborn":     { tag: "Lineage", def: "Axis R microgravity clade with a tessellated biomineralized carapace and thoracic hydraulic pump." },
+        "spireborn":    { tag: "Lineage", def: "1G arcology and luxury spin-hab elites raised on the 9 Golden Path Spire Worlds." },
+        "void marine":  { tag: "Lineage", def: "High-G combat clade reinforced for 3G–6G intercepts and boarding actions." },
+        "colonist":     { tag: "Lineage", def: "Down-well frontier upbringing shaped by a world's local 5-'Sphere Cascade." },
+        "unbroken":     { tag: "Axis A · Step 1", def: "Pragmatic Anthropic Orthodoxy faction defending baseline human norms." },
+        "promethean heirs": { tag: "Axis A · Step 2", def: "Doctrinal terraforming stewards who reshape worlds rather than the human genome." },
+        "cradle-bound": { tag: "Axis A · Step 3", def: "Strict Anthropic priesthood preserving Old Sol baseline purity and zero-G sanctums." },
+        "reclaimers":   { tag: "Axis R · Step 1", def: "Pragmatic salvage, trauma-medicine, and frontier adaptation faction." },
+        "grafters":     { tag: "Axis R · Step 2", def: "Restorative bioprinting, vat-medicine, and agricultural synthesis guilds." },
+        "gene-weavers": { tag: "Axis R · Step 3", def: "Radical germline engineers behind Voidborn, Void Marines, and divergent phenotypes." },
+        "reforged":     { tag: "Axis K · Step 1", def: "Blue-collar industrial prosthetics, exosuit, and orbital shipyard guilds." },
+        "solar corona": { tag: "Axis K · Step 2", def: "High-flux reactor cartels dominating Red Zone Antimatter Spark Accelerators." },
+        "substrate cult": { tag: "Axis K · Step 3", def: "Post-organic diagnostic enclave rumored to push the edge of Rule One." },
+        "arkaeologist": { tag: "Sons of Thomas", def: "Self-styled title of Thomasite iconoclasts digging first-principles science out of liturgical noise." },
+        "mythan":       { tag: "Faction · Rumor", def: "Rare individual able to peer bare-eyed into the Substrate to brush minds or nudge matter." },
+        "null-diver":   { tag: "Mythans", def: "Exorcist-branch Mythan who dives mentally into haunted reliquaries to purge qarin." }
+      };
+
+      const GLOSSARY_ALIASES = {
+        "reliquaries": "reliquary",
+        "tabernacles": "tabernacle",
+        "rosaries": "rosary",
+        "recitations": "recitation",
+        "litanies": "litany",
+        "posyolki": "posyolok",
+        "smeny": "smena",
+        "somnambulists": "somnambulist",
+        "cairns": "cairn",
+        "vings": "ving",
+        "slusses": "sluss",
+        "kists": "kist",
+        "void marines": "void marine",
+        "colonists": "colonist",
+        "arkaeologists": "arkaeologist",
+        "mythans": "mythan",
+        "null-divers": "null-diver",
+        "the unbroken": "unbroken",
+        "the promethian heirs": "promethean heirs",
+        "the promethean heirs": "promethean heirs",
+        "the cradle-bound": "cradle-bound",
+        "the reclaimers": "reclaimers",
+        "the grafters": "grafters",
+        "the gene-weavers": "gene-weavers",
+        "the reforged": "reforged",
+        "the solar corona": "solar corona",
+        "the substrate cult": "substrate cult",
+        "anthropic orthodoxy": "unbroken",
+        "asc-skim": "blue zone"
+      };
+
+      function loadLocalGlossary() {
+        try {
+          const raw = localStorage.getItem(LOCAL_GLOSSARY_KEY);
+          if (!raw) return;
+          const extra = JSON.parse(raw);
+          if (extra && typeof extra === "object") {
+            Object.entries(extra).forEach(([k, v]) => {
+              if (v && typeof v.def === "string") {
+                INLINE_GLOSSARY[k.toLowerCase()] = { tag: v.tag || "Local Glossary", def: v.def };
+              }
+            });
+          }
+        } catch { /* ignore */ }
+      }
+
+      function saveLocalGlossaryAdditions(additions) {
+        try {
+          const existing = JSON.parse(localStorage.getItem(LOCAL_GLOSSARY_KEY) || "{}");
+          Object.assign(existing, additions);
+          localStorage.setItem(LOCAL_GLOSSARY_KEY, JSON.stringify(existing));
+        } catch { /* ignore */ }
+      }
+
+      function lookupTerm(raw) {
+        const cleaned = String(raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/^['"“”(\[]+|['"“”.,;:!?)\]]+$/g, "")
+          .replace(/\s+/g, " ");
+        if (!cleaned) return null;
+        const canonical = GLOSSARY_ALIASES[cleaned] || cleaned;
+        if (INLINE_GLOSSARY[canonical]) {
+          return { key: canonical, ...INLINE_GLOSSARY[canonical] };
+        }
+        return null;
+      }
+
+      function enhanceGlossaryTerms(container) {
+        if (!container) return;
+        container.querySelectorAll("em").forEach((em) => {
+          // Only upgrade clean leaf <em> nodes so nested markup isn't flattened
+          if (em.children.length > 0) return;
+          const match = lookupTerm(em.textContent);
+          if (!match) return;
+
+          const dfn = document.createElement("dfn");
+          dfn.className = "lore-term";
+          dfn.tabIndex = 0;
+          dfn.textContent = em.textContent;
+          dfn.dataset.termKey = match.key;
+          dfn.setAttribute("aria-label", `${em.textContent}: ${match.def}`);
+          em.replaceWith(dfn);
+        });
+      }
 
       let BASE_ENTRIES = [
         {
@@ -352,18 +586,18 @@
           format: "md",
           file: "01-djinn-cluster-era.md",
           title: "The Djinn Cluster & Pre-Lost Colonies Era",
-          summary: "The 100-system stellar neighborhood bound to The Djinn singularity, the 225° Golden Path, and the Initial Spirefalls.",
+          summary: "The 113-system stellar neighborhood bound to The Djinn singularity, the 225° Golden Path, and the Initial Spirefalls.",
           tags: ["The Djinn", "Golden Path", "ARK-Alpha", "Pre-FTL"],
           content: `
 ## The Singularity Anchor
-At coordinate **[0.0, 0.0, 0.0] ly** sits **The Djinn**—a quiet, stellar-mass black hole that serves as the gravitational anchor and navigational origin for the entire 100-system cluster. Centuries ago, humanity's founding arkship, **ARK-Alpha**, used a perilous **0.6c gravitational slingshot** around The Djinn to brake into the cluster, establishing **First Spirefall (Shams, GP-01)** as Ground Zero.
+At coordinate **[0.0, 0.0, 0.0] ly** sits **The Djinn**—a quiet, intermediate-mass black hole (~1,000,000 M☉) that serves as the gravitational anchor and navigational origin for the entire 113-system cluster. Centuries ago, humanity's founding arkship, **ARK-Alpha**, used a perilous **0.6c gravitational slingshot** around The Djinn to brake into the cluster, establishing **First Spirefall (Shams, GP-01)** as Ground Zero.
 
 ## The 225° Golden Path Horseshoe
 Expansion did not radiate evenly in all directions. Because sub-light vessels are hard-capped at **0.5c** cruise velocity and **5.00 ly** single-hop Spark Cell range, human civilization followed the tightest chain of accessible stars:
 - **The Golden Path (GP-01 to GP-18):** Eighteen canonical systems curving in a 225-degree horseshoe around The Djinn—anchored by **9 Spire Worlds** (*Shams, Al-Lat, Al-Uzza, Manat, Dushara, Ruda, Al-Qaum, Manaf,* and *Quzah*) and 9 intervening Blue Zone Waystations.
-- **The Inner Core (IC):** Fifteen tight-orbit systems closer to the singularity, prized for dense orbital infrastructure and steep gravity-well hazards.
+- **The Inner Core (IC):** Fifteen tight-orbit systems closer to the singularity, prized for dense orbital infrastructure, kilonova-seeded heavy metals, and steep gravity-well hazards.
 - **The First Wilderness (FW):** Forty-five Periphery spurs branching off the Golden Path—home to *Cairn*-class Seed-Ships, independent ice-riggers, and rumors of an uncharted **Spire 10 (Kalki)**.
-- **The Far Shroud (FS):** Twenty-two deep-void frontier stars at the edge of jump range, largely dark, off the FTLc Relay network, and haunted by *Blackflag* corsairs and drifting *Nephilim* derelicts.
+- **The Far Shroud (FS):** Deep-void frontier stars at the edge of jump range, largely dark, off the FTLc Relay network, and haunted by *Blackflag* corsairs and drifting *Nephilim* derelicts.
 
 ## The Pre-Lost Colonies Tech Ceiling
 *Asterism Rhapsody* is set during the **Initial Spirefalls and Periphery Expansion**—long before the mythic *Gravity Keep* or the rediscovery of the Lost Colonies:
@@ -388,17 +622,17 @@ Expansion did not radiate evenly in all directions. Because sub-light vessels ar
 Ever since the ideological schisms aboard **ARK-Alpha**, every Spire Directorate, Logistics Clan, and frontier guild has defined itself along three competing philosophies of human survival in the dark—codified by the Astrographic Survey Corps as the **ARK Axes** (**A**nthropic, **R**ecombinant, **K**ybernetic):
 
 ### Axis A — Anthropic Orthodoxy
-- **Major Factions:** *The Unbroken (Step 1), The Promethean Heirs (Step 2), The Cradle-Bound (Step 3).*
+- **Major Factions:** *The Unbroken* (Step 1), *The Promethean Heirs* (Step 2), *The Cradle-Bound* (Step 3).
 - **Worldview:** Baseline humanity is the only legitimate heir to Old Sol. Axis A dominates **First Spirefall (Shams)** and enforces strict biological quarantine, heavy tariffs on transhuman crews, and terraforming mandates over genetic modification.
 - **Political Friction:** Axis A elites rely on *Voidborn* watch-crews to haul them across the Void Gap, yet look down on them as living ship hardware once safely inside a 1G Spire arcology.
 
 ### Axis R — Recombinant / Biological
-- **Major Factions:** *The Reclaimers (Step 1), The Grafters (Step 2), The Gene-Weavers (Step 3).*
+- **Major Factions:** *The Reclaimers* (Step 1), *The Grafters* (Step 2), *The Gene-Weavers* (Step 3).
 - **Worldview:** Do not fight the environment with brittle metal—adapt the genome. Axis R guilds engineered the **Voidborn** hydrostatic carapace, **Void Marine** vascular reinforcement, and **Colonist** planetary adaptations.
 - **Political Friction:** Vat-grown trauma medicine and germline tailoring make Axis R indispensable on the frontier, even as Core purists recoil from their divergent phenotypes.
 
 ### Axis K — Kybernetic / Techno-Synthetic
-- **Major Factions:** *The Reforged (Step 1), The Solar Corona (Step 2), The Substrate Cult (Step 3).*
+- **Major Factions:** *The Reforged* (Step 1), *The Solar Corona* (Step 2), *The Substrate Cult* (Step 3).
 - **Worldview:** Flesh is fragile; hardware endures. Axis K polities champion neural-jacks, subdermal armor, reactor-shielded cybernetics, and high-tier Simulated Sentience diagnostics.
 - **Political Friction:** *Solar Corona* cartels dominate Red Zone **Antimatter Spark Cell** accelerators. Hardline rivals whisper that the *Substrate Cult* constantly flirts with breaking **Rule One**.
 
@@ -588,22 +822,38 @@ The split runs cleanly down the physical air-gap:
           format: "md",
           file: "08-sons-of-thomas.md",
           title: "The Sons of Thomas (The ARKaeologists)",
-          summary: "Rumors of a clandestine post-Spirefall society stripping liturgical tradition off ARK-Alpha technology.",
-          tags: ["Sons of Thomas", "ARKaeologists", "Rumors", "Rule One", "Factions"],
+          summary: "Clandestine post-Spirefall iconoclasts stripping 3,000 years of liturgical noise off ARK-Alpha technology to recover first-principles science.",
+          tags: ["Sons of Thomas", "ARKaeologists", "Iconoclast", "Rule One", "Factions"],
           content: `
-> *"Do not recite the checklist until you know what the valve actually holds back. Put your hand inside the housing."* — Marginalia found inside a confiscated primer, Suwa Anchorage
+> *"Do not recite the checklist until you know what the valve actually holds back. Put your hand inside the housing."* — Marginalia found inside a confiscated Thomasite Primer, Suwa Anchorage
 
-## Whispers After Spirefall
-Aboard *ARK-Alpha*, ritualized maintenance was never superstition—it was survival. Across three millennia of unbraked coasting and the trauma of the Betelgeuse Flash, skipping a step in a *rosary* or opening a sealed *reliquary* meant venting a deck or poisoning a scrubber.
+## Origins: Born After Spirefall
+Aboard *ARK-Alpha*, ritualized maintenance was never superstition—it was triage. Across three millennia of unbraked coasting and the trauma of the Betelgeuse Flash, skipping a single step in a *rosary* or opening a sealed *reliquary* meant venting a deck or poisoning a scrubber. The Liturgy of the Console kept humanity alive when there was no margin left for curiosity.
 
-Once the Spires hit *Zakrep*, however, humanity had planetary gravity, spare atmosphere, and room to fail safely. Out in the salvage yards of Suwa and the frontier *posyolki*, dockhands began whispering about a clandestine brotherhood calling themselves the **Sons of Thomas**—named for the ancient skeptic who refused to believe without touching the wound.
+Once the Spires hit *Zakrep*, the math changed. Under planetary gravity, with raw alloys, spare atmosphere, and room to fail safely, a new generation of engineers, medics, and salvage-riggers began asking the forbidden question: *Why?*
+
+Calling themselves the **Sons of Thomas**—after the ancient skeptic who refused to believe without touching the wound—they are a clandestine, decentralized network of natural philosophers, rogue mechanics, and unlicensed researchers dedicated to stripping 3,000 years of liturgical sediment off *ARK-Alpha*'s inherited technology to recover first-principles science.
 
 ## ARKaeologists or Grave Robbers?
-Among themselves, they are rumored to use the title **ARKaeologists**—treating sealed Spire bulkheads and derelict *Cairn* cores not as sacred ground, but as stratigraphic dig sites buried under centuries of cargo-cult noise. Contraband repair pamphlets stripped of *Frozen Sol English* chants occasionally surface in Traveler Hub dive bars, offering cleaner tolerances and faster cycles.
+Among themselves, Thomasites adopt the title **ARKaeologists**—a deliberate pun on *ARK-Alpha*, the three ARK Axes, and the ancient root *arkhaios* ("from the beginning"). To them, a sealed Spire bulkhead or derelict *Cairn* core is not sacred ground; it is a stratigraphic dig site whose original blueprints have been buried under centuries of cargo-cult noise.
 
-To the ecclesiastes of all three ARK Axes, there is no line between an archaeologist and a grave robber. Priesthoods denounce them as **Cairn-Breakers**, **Relic-Thieves**, and **Tomb-Rats**, warning that every seal aboard *ARK-Alpha* was latched for a reason—even if no one alive remembers what it was.
+To the ecclesiastes, there is no line between an archaeologist and a grave robber. Priesthoods across the cluster denounce them as **Cairn-Breakers**, **Relic-Thieves**, and **Tomb-Rats**—desecrators prying open consecrated *tabernacles* and *reliquaries* that were sealed to honor the Nephilim's sacrifice.
 
-> **GM Expansion Hook:** Full rules for the unwritten \`-1\` Iconoclast stamp, Hidden Colony Cells, Cover Stamp mechanics, and the classified truth behind Rule One are available in the **GM Classified: The Hidden Orders** (\`.tvg\`) expansion pack.
+## Doctrine & Operations
+The Sons of Thomas have no public temples, no charters, and no declared Spires. They operate through isolated cells, dead-drop data slates, and contraband repair manuals circulated across Traveler Hubs and frontier *posyolki*:
+- **The Wound-Inspectors:** Field operatives who quietly buy, salvage, or lift sealed Spire components, black boxes, and derelict *Cairn* cores. They take them apart on hidden test-benches to map the underlying metallurgy, chemistry, and logic gates from scratch.
+- **Thomasite Primers:** Plain-language, de-ritualized technical pamphlets stripped of *Frozen Sol English* chants, redundant pauses, and liturgical blessings. To a cash-strapped frontier mechanic, a Primer can boost reactor output by 4% and cut maintenance time in half. To a Spire guild, it is theft of monopoly and high heresy.
+- **The Unwritten Stamp (-1):** On the official ARK Index (0 to 3), 0 marks passive indifference. In whispered ASC intelligence briefings, a **-1** rating (**A.-1 / R.-1 / K.-1**) is used internally for active Thomasite iconoclasts who reject the dogma of *all three* Axes. No passport ever prints -1; every operative carries a low-profile **Cover Stamp** (usually 0 or 1) and speaks proper liturgy whenever an auditor is in earshot.
+
+## Enemies of Every Priesthood
+Because the Sons of Thomas attack the sacred foundations of all three ARK Axes simultaneously, they are the rare bogeyman that unites rival ecclesiastes:
+- **Axis A (Anthropic):** *The Cradle-Bound* and *The Unbroken* hunt them as blasphemers desecrating the Nephilim's sacrifice. Pragmatic *Promethean Heirs* occasionally hire Thomasite cells off the books to crack stubborn terraforming bottlenecks—and disavow them the moment the work is done.
+- **Axis R (Recombinant):** *The Gene-Weavers* resent anyone demystifying germline craft, but *The Reclaimers* quietly trade salvaged pre-Spirefall hardware to the Sons in exchange for unredacted diagnostic tools.
+- **Axis K (Kybernetic):** *The Solar Corona* and *The Substrate Cult* loathe them most bitterly for treating consecrated fusion pyres and digital communion as mere plumbing and silicon. Ironically, blue-collar *Reforged* riggers make up the society's largest underground recruiting pool.
+
+## Tabletop Rules (Player & Referee Reference)
+- **Cover Stamp vs. Exposure:** A Thomasite PC selects a public Cover Stamp (0 or 1 on their home Axis). If exposed—or caught using plain-text engineering terms instead of proper liturgical *recitation* in front of an auditor—they suffer **-2 DM** on Social checks (*Persuade, Broker, Admin*) with any Step 2–3 faction and risk immediate ecclesiastical quarantine or arrest.
+- **First-Principles Edge:** When stripping down sealed Spire hardware, running off-liturgy diagnostics on a *reliquary*, or testing a taboo mechanism, a Son of Thomas gains **+1 DM** to *Investigate*, *Engineering*, or *Physical Sciences*.
 `
         },
         {
@@ -613,22 +863,39 @@ To the ecclesiastes of all three ARK Axes, there is no line between an archaeolo
           format: "md",
           file: "09-the-seamless.md",
           title: "The Seamless (The Cult of Seventy-Nine)",
-          summary: "Spacefaring mystics who revere gold as the incorruptible remnant of Old Earth and consecrate metal in hard vacuum.",
-          tags: ["The Seamless", "Gold", "Cold Welding", "Rosetta", "Rumors"],
+          summary: "Spacefaring Axis A mystics who revere gold (Au-197) as the incorruptible bone of Old Earth and consecrate local metal via vacuum cold welding.",
+          tags: ["The Seamless", "Gold", "Cold Welding", "Rosetta", "Axis A"],
           content: `
 > *"Iron rusts. Flesh mutates. Checklists drift. Only gold remembers the Cradle without losing a single atom. Show me the seam, and I will show you a lie."* — Litany of the Vacuum Chapel, Shams Orbital
 
-## The Incorruptible Remnant
-When *ARK-Alpha* reached the Djinn Cluster after three millennia in the dark, nearly everything it carried from Old Earth had corroded, mutated, or broken—except the solid-gold, twelve-language **Spire Rosettas** and the corrosion-proof gold contacts sealed inside the ship's oldest *reliquaries*.
+## Origins: The Incorruptible Remnant
+When *ARK-Alpha* arrived at the Djinn Cluster after three millennia in the dark, almost everything it carried from Old Earth had corroded, mutated, or broken. Only one thing emerged from the crossing utterly unchanged: the solid-gold, twelve-language **Spire Rosettas** bolted to each landing core, alongside the gold thermal foils and corrosion-proof electrical contacts inside the ship's oldest *reliquaries*.
 
-From that stubborn fact grew **The Seamless**, a spacefaring mystic offshoot of Axis A (*Anthropic Orthodoxy*) fixated on Element 79 itself. Because gold never oxidizes and exists in only a single stable isotope across the universe, adherents revere *Sol-Born* gold as the sole incorruptible bone of Old Earth.
+From that stubborn physical fact grew **The Seamless**—a mystic, spacefaring offshoot of Axis A (*Anthropic Orthodoxy*) obsessed with Element 79 itself. To The Seamless, gold is not mere currency or industrial shielding; it is the sole incorruptible bone of Old Earth. Because gold never oxidizes, never tarnishes, and exists in only a single stable isotope (Au-197) across the entire universe, adherents revere it as a singular, immutable substance—physical proof of the lost Cradle.
 
-## The Rite of the Vanishing Seam
-To The Seamless, *Wild Gold* dug from alien worlds like *Al-Qaum* is profane until grafted into the body of Earth. Inside stripped-down orbital airlocks called **Vacuum Chapels**, priests press refined local bullion against wafer-thin *Sol-Born* **Seed Foils** in hard vacuum—letting the bare metals **cold weld** seamlessly at room temperature until no assay tool can tell where Sol ends and the Djinn Cluster begins.
+## Sol-Born vs. Wild Gold
+The Seamless draw an absolute spiritual boundary between two kinds of gold:
+- **Sol-Born Gold:** Metal that physically traveled from the Solar System aboard *ARK-Alpha*—the Spire Rosettas, original thermal blankets, and pre-Spirefall *reliquary* contact pins.
+- **Wild Gold:** Ore dug from alien planetary crusts (such as the heavy-element badlands of *Al-Qaum*) or refined from local metallic asteroids.
 
-Across Traveler Hubs, devout riggers wear gold-sputtered EVA visors even inside pressurized domes, and nervous Somnambulists quietly tape consecrated gold *obols* inside *dongmyun* stasis pods before a ten-year crossing—hoping Earth's metal will keep a drifting mind pointed home.
+To devout adherents, Wild Gold is profane until it is grafted into the body of Earth. Because Sol-Born and Wild Gold are atomically identical under any mass spectrometer, provenance and witnessed ritual are everything.
 
-> **GM Expansion Hook:** Full EVA cold-weld hazards, witnessed-provenance black markets, *Pyrite Dawn* tether rules, and Far Shroud Rosetta hooks are available in the **GM Classified: The Hidden Orders** (\`.tvg\`) expansion pack.
+## The Rite of the Vanishing Seam (Cold Welding)
+Consecration cannot be performed inside a pressurized, humid Spire dome, where oxygen and moisture instantly coat metal in microscopic contamination. Instead, The Seamless conduct their defining sacrament in hard vacuum—either inside a **Vacuum Chapel** (a stripped, hard-pumped airlock ringed with thick leaded-glass viewports) or directly on a station hull during an EVA:
+- **The Apostolic Lattice:** Because pressing local bullion directly onto a Spire's Rosetta in vacuum would permanently fuse to it and mar the monument, Seamless priests guard verified **Seed Foils**—wafer-thin strips of authenticated *Sol-Born* gold.
+- **The Graft:** Inside hard vacuum, a priest cleans a refined bar of Wild Gold of trace oils, lays a Sol-Born Seed Foil across its face, and turns a manual screw-press. Without an oxide crust to separate them, the free electrons of both pieces share instantly at room temperature. The two metals **cold weld** so completely that no microscope or assay tool can locate where Sol ends and the Djinn Cluster begins.
+- **The Sacrament:** The newly unified ingot is drawn into wire, stamped into medallions, or hammered into leaf. Every piece now carries an unbroken, physical atomic lineage back to Old Earth.
+
+## Practices & NASA-Punk Devotion
+Rather than wearing archaic robes, The Seamless express their faith through orbital hardware and void-craft:
+- **The Obol of Sol:** Cultists place a sliver of consecrated gold beneath the tongue of the dead. Among nervous Somnambulists and *Manifest* passengers, it is common to tape a Seamless medallion inside a *dongmyun* (deep-sleep) pod before a ten-year crossing—believing Earth's gold acts as a compass so a drifting mind remembers the way home to Sol.
+- **Gilded Rigging:** Devout members wear gold-sputtered EVA visors even inside pressurized Traveler Hubs, carry gold-plated diagnostic *rosaries*, and treat the gold pins inside a *reliquary* as the literal nervous system of Earth.
+- **The Pulsar Pilgrims:** A small, radical wing of astrographers within the sect looks toward **Kali** (*GP-18C*), the spinning neutron star at the forward edge of the Golden Path—whispering that because gold can only be forged in the violent death of neutron stars, Kali is a living furnace of the sacred metal.
+
+## Friction & Tabletop Hazards
+- **Bitter Rivals of the Sons of Thomas:** Thomasite **ARKaeologists** mock the Rite of the Vanishing Seam as elementary solid-state electron sharing and routinely strip gold-plated contacts out of salvaged *ARK-Alpha* hardware for parts—an act The Seamless treat as literal grave-robbing of Earth's remains.
+- **The Gilded Latch Hazard:** Superstitious riggers who secretly plate their EVA carabiner clips, tethers, or suit latches with consecrated gold leaf run a real vacuum risk. If the protective lacquer wears thin during an EVA (e.g., on an Exceptional Failure or mishap), exposed gold hardware can **cold weld itself permanently shut** mid-spacewalk, requiring a Difficult (-2 DM) *Mechanic* or *EVA* check with cutting shears to break free.
+- **Witnessed Provenance:** Authenticated Seamless obols and gilded *rosaries* sell for 3x to 10x raw bullion value in Traveler Hubs—provided they carry a verified Vacuum Chapel witness ledger.
 `
         },
         {
@@ -637,21 +904,36 @@ Across Traveler Hubs, devout riggers wear gold-sputtered EVA visors even inside 
           category: "Factions",
           format: "md",
           file: "10-the-mythans.md",
-          title: "The Mythans (Whispers in the Dark)",
-          summary: "Spacer ghost stories of rare individuals who peer bare-eyed into the Substrate—and the strange metal said to blind them.",
-          tags: ["Mythans", "Null-Divers", "Substrate", "Gold", "Rumors"],
+          title: "The Mythans & The Exorcist Branch",
+          summary: "Rare individuals who peer bare-eyed into the Substrate to touch minds, nudge matter, and dive into haunted reliquaries—checked only by pure gold.",
+          tags: ["Mythans", "Exorcists", "Null-Divers", "Substrate", "Gold", "Qarin"],
           content: `
-> *"You don't see wireframes down there. You hear pitch, weight, and the static of whatever is leaning against the keel. Keep the gold visor ready—if I start speaking in two voices, drop it over my eyes."* — Unverified audio fragment, Dushara Relay Vault
+> *"You don't see wireframes down there. You hear pitch, weight, and the static of whatever is leaning against the keel. Keep the gold visor ready—if I start speaking in two voices, drop it over my eyes."* — Field brief attributed to a Mythan Null-Diver, Dushara Relay Vault
 
-## Ghost Stories from the Relay Vaults
-Every polity in the Djinn Cluster touches the Substrate through clumsy hardware—FTLc pinch-horns, sealed *reliquaries*, or illegal cybernetics. Yet in the late-shift bars of Dushara and Suwa, veteran riggers trade quiet stories about the **Mythans**: rare, feared individuals who allegedly project their own minds beneath the surface tension of normal space without a wire or terminal in sight.
+## Whispers Beneath the Surface
+Every polity in the Djinn Cluster interacts with the Substrate through clumsy hardware—FTLc pinch-horns, sealed *reliquaries*, or illegal cybernetics. The **Mythans** are the rare, feared exception: individuals capable of projecting their own mental energy directly beneath the surface tension of normal space, peering into the Substrate bare-eyed.
 
-Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret monastic discipline, nobody agrees. The rumors always circle the same unsettling claims:
-- **Unseen Reach:** That a Mythan can brush an unshielded mind across a crowded deck, or coax a stubborn latch or valve to shift from the underside of reality.
-- **The Exorcists:** That when a Spire's multimillion-credit *reliquary* develops a stubborn *qarin* that standard *rosaries* cannot clear, the same Directorates who publicly condemn Mythans secretly pay fortunes to smuggle a Mythan **Null-Diver** into the server vault at 3 AM.
-- **The Gold Rumor:** Spacers swear that pure, seamless gold—the very metal revered by **The Seamless**—is a dead zone to Mythan sight, turning a gold-sputtered EVA visor into an accidental blind spot in the dark.
+Whether they represent a hidden lineage, a rare post-Spirefall mutation, or a fiercely guarded clandestine discipline remains a matter of heated rumor across Traveler Hubs. What spacers know for certain is what a Mythan can do—and what it costs them:
+- **Touching Other Minds:** Because consciousness leaves a subtle resonance in the Substrate, a Mythan can brush another person's tether without firing a single radio wave across 3D space—reading surface intent, sensing emotional weight across a crowded deck, or planting a quiet whisper in an unshielded mind.
+- **Nudging Matter:** By pinching or rippling the Substrate directly beneath an object, a Mythan can induce localized micro-gravity tugs, acoustic vibrations, or inertial shifts from the underside of reality—tripping a latch, jamming a valve, or nudging a tool across a bulkhead.
+- **The Physical Toll:** Peering into the dark is brutal on human neurology. Pushing too hard triggers nosebleeds, severe vertigo, thermal chill, temporary surface blindness, or short-term neurological wear.
 
-> **GM Expansion Hook:** Full Blanket 2.0 mechanics, 2d6 Mythan Exorcism & Neurological Wear rules, the Gold Ripcord protocol, and ready-to-run NPCs are available in the **GM Classified: The Hidden Orders** (\`.tvg\`) expansion pack.
+## Gold: The Mythan Kryptonite (Element 79)
+Pure gold (Au-197) is the absolute hard counter to Mythan perception and manipulation. Because gold is monoisotopic (having only a single stable isotope), diamagnetic, and chemically inert without an oxide skin, it forms a **Substrate dead zone**—a Faraday cage for the underside of reality:
+- **Untouchable Hardware:** A Mythan reaching for a pure gold object feels only a slick, silent void. They cannot telekinetically trip a gold-plated tumbler lock, jam a gold-contact relay inside a *reliquary*, or deflect a gold-jacketed slug.
+- **Blind Spots in the Dark:** A person wearing a gold-sputtered EVA visor—such as the ubiquitous gilded helmets of **The Seamless**—or a covert meeting held inside a compartment lined with standard spacecraft gold Kapton foil is completely invisible to Mythan mental scanning.
+- **Gilded Iron:** Spire Directorates and ecclesiastical inquisitors detain suspected Mythans using **gold-lined cuffs and a gilded blindfold**, severing their reach into the Substrate entirely.
+
+## The Exorcist Branch (Null-Divers)
+Because quantum processors and shipboard *reliquaries* operate by dipping logic gates into the Substrate, a specialized branch of Mythans uses their mental projection as an acoustic form of **cyberspace**—diving directly into haunted mainframes to audit corrupted astrogation plots or purge stubborn *qarin* infestations that ordinary liturgical checklists cannot clear:
+- **Sensory Architecture:** Inside a *reliquary*, an Exorcist does not see neon grids. A healthy human processor feels like a crisp, rhythmic metronome; a compromised core hums with suffocating dissonance or jagged static chewing at the logic gates.
+- **Counter-Phase Exorcism:** A Mythan Exorcist cannot delete an anomaly like ordinary code. They must push their own conscious tether against the intrusion inside the logic keel, generating deliberate interference to knock it out of phase until the hardware drops the connection.
+- **The Gold Ripcord:** No sane Exorcist dives into a *reliquary* alone. They work with a surface **Anchor**—a human spotter standing over their body holding a cold-welded gold-foil shroud or a Seamless gilded visor. If the Exorcist's vitals spike or they begin speaking in the *qarin*'s voice, the Anchor slams the gold visor over the Exorcist's face (or wraps the *tabernacle* in gold foil), instantly severing the Substrate tether and yanking them back to the surface.
+
+## Standing Across the Cluster
+- **The Ecclesiastes' Dirty Secret:** Officially, Spire Directorates and Axis A priesthoods denounce Mythans as living breaches of **Rule One**—beings with no *hijab* to latch and no switch to throw. Privately, when a multimillion-credit Spire *reliquary* or FTLc Relay develops a stubborn *qarin*, those same Directorates pay fortunes to smuggle a Mythan Exorcist into the server vault at 3 AM.
+- **The Seamless:** Unwittingly sit on the ultimate anti-Mythan technology. Seamless priests believe their cold-welded *Sol-Born* gold shields the mind because of Old Earth's sacred lineage; Mythans know any pure, seamless Au-197 sheet does the exact same job.
+- **The Sons of Thomas:** Thomasite **ARKaeologists** find Mythans infuriating—living proof that consciousness interacts directly with the Substrate, yet impossible to take apart on a laboratory workbench.
 `
         }
       ];
@@ -679,6 +961,45 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
           el.classList.add("opacity-0", "pointer-events-none");
           el.classList.remove("opacity-100");
         }, 2800);
+      }
+
+      // =======================================================================
+      // 2B. FLOATING INLINE GLOSSARY TOOLTIP CONTROLLER
+      // =======================================================================
+      const loreTipEl = document.createElement("div");
+      loreTipEl.id = "lore-tooltip";
+      loreTipEl.setAttribute("role", "tooltip");
+      document.body.appendChild(loreTipEl);
+      let activeTipTerm = null;
+
+      function showTermTip(target) {
+        const key = target && target.dataset && target.dataset.termKey;
+        const entry = key ? INLINE_GLOSSARY[key] : null;
+        if (!entry) return;
+        activeTipTerm = target;
+
+        loreTipEl.innerHTML = `
+          <div class="font-mono text-[9.5px] uppercase tracking-wider text-amber-400 mb-0.5">${esc(entry.tag)}</div>
+          <div class="text-xs font-bold text-white mb-1">${esc(target.textContent)}</div>
+          <div class="text-[11.5px] leading-snug text-slate-300">${esc(entry.def)}</div>
+        `;
+
+        // Temporarily measure while keeping hidden if needed
+        const r = target.getBoundingClientRect();
+        const tipW = loreTipEl.offsetWidth || 280;
+        const tipH = loreTipEl.offsetHeight || 76;
+        const left = Math.min(window.innerWidth - tipW - 12, Math.max(12, r.left));
+        const fitsBelow = r.bottom + 8 + tipH <= window.innerHeight - 10;
+        const top = fitsBelow ? r.bottom + 8 : Math.max(12, r.top - tipH - 8);
+
+        loreTipEl.style.left = `${left}px`;
+        loreTipEl.style.top = `${top}px`;
+        loreTipEl.classList.add("is-visible");
+      }
+
+      function hideTermTip() {
+        activeTipTerm = null;
+        loreTipEl.classList.remove("is-visible");
       }
 
       function getAllEntries() {
@@ -830,6 +1151,7 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
         const entry = idx >= 0 ? all[idx] : all[0];
         if (!entry) return;
 
+        hideTermTip();
         activeId = entry.id;
         const pos = all.findIndex((e) => e.id === entry.id);
 
@@ -854,6 +1176,7 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
           bodyEl.className = "md-prose";
           if (typeof marked !== "undefined" && typeof marked.parse === "function") {
             bodyEl.innerHTML = marked.parse(String(entry.content || ""));
+            enhanceGlossaryTerms(bodyEl);
           } else {
             bodyEl.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-sm text-slate-300">${esc(entry.content)}</pre>`;
           }
@@ -890,6 +1213,35 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
 
       function wireEvents() {
         document.getElementById("lore-search").addEventListener("input", renderSidebar);
+
+        // Inline Glossary Tooltip Listeners (Desktop hover, keyboard focus, mobile tap)
+        const artBody = document.getElementById("art-body");
+        artBody.addEventListener("mouseover", (e) => {
+          if (e.target && e.target.matches("dfn.lore-term")) showTermTip(e.target);
+        });
+        artBody.addEventListener("mouseout", (e) => {
+          if (e.target && e.target.matches("dfn.lore-term")) hideTermTip();
+        });
+        artBody.addEventListener("focusin", (e) => {
+          if (e.target && e.target.matches("dfn.lore-term")) showTermTip(e.target);
+        });
+        artBody.addEventListener("focusout", (e) => {
+          if (e.target && e.target.matches("dfn.lore-term")) hideTermTip();
+        });
+        artBody.addEventListener("click", (e) => {
+          if (e.target && e.target.matches("dfn.lore-term")) {
+            e.stopPropagation();
+            if (activeTipTerm === e.target && loreTipEl.classList.contains("is-visible")) {
+              hideTermTip();
+            } else {
+              showTermTip(e.target);
+            }
+          }
+        });
+        document.addEventListener("click", hideTermTip);
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTermTip(); });
+        window.addEventListener("scroll", hideTermTip, { passive: true });
+        window.addEventListener("resize", hideTermTip, { passive: true });
 
         document.getElementById("btn-prev-art").addEventListener("click", () => {
           const all = getAllEntries();
@@ -993,6 +1345,20 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
 
               if (isStructured) {
                 const parsed = JSON.parse(text);
+
+                // Optional custom inline glossary terms bundled inside a .tvg pack
+                if (parsed && parsed.glossary && typeof parsed.glossary === "object") {
+                  const additions = {};
+                  Object.entries(parsed.glossary).forEach(([k, v]) => {
+                    if (v && typeof v.def === "string") {
+                      const norm = k.toLowerCase();
+                      INLINE_GLOSSARY[norm] = { tag: v.tag || "Imported Glossary", def: v.def };
+                      additions[norm] = INLINE_GLOSSARY[norm];
+                    }
+                  });
+                  saveLocalGlossaryAdditions(additions);
+                }
+
                 // Multi-entry .tvg Lore Pack support
                 if (parsed && Array.isArray(parsed.entries) && parsed.entries.length) {
                   let firstId = null;
@@ -1089,7 +1455,7 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
             const zip = new JSZip();
             const all = getAllEntries();
             const manifest = {
-              version: "1.1.0",
+              version: "1.2.0",
               entries: all.map((e, i) => {
                 const isStructured = isDataFormat(e.format);
                 const normFormat = isStructured ? "tvg" : "md";
@@ -1234,6 +1600,7 @@ Whether they are a hidden lineage, a freak post-Spirefall mutation, or a secret 
       }
 
       window.onload = async function () {
+        loadLocalGlossary();
         loadLocalLore();
         wireEvents();
 
