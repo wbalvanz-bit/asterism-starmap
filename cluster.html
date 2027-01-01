@@ -42,7 +42,7 @@
       color: #e2e8f0;
       font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     }
-    :root { --topbar-h: 56px; }
+    :root { --topbar-h: 56px; --timeline-h: 112px; }
     #canvas-wrap {
       position: relative;
       width: 100%;
@@ -129,6 +129,49 @@
       margin: 0;
     }
     #tl-ny-input { -moz-appearance: textfield; }
+    #system-window,
+    #fow-banner {
+      bottom: calc(var(--timeline-h) + 24px);
+    }
+    .tl-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1px 3px 0;
+      pointer-events: auto;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+    .tl-marker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      transition: transform 0.12s ease;
+    }
+    .tl-marker:hover .tl-marker-dot {
+      transform: scale(1.45);
+    }
+    .tl-marker-line {
+      width: 1.5px;
+      height: 11px;
+      margin-top: 1px;
+      opacity: 0.75;
+    }
+    .tl-marker.is-zakrep .tl-marker-dot {
+      width: 7px;
+      height: 7px;
+      box-shadow: 0 0 6px rgba(245, 176, 65, 0.85);
+    }
+    .tl-marker.is-zakrep .tl-marker-line {
+      height: 14px;
+      opacity: 0.95;
+    }
   </style>
 
   <script type="importmap">
@@ -181,11 +224,18 @@
         const slot = header.querySelector('#fallback-nav-right');
         rightNodes.forEach(n => { if (n.nodeType === 1) slot.insertBefore(n, slot.firstChild); });
       }
-      const topbar = document.getElementById('ar-topbar');
+const topbar = document.getElementById('ar-topbar');
       if (topbar) {
         const syncH = () => document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight || 56}px`);
         syncH();
         if (window.ResizeObserver) new ResizeObserver(syncH).observe(topbar);
+      }
+      const tlBar = document.getElementById('timeline-bar');
+      if (tlBar) {
+        const syncTlH = () => document.documentElement.style.setProperty('--timeline-h', `${tlBar.offsetHeight || 112}px`);
+        syncTlH();
+        if (window.ResizeObserver) new ResizeObserver(syncTlH).observe(tlBar);
+      }
       }
     });
   </script>
@@ -277,7 +327,7 @@
     </div>
 
     <!-- BOTTOM DOCKED TIMELINE SCRUBBER BAR -->
-    <section id="timeline-bar" class="absolute bottom-3 left-3 z-20 w-[760px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
+    <section id="timeline-bar" class="absolute bottom-3 left-3 right-3 z-20 rounded-xl border border-hair bg-panel/92 backdrop-blur-md shadow-2xl px-3 py-2 pointer-events-auto">
       <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-hair/70 font-mono text-[10px]">
         <div class="flex items-center gap-2 min-w-0">
           <span id="tl-mode-badge" class="px-1.5 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold shrink-0">LIVE CAMPAIGN</span>
@@ -297,7 +347,10 @@
           <span class="font-mono text-[9.5px] text-slate-500 ml-0.5 select-none">NY</span>
         </div>
 
-        <input id="timeline-slider" type="range" min="-27" max="220" step="1" value="158" class="flex-1 cursor-pointer" />
+        <div class="relative flex-1 flex items-center h-8">
+          <div id="tl-event-markers" class="absolute inset-x-[7px] inset-y-0 z-10 pointer-events-none"></div>
+          <input id="timeline-slider" type="range" min="-27" max="220" step="1" value="158" class="relative z-20 w-full cursor-pointer" />
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2 font-mono text-[9.5px]">
@@ -323,7 +376,7 @@
     </section>
 
     <!-- RIGHT SYSTEM INTERACTION WINDOW -->
-    <aside id="system-window" class="hidden absolute top-3 right-3 bottom-3 z-20 w-[460px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/96 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+   <aside id="system-window" class="hidden absolute top-3 right-3 z-20 w-[calc(100vw-24px)] md:w-[33vw] md:min-w-[420px] max-w-[calc(100vw-24px)] rounded-xl border border-hair bg-panel/96 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
       <div class="p-3.5 border-b border-hair flex items-start justify-between gap-2 bg-void/75">
         <div class="min-w-0">
           <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
@@ -847,6 +900,7 @@
         syncTimelineBounds();
       }
       saveUnifiedState();
+      renderTimelineMarkers();
       return rec;
     }
 
@@ -2531,6 +2585,61 @@
     // =========================================================================
     // 7. TIMELINE SCRUBBER, MASTER CHRONICLE MODAL & CAMERA CONTROLS
     // =========================================================================
+const TIMELINE_MARKER_COLORS = {
+      zakrep: '#f5b041',      // Gold (Zakrep / Vesting)
+      osvoy: '#34d399',       // Emerald (Colony Launch)
+      treaty: '#fb7185',      // Rose (Diplomacy / War)
+      pre_arrival: '#c084fc', // Violet (Pre-Arrival GM)
+      arrival: '#38bdf8',     // Cyan (ARK Arrival / Spirefall)
+      smena: '#67e8f9',       // Light Cyan (Smena / SCOPE)
+      lore: '#94a3b8'         // Slate (Deep History)
+    };
+
+    function renderTimelineMarkers() {
+      const wrap = document.getElementById('tl-event-markers');
+      const s = document.getElementById('timeline-slider');
+      if (!wrap || !s) return;
+
+      const minNy = Number(s.min);
+      const maxNy = Number(s.max);
+      const span = Math.max(1, maxNy - minNy);
+
+      const byNy = new Map();
+      for (const ev of getAllEvents()) {
+        const ny = Number(ev.ny);
+        if (Number.isNaN(ny) || ny < minNy || ny > maxNy) continue;
+        if (!byNy.has(ny)) byNy.set(ny, []);
+        byNy.get(ny).push(ev);
+      }
+
+      const priority = ['zakrep', 'osvoy', 'treaty', 'pre_arrival', 'arrival', 'smena', 'lore'];
+      wrap.innerHTML = Array.from(byNy.entries()).map(([ny, evts]) => {
+        const pct = ((ny - minNy) / span) * 100;
+        const cats = evts.map(e => (e.category || 'lore').toLowerCase());
+        const primary = priority.find(c => cats.includes(c)) || cats[0] || 'lore';
+        const color = TIMELINE_MARKER_COLORS[primary] || '#38bdf8';
+        const isZakrep = cats.includes('zakrep');
+        const tip = `${ny} NY: ` + evts.map(e => e.title).join(' | ');
+
+        return `
+          <button type="button"
+            data-marker-ny="${ny}"
+            class="tl-marker ${isZakrep ? 'is-zakrep' : ''}"
+            style="left:${pct.toFixed(3)}%;"
+            title="${escHtml(tip)}">
+            <span class="tl-marker-dot" style="background:${color};"></span>
+            <span class="tl-marker-line" style="background:${color};"></span>
+          </button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.tl-marker').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          jumpTimelineToNY(Number(btn.dataset.markerNy));
+        });
+      });
+    }
+
     function syncTimelineBounds() {
       const s = document.getElementById('timeline-slider'); if (!s) return;
       const minNy = (preArrivalEnabled && preArrivalPack) ? (preArrivalPack.minNy ?? -750) : -27;
@@ -2539,6 +2648,7 @@
       if (currentNY < minNy) currentNY = minNy;
       if (currentNY > maxTimelineNY) currentNY = maxTimelineNY;
       s.value = String(currentNY);
+      renderTimelineMarkers();
     }
 
     function updatePreArrivalUI() {
@@ -2604,6 +2714,7 @@
         else ticker.classList.add('hidden');
       }
       updateNextTurnButton();
+      renderTimelineMarkers();
       if (selectedId) { const sys = systems.find(s => s.id === selectedId); if (sys) openSystemWindow('SYSTEM', sys); }
     }
 
@@ -2742,7 +2853,8 @@
     });
     document.getElementById('btn-expand-win').addEventListener('click', () => {
       const w = document.getElementById('system-window');
-      w.classList.toggle('w-[460px]'); w.classList.toggle('w-[640px]');
+      w.classList.toggle('md:w-[33vw]');
+      w.classList.toggle('md:w-[50vw]');
     });
 
     document.getElementById('btn-open-chronicle')?.addEventListener('click', () => { renderMasterChronicle(); document.getElementById('chronicle-modal').classList.remove('hidden'); });
