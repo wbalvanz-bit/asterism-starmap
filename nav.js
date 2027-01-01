@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  // Edit this single array to add, rename, or reorder modules across EVERY page
+  // Public navigation links shown across every page
   const NAV_ITEMS = [
     { label: "Hub",          href: "index.html",      aliases: ["", "index.html"] },
     { label: "Star Map",     href: "starmap.html" },
@@ -15,6 +15,10 @@
     { label: "Timeline",     href: "timeline.html" },
     { label: "Phenotypes",   href: "phenotypes.html" }
   ];
+
+  // Hidden Author Portal route & PIN (triple-click / Shift+click amber beacon, or Alt+Shift+C)
+  const HIDDEN_AUTHOR_HREF = "cluster.html";
+  const AUTHOR_PIN = "6969";
 
   const STYLES = `
     #ar-topbar {
@@ -33,14 +37,18 @@
       flex-wrap: wrap;
     }
     .ar-nav-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .ar-brand-group {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
     .ar-brand {
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center;
       text-decoration: none; color: inherit; flex-shrink: 0;
     }
     .ar-beacon {
       width: 12px; height: 12px; border-radius: 999px;
       background: #070b12; border: 2px solid #f59e0b;
       box-shadow: 0 0 8px #f59e0b; flex-shrink: 0;
+      cursor: default; user-select: none;
     }
     .ar-brand-title {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -114,6 +122,61 @@
       .ar-nav-links { display: none; }
       .ar-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
     }
+
+    /* Hidden Author Portal PIN Modal */
+    #ar-pin-backdrop {
+      position: fixed; inset: 0; z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(5, 8, 14, 0.82); backdrop-filter: blur(6px);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    #ar-pin-backdrop.is-open { display: flex; }
+    .ar-pin-card {
+      width: 100%; max-width: 300px;
+      background: #0e1420; border: 1px solid rgba(245, 176, 65, 0.55);
+      border-radius: 10px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      color: #e2e8f0;
+    }
+    .ar-pin-card.is-error { animation: ar-pin-shake 0.28s ease; border-color: #ef4444; }
+    .ar-pin-kicker {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      color: #f5b041; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .ar-pin-input {
+      width: 100%; padding: 9px 12px; border-radius: 6px;
+      border: 1px solid #1e293b; background: #070a10; color: #ffffff;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 16px; letter-spacing: 0.35em; text-align: center;
+      outline: none;
+    }
+    .ar-pin-input:focus { border-color: #38bdf8; }
+    .ar-pin-msg {
+      min-height: 16px; margin-top: 8px;
+      font-size: 10px; color: #f87171; text-align: center;
+    }
+    .ar-pin-actions {
+      display: flex; gap: 8px; margin-top: 10px;
+    }
+    .ar-pin-btn {
+      flex: 1; padding: 7px 10px; border-radius: 6px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
+      font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+    }
+    .ar-pin-cancel {
+      background: #070a10; border: 1px solid #1e293b; color: #94a3b8;
+    }
+    .ar-pin-cancel:hover { border-color: #475569; color: #ffffff; }
+    .ar-pin-submit {
+      background: rgba(245, 176, 65, 0.18);
+      border: 1px solid rgba(245, 176, 65, 0.65); color: #fde68a;
+    }
+    .ar-pin-submit:hover { background: rgba(245, 176, 65, 0.3); color: #ffffff; }
+    @keyframes ar-pin-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
   `;
 
   function getCurrentFile() {
@@ -124,6 +187,85 @@
   function isCurrent(item, currentFile) {
     if (Array.isArray(item.aliases)) return item.aliases.includes(currentFile);
     return item.href.toLowerCase() === currentFile;
+  }
+
+  function ensurePinModal() {
+    let backdrop = document.getElementById("ar-pin-backdrop");
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement("div");
+    backdrop.id = "ar-pin-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Author Portal Access");
+    backdrop.innerHTML = `
+      <form class="ar-pin-card" id="ar-pin-form" autocomplete="off">
+        <div class="ar-pin-kicker">// AUTHOR PORTAL PIN</div>
+        <input
+          type="password"
+          id="ar-pin-input"
+          class="ar-pin-input"
+          inputmode="numeric"
+          maxlength="12"
+          placeholder="••••"
+          autocomplete="off"
+        />
+        <div class="ar-pin-msg" id="ar-pin-msg"></div>
+        <div class="ar-pin-actions">
+          <button type="button" class="ar-pin-btn ar-pin-cancel" id="ar-pin-cancel">Cancel</button>
+          <button type="submit" class="ar-pin-btn ar-pin-submit">Unlock</button>
+        </div>
+      </form>
+    `;
+    document.body.appendChild(backdrop);
+
+    const form = backdrop.querySelector("#ar-pin-form");
+    const input = backdrop.querySelector("#ar-pin-input");
+    const msg = backdrop.querySelector("#ar-pin-msg");
+    const cancelBtn = backdrop.querySelector("#ar-pin-cancel");
+
+    const close = () => {
+      backdrop.classList.remove("is-open");
+      form.classList.remove("is-error");
+      input.value = "";
+      msg.textContent = "";
+    };
+
+    cancelBtn.addEventListener("click", close);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && backdrop.classList.contains("is-open")) close();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (input.value.trim() === AUTHOR_PIN) {
+        close();
+        window.location.href = HIDDEN_AUTHOR_HREF;
+      } else {
+        msg.textContent = "INVALID PIN";
+        input.value = "";
+        form.classList.remove("is-error");
+        void form.offsetWidth; // restart shake animation
+        form.classList.add("is-error");
+        input.focus();
+      }
+    });
+
+    return backdrop;
+  }
+
+  function promptAuthorPortal() {
+    if (getCurrentFile() === HIDDEN_AUTHOR_HREF.toLowerCase()) return;
+    const backdrop = ensurePinModal();
+    const input = backdrop.querySelector("#ar-pin-input");
+    const msg = backdrop.querySelector("#ar-pin-msg");
+    msg.textContent = "";
+    input.value = "";
+    backdrop.classList.add("is-open");
+    setTimeout(() => input.focus(), 20);
   }
 
   function ensureStoreScript() {
@@ -172,6 +314,7 @@
 
     const subtitle = mount.dataset.subtitle || "COMMAND HUB";
     const statusId = mount.dataset.statusId || "";
+    const hideStore = mount.dataset.hideStore === "true";
     const currentFile = getCurrentFile();
 
     const rightSlotNodes = Array.from(mount.childNodes);
@@ -188,29 +331,36 @@
       ? `<span id="${statusId}" style="font-family:'JetBrains Mono',monospace;font-size:8.5px;padding:1px 6px;border-radius:4px;border:1px solid #334155;background:#0f172a;color:#94a3b8;">LOADING...</span>`
       : "";
 
+    const storeHtml = hideStore
+      ? ""
+      : `
+          <div class="ar-store-group" id="ar-store-controls">
+            <span class="ar-store-pill" id="ar-store-pill">CANON</span>
+            <button type="button" class="ar-store-btn" id="ar-btn-load-tvg" title="Load a campaign .tvg file into all modules">Load .tvg</button>
+            <button type="button" class="ar-store-btn is-save" id="ar-btn-save-tvg" title="Save all module updates to .tvg">Save .tvg</button>
+          </div>`;
+
     const header = document.createElement("header");
     header.id = "ar-topbar";
     header.innerHTML = `
       <div class="ar-nav-inner">
         <div class="ar-nav-left">
-          <a href="index.html" class="ar-brand">
-            <span class="ar-beacon"></span>
-            <div>
-              <div class="ar-brand-title">ASTERISM RHAPSODY</div>
-              <div class="ar-brand-subrow">
-                <span class="ar-brand-sub">${subtitle}</span>
-                ${statusHtml}
+          <div class="ar-brand-group">
+            <span class="ar-beacon" id="ar-author-beacon" aria-hidden="true"></span>
+            <a href="index.html" class="ar-brand">
+              <div>
+                <div class="ar-brand-title">ASTERISM RHAPSODY</div>
+                <div class="ar-brand-subrow">
+                  <span class="ar-brand-sub">${subtitle}</span>
+                  ${statusHtml}
+                </div>
               </div>
-            </div>
-          </a>
+            </a>
+          </div>
           <nav class="ar-nav-links" aria-label="Primary Navigation">${linksHtml}</nav>
         </div>
         <div class="ar-nav-right" id="ar-nav-right">
-          <div class="ar-store-group" id="ar-store-controls">
-            <span class="ar-store-pill" id="ar-store-pill">CANON</span>
-            <button type="button" class="ar-store-btn" id="ar-btn-load-tvg" title="Load a campaign .tvg file into all modules">Load .tvg</button>
-            <button type="button" class="ar-store-btn is-save" id="ar-btn-save-tvg" title="Save all module updates to .tvg">Save .tvg</button>
-          </div>
+          ${storeHtml}
           <button type="button" class="ar-menu-btn" id="ar-menu-toggle" aria-expanded="false">MENU &#9776;</button>
         </div>
       </div>
@@ -220,16 +370,46 @@
     mount.replaceWith(header);
 
     const rightSlot = header.querySelector("#ar-nav-right");
-    const storeGroup = header.querySelector("#ar-store-controls");
+    const menuBtn = header.querySelector("#ar-menu-toggle");
+    const insertAnchor = header.querySelector("#ar-store-controls") || menuBtn;
     rightSlotNodes.forEach((node) => {
-      if (node.nodeType === 1) rightSlot.insertBefore(node, storeGroup);
+      if (node.nodeType === 1) rightSlot.insertBefore(node, insertAnchor);
     });
 
     const drawer = header.querySelector("#ar-mobile-drawer");
-    const menuBtn = header.querySelector("#ar-menu-toggle");
     menuBtn.addEventListener("click", () => {
       const open = drawer.classList.toggle("is-open");
       menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    // Hidden trigger 1: Triple-click (or Shift+Click) the amber beacon dot
+    const beaconEl = header.querySelector("#ar-author-beacon");
+    if (beaconEl) {
+      let clicks = 0;
+      let timer = null;
+      beaconEl.addEventListener("click", (e) => {
+        if (e.shiftKey) {
+          promptAuthorPortal();
+          return;
+        }
+        clicks += 1;
+        clearTimeout(timer);
+        if (clicks >= 3) {
+          clicks = 0;
+          promptAuthorPortal();
+        } else {
+          timer = setTimeout(() => { clicks = 0; }, 900);
+        }
+      });
+    }
+
+    // Hidden trigger 2: Alt + Shift + C keyboard shortcut
+    document.addEventListener("keydown", (e) => {
+      if (!e.altKey || !e.shiftKey || e.code !== "KeyC") return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+      e.preventDefault();
+      promptAuthorPortal();
     });
 
     const pillEl = header.querySelector("#ar-store-pill");
@@ -239,6 +419,8 @@
     ensureStoreScript().then(async (store) => {
       if (!store) return;
       await store.init();
+      if (!pillEl || !loadBtn || !saveBtn) return;
+
       updateStoreBadge(pillEl, store.getMeta());
       store.subscribe(({ meta }) => updateStoreBadge(pillEl, meta));
 
